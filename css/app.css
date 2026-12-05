@@ -334,3 +334,10 @@ header,.top{padding-right:46px}
 .igw{grid-column:1/-1;position:relative}.igw .tool{width:100%;padding-right:52px}
 .qbtn{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;border:2px solid #2A8F88;background:var(--card);color:#2A8F88;font:inherit;font-weight:900;font-size:16px;cursor:pointer;padding:0}
 .mh{font-size:15px;margin:12px 0 4px}.mp{font-size:14px;line-height:1.8;margin:0 0 8px}
+/* コース全体の地図と「いまの場所へ」 */
+.mapbar .btn{margin:0 0 14px}
+.nowb{position:fixed;z-index:6;right:max(12px,calc((100vw - 480px)/2 + 12px));bottom:calc(80px + env(safe-area-inset-bottom,0px));border:0;border-radius:999px;background:var(--ac);color:var(--card);font:inherit;font-weight:700;font-size:13px;padding:10px 14px;box-shadow:0 4px 14px #0004;cursor:pointer}
+.cms{margin:12px 0 0}.cmh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.cmh b{font-size:14px;color:var(--sc)}.cmh small{color:var(--mute);font-size:12px;flex:none}
+.cms .secbar{background:var(--line);height:6px;border-radius:3px;margin:4px 0 6px;overflow:hidden}.cms .secbar i{display:block;height:100%;background:var(--sc)}
+.cmu{display:flex;flex-wrap:wrap;gap:6px}.cmu button{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;font:inherit;font-size:12px;font-weight:700;padding:5px 8px;cursor:pointer}
+.cmu button.done{border-color:var(--sc);color:var(--sc)}.cmu button.cur{background:var(--sc);border-color:var(--sc);color:#fff}

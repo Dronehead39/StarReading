@@ -8,7 +8,8 @@ function home(){
  ${hint?`<div class="card hint" role="note"><h2>ホーム画面に追加しよう</h2><p>アプリのように全画面で使えます。</p><ol><li>画面下（または上）の ${SHARE} 共有ボタンを押す</li><li>「ホーム画面に追加」を選ぶ</li><li>右上の「追加」を押す</li></ol><button class="btn" onclick="hideHint()">わかった</button></div>`:""}
  ${moonCard()}${goalCard()}${skyCard()}
  <div class="tools"><div class="igw"><button class="tool wide ig" onclick="igHome()">インテグラル理論コース<small>4象限と発達段階で、自分の星を深く読む</small></button><button class="qbtn" onclick="igAbout()" aria-label="インテグラル理論とは？">？</button></div><button class="tool" onclick="kigo(0)">記号のなりたち<small>○☾＋で読み解く</small></button><button class="tool" onclick="cards()">記号カード<small>めくって覚える</small></button>${S.me?`<button class="tool wide" onclick="myQuiz('home')">マイチャートで学ぶ<small>自分の星の配置をクイズで覚えよう</small></button>`:`<button class="tool wide" onclick="chartV()">自分のチャートを作る<small>生まれた日の星の配置から学べます</small></button>`}<button class="tool wide prc" onclick="practice()">練習<small>${wk?`今日の復習 ${wk}問・`:""}弱点・ランダム復習</small></button></div>
- ${pathMap()}
+ <div class="mapbar"><button class="btn ghost" onclick="courseMap()">コース全体を見る</button></div>
+ ${pathMap()}<button class="nowb" onclick="goNow()" aria-label="いまのレッスンの場所へ移動">いまの場所へ</button>
  <div class="set"><button onclick="openSet()">設定（効果音・振動・演出・テーマ）</button><button id="rs" onclick="reset()">進捗をリセット</button></div>`+tabs(0));
  SCR="home";if(HY)scrollTo(0,HY);ugScroll();
  const nw=document.getElementById("now");try{if(nw&&nw.getBoundingClientRect&&nw.getBoundingClientRect().top>innerHeight*.8)nw.scrollIntoView({block:"center"})}catch(e){}
@@ -50,8 +51,8 @@ function pathMap(){
  const st=steps(),now=st.findIndex((x,k)=>!S.done[x.id]&&isOpen(st,k)&&(x.k!=="my"||S.me)),off=[0,52,76,52,0,-52,-76,-52];
  return`<div class="map">`+COURSE.map(sc=>{
   const ids=sc.units.flatMap(u=>u.ls),dn=ids.filter(id=>S.done[id]).length;
-  return`<section class="sec" style="--sc:${SCOL[sc.id]}"><div class="sech"><small>セクション${sc.id.slice(1)}</small><b>${sc.t}</b><p>${sc.d}</p><div class="secbar"><i style="width:${dn/ids.length*100}%"></i></div><small>${dn}/${ids.length} レッスン</small></div>`
-  +sc.units.map((u,ui)=>`<div class="uh" data-ug="${ugCol(sc.id,ui)}"><small>ユニット${ui+1}</small><b>${u.t}</b></div><div class="path">`+st.filter(y=>y.u===u).map(y=>node(y.id)).join("")+`</div>`).join("")
+  return`<section class="sec" id="sc-${sc.id}" style="--sc:${SCOL[sc.id]}"><div class="sech"><small>セクション${sc.id.slice(1)}</small><b>${sc.t}</b><p>${sc.d}</p><div class="secbar"><i style="width:${dn/ids.length*100}%"></i></div><small>${dn}/${ids.length} レッスン</small></div>`
+  +sc.units.map((u,ui)=>`<div class="uh" id="u-${u.id}" data-ug="${ugCol(sc.id,ui)}"><small>ユニット${ui+1}</small><b>${u.t}</b></div><div class="path">`+st.filter(y=>y.u===u).map(y=>node(y.id)).join("")+`</div>`).join("")
   +`<div class="path">${node("cp:"+sc.id)}</div></section>`}).join("")+`</div>`;
  function node(id){
   const k=st.findIndex(y=>y.id===id),x=st[k],op=isOpen(st,k),cur=k===now,d=S.done[id],l=x.k==="l"?L[LX(id)]:null;
@@ -109,6 +110,14 @@ function starSky(){
  idle(starSky);
  show(head("あなたの星空","学んだぶんだけ、星が灯る")+`<div class="card">${skySvg(true)}<p class="lg">レッスンを1つ終えるごとに、星が1つ灯ります。ユニットのレッスンをすべて終えると、星どうしがつながって星座になります。9つの区画は、9つのセクションです。</p></div><div class="card">${COURSE.map(sc=>{const ids=sc.units.flatMap(u=>u.ls),n=ids.filter(id=>S.done[id]).length,uc=sc.units.filter(u=>u.ls.every(id=>S.done[id])).length;return`<div class="row"><span><i class="dot" style="background:${SCOL[sc.id]}"></i>セクション${sc.id.slice(1)} ${sc.t}</span><span>星 ${n}/${ids.length}・星座 ${uc}/${sc.units.length}</span></div>`}).join("")}</div><div class="card"><div class="gl1"><div class="gm">${moonSvg(Math.max(streakNow(),1))}</div><div><b>連続 ${streakNow()}日</b><small>続けて学んだ日数は、月の満ち欠けで表します。1日ごとに月が1段階満ちていきます。</small></div></div></div><button class="btn ghost" onclick="home()">学ぶへ</button>`+tabs(0));
 }
+// ----- コース全体の地図：全セクション・全ユニットの縮小版。タップでそのユニットの位置へ -----
+function courseMap(){
+ const st=steps(),now=st.find((x,k)=>!S.done[x.id]&&isOpen(st,k)&&(x.k!=="my"||S.me));
+ modal("コース全体の地図",`<p class="mp">セクションの数字は、終えたユニットの数です。ユニットを押すと、その場所へ移動します。</p>`+COURSE.map(sc=>{const ud=sc.units.filter(u=>u.ls.every(id=>S.done[id])).length;
+  return`<div class="cms" style="--sc:${SCOL[sc.id]}"><div class="cmh"><b>セクション${sc.id.slice(1)} ${sc.t}</b><small>${ud}/${sc.units.length} ユニット</small></div><div class="secbar"><i style="width:${ud/sc.units.length*100}%"></i></div><div class="cmu">${sc.units.map((u,ui)=>{const d=u.ls.every(id=>S.done[id]),c=now&&now.u===u;return`<button class="${d?"done":""}${c?" cur":""}" onclick="goUnit('${u.id}')">${d?"✓ ":c?"▶ ":""}${ui+1}. ${u.t}</button>`}).join("")}</div></div>`}).join(""));
+}
+function goUnit(id){closeSet();if(SCR!=="home")home();const e=document.getElementById("u-"+id);if(e&&e.scrollIntoView)e.scrollIntoView({behavior:calm()?"auto":"smooth",block:"start"})}
+function goNow(){const e=document.getElementById("now");if(e&&e.scrollIntoView)e.scrollIntoView({behavior:calm()?"auto":"smooth",block:"center"});else toast("すべてのレッスンを終えています")}
 function lockMsg(){haptic("tap");toast("前のレッスンを終えると開きます")}
 function toast(t,ms){let e=document.getElementById("toast");if(!e){document.body.insertAdjacentHTML("beforeend",'<div id="toast" role="status" aria-live="polite"></div>');e=document.getElementById("toast")}e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),ms||1800)}
 function reset(){if(!rs){rs=1;document.getElementById("rs").textContent="もう一度押すと全て消えます（チャートは残ります）";return}S=Object.assign(S,{v:2,done:{},xp:0,streak:0,last:"",dxp:{d:"",x:0},weak:{},srs:{},igDone:{}});rs=0;save();home()}
