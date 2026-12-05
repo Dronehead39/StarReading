@@ -208,6 +208,21 @@ svg.dim .al.hi{opacity:1;stroke-width:3.4px}
 .tip b{display:block;font-size:12px;color:var(--ac)}
 .card p.warn{color:var(--ink);background:var(--bg);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.6}
 .pp button{padding:8px 8px}
+.tool.ig{border-color:#2A8F88}
+.qhint{font-size:12px;color:var(--mute);margin:-4px 0 12px;line-height:1.6}
+.ql{margin-top:6px;font-size:13px;line-height:1.7;background:var(--bg);border-radius:8px;padding:6px 8px}
+.qchip,.sc{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:#2A8F88;border-radius:6px;padding:0 6px;margin-right:6px;font-style:normal}
+.qh{display:block;font-size:12px;color:#2A8F88;font-weight:700}
+.pchips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.pchips button{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;font:inherit;font-size:13px;font-weight:700;padding:4px 10px;cursor:pointer}
+.pchips button.on{border-color:var(--ac);background:var(--ac);color:var(--card)}
+.stg{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.6}
+.stg .sc{flex:none;width:5.2em;text-align:center;margin:2px 0 0}
+.stg small{display:block;color:var(--mute);font-size:11px}
+.stgl{margin-top:8px;font-size:12px;line-height:1.8}
+.stgl b{display:block;color:var(--ink)}
+.stgl span{display:block}
+.warn,.card p.warn{color:var(--ink);background:var(--bg);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.6;margin:8px 0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head>
 <body><div id="app"></div>
@@ -350,7 +365,7 @@ const pts=c=>c.known?[0,1,2,3,4,5,6,7,8,9,11,12]:[0,1,2,3,4,5,6,7,8,9];
 const hz=(c,l)=>c.known?houseOf(l,c.h.cusps):0;
 
 // ===== 保存データ =====
-let S={done:{},xp:0,streak:0,last:"",weak:{},theme:"",snd:true,lv:0,fp:"d",me:null,people:[],minor:false};
+let S={done:{},xp:0,streak:0,last:"",weak:{},theme:"",snd:true,lv:0,fp:"d",me:null,people:[],minor:false,qd:"all",qseen:{},igp:0,igc:null,igDone:{}};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem("hoshi2")||"{}"))}catch(e){}
 const save=()=>{try{localStorage.setItem("hoshi2",JSON.stringify(S))}catch(e){}};
 const sh=a=>[...a].sort(()=>Math.random()-.5);
@@ -456,14 +471,63 @@ function flip(){FC.f=!FC.f;card()}
 function fcNext(ok){const k=FC.d.shift();if(ok)FC.n++;else{FC.again++;FC.d.push(k)}FC.f=false;beep(ok?"ok":"ng");card()}
 function glyphQuiz(){run(sh([...L[0].qs.slice(0,12),...L[5].qs.slice(0,10)]),-3,"#7A4FC4",10,"home()")}
 
+// ===== インテグラル理論（文章のデータは integral/*.json。http(s) で開いたときに読み込む）=====
+let IG=null;
+const IGP=Promise.all(["planet_quadrant","aspect_quadrant","planet_stage","course"].map(f=>fetch(`integral/${f}.json`).then(r=>{if(!r.ok)throw new Error(f);return r.json()}))).then(([pq,aq,ps,co])=>{IG={pq,aq,ps,co}}).catch(()=>{IG=null});
+const QN={UL:"内面",UR:"行動・体",LL:"関係・文化",LR:"環境・仕組み"};
+const qOn=()=>IG&&S.qd&&S.qd!=="all";
+const qSel=()=>IG?`<p class="lvl">見る角度（インテグラルの4象限：内面・行動と体・関係と文化・環境と仕組み）</p>`+seg([["all","ふつう"],["UL","内面"],["UR","行動"],["LL","関係"],["LR","環境"]],S.qd||"all","setQd")+qHint():"";
+function setQd(k){S.qd=k;if(k!=="all")S.qseen[k]=(S.qseen[k]||0)+1;save();again()}
+// 同じ象限ばかり見ていたら、まだ見ていない象限をすすめる
+function qHint(){
+ const q=S.qd||"all";if(q==="all")return"";
+ const ks=["UL","UR","LL","LR"],n=ks.map(k=>S.qseen[k]||0),mn=ks[n.indexOf(Math.min(...n))];
+ return`<p class="qhint">${QN[q]}（${q}）の角度で読んでいます。${(S.qseen[q]||0)>=3&&!S.qseen[mn]?`${QN[q]}ばかり見ていませんか？ ${QN[mn]}（${mn}）からも見てみましょう。 <button class="lk" onclick="setQd('${mn}')">${QN[mn]}で見る</button>`:"角度を切り替えると、見落としていた面に気づけます。"}</p>`;
+}
+const qPl=(k,x)=>qOn()&&k<10?`<div class="ql"><span class="qchip">${QN[S.qd]}</span>${IG.pq.planets[k][S.qd]}に、${x[1]}らしい「${x[5]}」が表れます。${IG.pq.planets[k].home===S.qd?"（この天体のホームの象限）":""}</div>`:"";
+const qAs=a=>qOn()&&a.x<10&&a.y<10?`<div class="ql"><span class="qchip">${QN[S.qd]}</span>${IG.aq.templates[GRP(a.i)][S.qd].replace("{A}",IG.pq.planets[a.x][S.qd]).replace("{B}",IG.pq.planets[a.y][S.qd])}</div>`:"";
+const qHs=i=>qOn()?`<small class="qh">${IG.pq.houses[i][S.qd]}</small>`:"";
+const stgLine=g=>IG?`<div class="stgl"><b>段階で変わる表れ方</b>${IG.ps.stages.map((s,j)=>`<span><i class="sc" style="background:${s.c}">${s.n}</i>${IG.aq.stage[g][j]}</span>`).join("")}</div>`:"";
+function stageAcc(c){
+ if(!IG)return"";
+ const k=S.igp||0,ps=IG.ps,x=sgn(c.lon[k]);
+ return acc("a-ig","発達段階で読む（インテグラル）",`<p class="lg">チャートは「どんな性質を持って生まれたか」＝タイプ（横軸）。インテグラル理論の段階は「その性質をどう使うか」（縦軸）。同じ配置でも、段階によって表れ方が変わります。</p><div class="pchips">${[...Array(10).keys()].map(j=>`<button class="${j===k?"on":""}" onclick="setIgp(${j})">${BG[j]}${BN[j]}</button>`).join("")}</div><h3>${BG[k]}${BN[k]}（${x[1]}）　ホームの象限：${QN[IG.pq.planets[k].home]}</h3>${ps.stages.map((s,j)=>`<div class="stg"><span class="sc" style="background:${s.c}">${s.n}</span><div>${ps.planets[k][j]}<small>${s.kw}</small></div></div>`).join("")}<p class="lg">${x[1]}の${BN[k]}なら、どの段階でも「${x[5]}」のスタイルが土台になります。いまの自分に近い言葉と、次に試したい言葉を探してみましょう。上の段階は下の段階を「含んで超える」もので、優劣ではありません。</p><p class="warn">${ps.disclaimer}</p><button class="btn ghost" onclick="igHome()">インテグラル理論コースへ</button>`,false);
+}
+function setIgp(k){S.igp=k;ACC["a-ig"]=true;save();again()}
+
+// ----- 学習コース -----
+function igHome(){
+ idle(igHome);
+ if(!IG){show(head("インテグラル理論","")+`<div class="card"><h2>データを読み込めませんでした</h2><p>ネットにつながった状態で一度開くと、そのあとはオフラインでも使えます。</p></div><button class="btn" onclick="home()">戻る</button>`+tabs(0));return}
+ if(!S.igc)return igPlace(0,0);
+ const co=IG.co,us=co.units.filter(u=>u.course===S.igc),ot=S.igc==="A"?"B":"A";
+ show(head("インテグラル理論",co.courses[S.igc].t)+`<div class="card"><h2>${co.courses[S.igc].t}</h2><p>${co.courses[S.igc].d}。単元ごとにカードを読んでからクイズに挑戦します。間違えた問題は「弱点を復習」に入ります。</p><p class="warn">${IG.ps.disclaimer}</p></div><div class="path">${us.map((u,j)=>`<button class="node" style="--c:${IG.ps.stages[j%6].c};transform:translateX(${[0,50,70,50,0,-50][j%6]}px)" onclick="igUnit('${u.id}')"><span class="g">${u.g}</span><span class="n">${j+1}. ${u.t}</span>${S.igDone[u.id]?`<i>${"★".repeat(S.igDone[u.id])}${"☆".repeat(3-S.igDone[u.id])}</i>`:""}</button>`).join("")}</div><button class="btn ghost" onclick="igSet('${ot}')">${co.courses[ot].t}に切り替える</button><button class="btn ghost" onclick="igSet(null)">レベル判定をやり直す</button>`+tabs(0));
+}
+function igSet(k){S.igc=k;save();igHome()}
+// レベル判定（3問）→ はじめてコース／少し知っているコース
+function igPlace(i,score){
+ idle(()=>igPlace(i,score));editing=true;
+ const P=IG.co.placement;
+ if(i>=P.length){editing=false;S.igc=score>=2?"B":"A";save();const c=IG.co.courses[S.igc],ot=S.igc==="A"?"B":"A";
+  show(`<div class="res"><div class="big">✚</div><h2>${c.t}がおすすめ</h2><p>レベル判定：${P.length}問中${score}問正解<br>${c.d}</p><button class="btn" onclick="igHome()">コースを始める</button><button class="btn ghost" onclick="igSet('${ot}')">${IG.co.courses[ot].t}を選ぶ</button></div>`);return}
+ const q=P[i];
+ show(`<div class="top"><button class="btn ghost" style="width:auto;margin:0;padding:4px 8px" onclick="home()" aria-label="やめる">×</button><div class="bar"><div style="width:${i/P.length*100}%"></div></div><span class="hp">${i+1}/${P.length}</span></div><p class="lvl">レベル判定：わからなければ「わからない」を選んでください</p><p class="q">${q.q}</p><div class="opts">${q.o.map(o=>`<button class="opt" onclick="igPlace(${i+1},${score+(o===q.a?1:0)})">${esc(o)}</button>`).join("")}</div>`);
+}
+function igUnit(id){
+ idle(()=>igUnit(id));
+ const u=IG.co.units.find(x=>x.id===id),j=IG.co.units.filter(x=>x.course===u.course).indexOf(u);
+ show(`<div class="card"><h2>${u.t}</h2><p>カードを読んでから、クイズに挑戦しましょう。</p>${u.cards.map(([h,b])=>`<div class="it"><b>${h}</b><div>${b}</div></div>`).join("")}</div><button class="btn" style="background:${IG.ps.stages[j%6].c}" onclick="igQuiz('${id}')">クイズを始める</button><button class="btn ghost" onclick="igHome()">戻る</button>`);
+}
+function igQuiz(id){const u=IG.co.units.find(x=>x.id===id);run(sh(u.qs),-4,"#2A8F88",u.qs.length,"igHome()");if(cur)cur.unit=id}
+
 // ===== 学ぶタブ =====
-const allQs=()=>L.flatMap(l=>l.qs).concat(S.me?myQs(myChart()):[]);
+const allQs=()=>L.flatMap(l=>l.qs).concat(S.me?myQs(myChart()):[]).concat(IG?IG.co.units.flatMap(u=>u.qs):[]);
 function home(){
  idle(home);
  const off=[0,50,70,50,0,-50,-70],wk=allQs().filter(q=>S.weak[key(q)]).length,dn=Object.keys(S.done).length;
  show(`<header><div><b>星読みレッスン</b><small>${dn}/${L.length} レッスン完了</small></div><div class="stats"><span>連続 ${S.streak}日</span><span>${S.xp} XP</span></div></header>
  ${hint?`<div class="card hint" role="note"><h2>ホーム画面に追加しよう</h2><p>アプリのように全画面で使えます。</p><ol><li>画面下（または上）の ${SHARE} 共有ボタンを押す</li><li>「ホーム画面に追加」を選ぶ</li><li>右上の「追加」を押す</li></ol><button class="btn" onclick="hideHint()">わかった</button></div>`:""}
- <div class="tools"><button class="tool" onclick="kigo(0)">記号のなりたち<small>○☾＋で読み解く</small></button><button class="tool" onclick="cards()">記号カード<small>めくって覚える</small></button>${S.me?`<button class="tool wide" onclick="myQuiz()">マイチャートで学ぶ<small>自分の星の配置をクイズで覚えよう</small></button>`:`<button class="tool wide" onclick="chartV()">自分のチャートを作る<small>生まれた日の星の配置から学べます</small></button>`}<button class="tool" onclick="review()" ${wk?"":"disabled"}>弱点を復習<small>${wk?wk+"問が対象":"間違えた問題がここに溜まります"}</small></button><button class="tool" onclick="mix()">総合チャレンジ<small>全レッスンから12問</small></button></div>
+ <div class="tools"><button class="tool wide ig" onclick="igHome()">インテグラル理論コース<small>4象限と発達段階で、自分の星を深く読む</small></button><button class="tool" onclick="kigo(0)">記号のなりたち<small>○☾＋で読み解く</small></button><button class="tool" onclick="cards()">記号カード<small>めくって覚える</small></button>${S.me?`<button class="tool wide" onclick="myQuiz()">マイチャートで学ぶ<small>自分の星の配置をクイズで覚えよう</small></button>`:`<button class="tool wide" onclick="chartV()">自分のチャートを作る<small>生まれた日の星の配置から学べます</small></button>`}<button class="tool" onclick="review()" ${wk?"":"disabled"}>弱点を復習<small>${wk?wk+"問が対象":"間違えた問題がここに溜まります"}</small></button><button class="tool" onclick="mix()">総合チャレンジ<small>全レッスンから12問</small></button></div>
  <div class="path">${L.map((l,i)=>`<button class="node" style="--c:${l.c};transform:translateX(${off[i%7]}px)" onclick="intro(${i})"><span class="g">${l.g}</span><span class="n">${l.t}</span>${S.done[i]?`<i aria-label="星${S.done[i]}">${"★".repeat(S.done[i])}${"☆".repeat(3-S.done[i])}</i>`:""}</button>`).join("")}</div>
  <div class="set"><button onclick="tgSnd()">効果音：${S.snd?"オン":"オフ"}</button><button onclick="theme()">表示を切り替え</button><button id="rs" onclick="reset()">進捗をリセット</button></div>`+tabs(0));
 }
@@ -514,8 +578,9 @@ function done(){
  const st=cur.miss===0?3:cur.miss<=2?2:1;
  S.xp+=cur.xp;
  if(cur.i>=0)S.done[cur.i]=Math.max(S.done[cur.i]||0,st);
+ if(cur.unit)S.igDone[cur.unit]=Math.max(S.igDone[cur.unit]||0,st);
  save();beep("done");
- show(`<div class="res"><div class="stars">${"★".repeat(st)}${"☆".repeat(3-st)}</div><h2>${cur.i===-3?"クイズ完了":"レッスン完了"}</h2><p>+${cur.xp} XP ／ ミス ${cur.miss}回<br>連続 ${S.streak}日</p>${cur.back?`<button class="btn" onclick="${cur.back}">戻る</button><button class="btn ghost" onclick="home()">学ぶへ</button>`:`<button class="btn" onclick="home()">ホームへ</button>${cur.i>=0?`<button class="btn ghost" onclick="start(${cur.i})">もう一度</button>`:""}`}</div>`);
+ show(`<div class="res"><div class="stars">${"★".repeat(st)}${"☆".repeat(3-st)}</div><h2>${cur.i===-3?"クイズ完了":cur.i===-4?"単元クリア":"レッスン完了"}</h2><p>+${cur.xp} XP ／ ミス ${cur.miss}回<br>連続 ${S.streak}日</p>${cur.back?`<button class="btn" onclick="${cur.back}">戻る</button><button class="btn ghost" onclick="home()">学ぶへ</button>`:`<button class="btn" onclick="home()">ホームへ</button>${cur.i>=0?`<button class="btn ghost" onclick="start(${cur.i})">もう一度</button>`:""}`}</div>`);
 }
 
 // ===== 出生データの入力 =====
@@ -641,7 +706,7 @@ function chartV(){
  idle(chartV);
  if(!S.me){show(head("マイチャート","生まれた瞬間の星の配置")+`<div class="card"><h2>あなたのホロスコープを作ろう</h2><p>生年月日・出生時間・出生地から、生まれた瞬間の星の配置（ネイタルチャート）を計算します。一度入力すれば保存され、学習と占いに使われます。</p></div><button class="btn" onclick="entry('me')">出生データを入力する</button>`+tabs(1));return}
  const c=myChart(),p=S.me;
- show(head("マイチャート",`${esc(c.n)}・${p.d.replace(/-/g,"/")} ${p.t||"（時間不明）"}・${p.p>=0?PF[p.p][0]:"その他"}`)+lvSel()+`<div class="card wheel"><div class="hlc" id="hlc" hidden><span></span><button onclick="hlBack()">解除して戻る</button></div>${wheel(c)}</div>`+explain(c)+`<button class="btn" onclick="myQuiz()">自分のチャートでクイズ</button><button class="btn ghost" onclick="entry('me')">出生データを編集</button>`+tabs(1));
+ show(head("マイチャート",`${esc(c.n)}・${p.d.replace(/-/g,"/")} ${p.t||"（時間不明）"}・${p.p>=0?PF[p.p][0]:"その他"}`)+lvSel()+qSel()+`<div class="card wheel"><div class="hlc" id="hlc" hidden><span></span><button onclick="hlBack()">解除して戻る</button></div>${wheel(c)}</div>`+explain(c)+`<button class="btn" onclick="myQuiz()">自分のチャートでクイズ</button><button class="btn ghost" onclick="entry('me')">出生データを編集</button>`+tabs(1));
 }
 function counts(c){
  const ec={},mc={};for(let k=0;k<10;k++){const x=sgn(c.lon[k]);ec[x[2]]=(ec[x[2]]||0)+1;mc[x[3]]=(mc[x[3]]||0)+1}
@@ -674,11 +739,11 @@ function explain(c){
  // ビッグスリー
  h+=acc("a-big","ビッグスリー",`<p class="lg">占星術でまず見る3つのポイントです。</p>`+(c.known?[0,1,11]:[0,1]).map(k=>`<div class="big3"><span class="gg" style="color:${ECOL[s(k)[2]]}">${s(k)[0]}︎</span><div><b>${k===11?"ASC（上昇点）":BN[k]}は ${s(k)[1]}</b><small>${ROLE[k]}</small><div>${SD[Math.floor(c.lon[k]/30)]}</div></div></div>`).join(""),lv===0);
  // 天体
- h+=acc("a-pl",`天体の配置（${lv>=2?11:10}）`,[...Array(lv>=2?11:10)].map((_,k)=>{const x=s(k),hh=c.P[k].h;return`<div class="it"><b>${BG[k]} ${BN[k]}：${x[1]}${lv>=1&&hh?` ／ 第${hh}ハウス`:""}${c.P[k].r?" ℞":""}${lv>=2?` <span class="st">${fmt(c.lon[k]).split(" ")[1]}</span>`:""}</b><div>${ROLE[k]}${lv>=1?`が、${x[1]}らしい「${x[5]}」のスタイルで表れます。${hh?`${HS[hh-1]}の場面で発揮されやすい配置です。`:""}`:"。"}</div></div>`}).join("")+(lv>=2&&c.known?row("ASC（上昇点）",fmt(c.h.asc))+row("MC（天頂）",fmt(c.h.mc)):""),false);
+ h+=acc("a-pl",`天体の配置（${lv>=2?11:10}）`,[...Array(lv>=2?11:10)].map((_,k)=>{const x=s(k),hh=c.P[k].h;return`<div class="it"><b>${BG[k]} ${BN[k]}：${x[1]}${lv>=1&&hh?` ／ 第${hh}ハウス`:""}${c.P[k].r?" ℞":""}${lv>=2?` <span class="st">${fmt(c.lon[k]).split(" ")[1]}</span>`:""}</b><div>${ROLE[k]}${lv>=1?`が、${x[1]}らしい「${x[5]}」のスタイルで表れます。${hh?`${HS[hh-1]}の場面で発揮されやすい配置です。`:""}`:"。"}</div>${qPl(k,x)}</div>`}).join("")+(lv>=2&&c.known?row("ASC（上昇点）",fmt(c.h.asc))+row("MC（天頂）",fmt(c.h.mc)):""),false);
  // ハウス
  if(c.known){
   const occ=i=>[...Array(10).keys()].filter(k=>c.P[k].h===i+1);
-  let hb=hemi(c,n)+BANDN.map(([t,d],b)=>{const hs=[0,1,2,3].map(j=>b*4+j),cnt=hs.reduce((a,i)=>a+occ(i).length,0);return`<div class="band" style="--b:${BAND[b]}"><b>${t}（${cnt}天体）</b><small>${d}</small>${hs.map(i=>{const o=occ(i);return`<div class="hrow ${o.length?"":"empty"} ${["ang","suc","cad"][i%3]}"><span>第${i+1}ハウス <em>${HS[i]}</em></span><span>${o.map(k=>BG[k]).join(" ")||"—"}</span></div>`}).join("")}</div>`}).join("");
+  let hb=hemi(c,n)+BANDN.map(([t,d],b)=>{const hs=[0,1,2,3].map(j=>b*4+j),cnt=hs.reduce((a,i)=>a+occ(i).length,0);return`<div class="band" style="--b:${BAND[b]}"><b>${t}（${cnt}天体）</b><small>${d}</small>${hs.map(i=>{const o=occ(i);return`<div class="hrow ${o.length?"":"empty"} ${["ang","suc","cad"][i%3]}"><span>第${i+1}ハウス <em>${HS[i]}</em>${qHs(i)}</span><span>${o.map(k=>BG[k]).join(" ")||"—"}</span></div>`}).join("")}</div>`}).join("");
   hb+=`<p class="lg">線の形の意味：<b>アンギュラー</b>（1・4・7・10室＝太い線）は力が表に出やすい場所。<b>サクシデント</b>（2・5・8・11室＝中くらいの線）は安定させる場所。<b>ケーダント</b>（3・6・9・12室＝点線）は調整し学ぶ場所。天体のいないハウスは薄く表示しています。</p>`;
   if(lv>=2){const ru=SG[Math.floor(c.h.asc/30)][4],rh=c.P[pn.indexOf(ru)].h;
    hb+=`<h3>カスプと支配星</h3>${c.h.cusps.map((l,i)=>{const r=sgn(l)[4];return row(`第${i+1}ハウス ${fmt(l)}`,`支配星 ${r}（${c.P[pn.indexOf(r)].h}H）`)}).join("")}<div class="it"><b>チャートルーラー：${ru}</b><div>ASCが${s(11)[1]}なので、その支配星の${ru}が「人生の舵取り役」。${ru}が第${rh}ハウスにあるので、人生の舵が「${HS[rh-1]}」に向かいやすい配置です。</div></div><div class="it"><b>☊ ノースノード：${fmt(c.lon[10])}（${c.P[10].h}H）</b><div>人生で伸ばしていく方向。反対側のサウスノードは、すでに得意な過去のパターンを表します。</div></div>`}
@@ -686,7 +751,7 @@ function explain(c){
  }
  // アスペクト
  const AA=allAsp(c).filter(a=>a.i<5||S.minor),lab=a=>`${nb(a.x)}${AX(a.i)[0]}${nb(a.y)}`;
- const item=(a,p)=>`<div class="it tap" id="${p}${a.id}" onclick="hl('${a.id}','${lab(a)}','${p}${a.id}')"><b><i class="dot" style="background:${GCOL[GRP(a.i)]}"></i>${nb(a.x)} ${AX(a.i)[0]} ${nb(a.y)} <span class="st">${STR(a.o)}</span></b><div>${AX(a.i)[1]}（${AX(a.i)[2]}・${GNAME[GRP(a.i)]}）：${TH[a.x]}と${TH[a.y]}が${GVERB[GRP(a.i)]}。</div><small>オーブ ${a.o.toFixed(1)}°</small></div>`;
+ const item=(a,p)=>`<div class="it tap" id="${p}${a.id}" onclick="hl('${a.id}','${lab(a)}','${p}${a.id}')"><b><i class="dot" style="background:${GCOL[GRP(a.i)]}"></i>${nb(a.x)} ${AX(a.i)[0]} ${nb(a.y)} <span class="st">${STR(a.o)}</span></b><div>${AX(a.i)[1]}（${AX(a.i)[2]}・${GNAME[GRP(a.i)]}）：${TH[a.x]}と${TH[a.y]}が${GVERB[GRP(a.i)]}。</div><small>オーブ ${a.o.toFixed(1)}°</small>${qAs(a)}</div>`;
  let ab=`<div class="chips">${["hm","tn","fu"].concat(S.minor?["mn"]:[]).map(g=>`<span style="background:${GCOL[g]}">${GNAME[g]}</span>`).join("")}</div><p class="lg">調和＝トライン・セクスタイル、緊張＝スクエア・オポジション、融合＝コンジャンクション。オーブ（ぴったりの角度からのずれ）が小さいほど強く働き、図の線も太くなります。「強・中・弱」はオーブ1°未満・3°未満・それ以上。タップすると図の同じ線が光ります。</p><h3>このチャートで強いアスペクト TOP3</h3>`+AA.slice(0,3).map(a=>item(a,"t")).join("");
  if(lv>=1){
   ab+=["hm","tn","fu","mn"].map(g=>{const l=AA.filter(a=>GRP(a.i)===g);return l.length?`<h3><i class="dot" style="background:${GCOL[g]}"></i>${GNAME[g]}（${l.length}）</h3>`+l.map(a=>item(a,"g")).join(""):""}).join("");
@@ -698,6 +763,7 @@ function explain(c){
  // 全体のパターン
  const bar=(k,v,col)=>`<div class="meter"><span>${k}</span><i><b style="width:${v*10}%;background:${col}"></b></i><span>${v}</span></div>`,pt=patterns(c);
  h+=acc("a-pt",`全体のパターン${pt.length?`（${pt.length}）`:""}`,`<h3>エレメント</h3>${EL4.map(e=>bar(e,n.ec[e]||0,ECOL[e])).join("")}<h3>クオリティ（モダリティ）</h3>${["活動","固定","柔軟"].map(m=>bar(m+(m==="固定"?"（不動）":""),n.mc[m]||0,"var(--ac)")).join("")}<div class="it"><div>いちばん多いのは<b class="in">${n.te}</b>（${EDESC[n.te]}）と<b class="in">${n.tm}</b>（${MDESC[n.tm]}）。${EL4.some(e=>!n.ec[e])?`${EL4.filter(e=>!n.ec[e]).join("・")}のエレメントには天体がありません。意識して補うと、バランスがとれます。`:""}</div></div><h3>主要な形</h3>`+(pt.length?pt.map((p,i)=>`<div class="it tap" id="pt${i}" onclick="hl('${p.ids.join(",")}','${p.n}','pt${i}')"><b>${p.n}</b><small>${p.t}</small><div>${p.b}</div></div>`).join(""):`<p class="lg">グランドトラインのような目立つ形は見つかりませんでした。天体がほどよく散らばった、バランス型のチャートです。</p>`),false);
+ h+=stageAcc(c);
  return h+memo(lv===0?[["<b>太陽星座</b>は「生き方」、<b>月星座</b>は「素の心」、<b>ASC</b>は「第一印象」。この3つを組み合わせて読むのが基本です。",0],["慣れてきたら、上の「中級」を選ぶと、ハウスやアスペクトの説明が詳しくなります。",5]]:lv===1?[["<b>エレメント</b>：火・地・風・水。多いエレメントは、自然に使える力を表します。",1],["<b>モダリティ</b>：活動・固定・柔軟。物事への取り組み方を表します。",2],[c.known?"<b>ハウス</b>：天体が「人生のどの場面」で働くかを表します。":"出生時間がわかると、ハウスも読めるようになります。",6],["<b>アスペクト</b>：天体どうしの角度。",7]]:[["<b>支配星</b>：ハウスの支配星をたどると、人生の分野どうしのつながりが読めます。",4],["<b>ASC・MC・ノード</b>などの用語のおさらい。",8],["計算：天体はJPLの軌道要素、月はMeeusの式、ノードは平均ノード、ハウスはプラシーダス方式。プロ用の天文計算と比べた誤差は1°未満です。",-1]]);
 }
 
@@ -723,7 +789,7 @@ function scan(c,ts,j0,days,step,mx){
  return Object.values(best).sort((a,b)=>a.o-b.o);
 }
 const nat=(t,n,i)=>HK[i]>0?`${TH[n]}に追い風。${TH[t].split("・")[0]}の力がスムーズに働きます。`:HK[i]<0?`${TH[n]}に刺激が入りやすいとき。あせらず向き合えば成長のチャンスに。`:`${TH[n]}が強調されるとき。${TH[t].split("・")[0]}のテーマと重なります。`;
-const tItem=(h,showDay)=>({h:`${nb(h.t)} ${AS[h.i][0]} あなたの${BN[h.n]}`,b:`${AS[h.i][1]}（${AS[h.i][2]}・${AS[h.i][3]}）。${nat(h.t,h.n,h.i)}`,x:`オーブ ${h.o.toFixed(1)}°${showDay?`／いちばん近づく日：${md(h.j)}`:""}`});
+const tItem=(h,showDay)=>({h:`${nb(h.t)} ${AS[h.i][0]} あなたの${BN[h.n]} <span class="st">ステート</span>`,b:`${AS[h.i][1]}（${AS[h.i][2]}・${AS[h.i][3]}）。${nat(h.t,h.n,h.i)}`,x:`オーブ ${h.o.toFixed(1)}°${showDay?`／いちばん近づく日：${md(h.j)}`:""}`});
 const tQ=h=>[`空の${BN[h.t]}とあなたの${BN[h.n]}の角度は約${DEG[h.i]}°。このアスペクトは？`,"",AS[h.i][1],ASN,`${AS[h.i][0]} ${AS[h.i][1]}（${AS[h.i][2]}）：${AS[h.i][3]}`,1];
 const MEMO_T=["<b>トランジット</b>：いま空を動いている天体のこと。生まれたときの天体（ネイタル）と比べて読むのが、占いの基本です。",-1];
 const MEMO_A=["<b>アスペクト</b>：天体どうしの角度。120°・60°は調和、90°・180°は緊張、0°は強調を表します。",7];
@@ -794,7 +860,7 @@ function fort(per){
  idle(()=>fort());if(per){S.fp=per;save()}per=S.fp||"d";
  if(!S.me){show(head("占い","あなたの星で読む")+`<div class="card"><h2>まずはチャートを作りましょう</h2><p>占いは、あなたが生まれたときの星の配置をもとに読みます。</p></div><button class="btn" onclick="entry('me')">出生データを入力する</button>`+tabs(2));return}
  const c=myChart(),r={d:rDay,w:rWeek,m:rMonth,y:rYear}[per](c);FQ=r.qs;
- show(head("占い",`${esc(c.n)}のチャートで読む`)+`<div class="tools"><button class="tool wide" onclick="compat()">相性占い<small>あなたと誰かの星の相性を見る</small></button></div>`+seg([["d","今日"],["w","今週"],["m","今月"],["y","今年"]],per,"fort")+lvSel()+items(r.t,r.s,r.its)+memo(r.memo)+`<button class="btn" onclick="fq()">この占いでクイズ（${Math.min(6,FQ.length)}問）</button>`+tabs(2));
+ show(head("占い",`${esc(c.n)}のチャートで読む`)+`<div class="tools"><button class="tool wide" onclick="compat()">相性占い<small>あなたと誰かの星の相性を見る</small></button></div>`+seg([["d","今日"],["w","今週"],["m","今月"],["y","今年"]],per,"fort")+lvSel()+items(r.t,r.s,r.its)+memo([...r.memo,["<b>ステート</b>：インテグラル理論では、トランジット（いまの空）は一時的な「ステート（状態）」。生まれ持った性質（タイプ）や成長の段階とは別のものとして受け止めます。",-1]])+`<button class="btn" onclick="fq()">この占いでクイズ（${Math.min(6,FQ.length)}問）</button>`+tabs(2));
 }
 
 // ===== 相性占い（シナストリー）=====
@@ -822,7 +888,7 @@ function compatR(i){
  const cards=SYNORD.map(k=>SYN.find(s=>s.k===k)).map(s=>{
   const l=hs.filter(h=>h.card===s.k),hm=l.filter(h=>HK[h.i]>=0),tn=l.filter(h=>HK[h.i]<0);
   const ex=s.k==="sun"?`太陽どうし（${sgn(a.lon[0])[1]}×${sgn(b.lon[0])[1]}）：${erel(...e0)}`:s.k==="moon"?`月どうし（${sgn(a.lon[1])[1]}×${sgn(b.lon[1])[1]}）：${erel(...e1)}`:"";
-  return`<div class="card syn"><h2>${s.ic} ${s.t}</h2>${ex?`<p class="lg">${ex}</p>`:""}<h3><i class="dot" style="background:${GCOL.hm}"></i>支え合うところ（調和・融合）</h3>${hm.length?hm.slice(0,n).map(it).join(""):`<p class="lg">目立つ角度はありません。</p>`}<h3><i class="dot" style="background:${GCOL.tn}"></i>成長の課題（緊張）</h3>${tn.length?tn.slice(0,n).map(it).join("")+`<div class="tip"><b>どう活かすか</b>${s.tip}</div>`:`<p class="lg">ぶつかりやすい角度はありません。</p>`}</div>`}).join("");
+  return`<div class="card syn"><h2>${s.ic} ${s.t}</h2>${ex?`<p class="lg">${ex}</p>`:""}<h3><i class="dot" style="background:${GCOL.hm}"></i>支え合うところ（調和・融合）</h3>${hm.length?hm.slice(0,n).map(it).join(""):`<p class="lg">目立つ角度はありません。</p>`}<h3><i class="dot" style="background:${GCOL.tn}"></i>成長の課題（緊張）</h3>${tn.length?tn.slice(0,n).map(it).join("")+`<div class="tip"><b>どう活かすか</b>${s.tip}${S.lv>=1?stgLine("tn"):""}</div>`:`<p class="lg">ぶつかりやすい角度はありません。</p>`}</div>`}).join("");
  const cnt=g=>hs.filter(h=>GRP(h.i)===g).length;
  let ov=`<div class="card"><h2>2人の星の重なり</h2><div class="chips"><span style="background:${GCOL.hm}">調和 ${cnt("hm")}</span><span style="background:${GCOL.fu}">融合 ${cnt("fu")}</span><span style="background:${GCOL.tn}">緊張 ${cnt("tn")}</span></div><p>相性に点数や優劣はつけません。調和は自然に支え合えるところ、緊張は2人で一緒に成長できる課題です。どちらもある関係が、長く続く関係です。</p>${a.known&&b.known?"":`<p class="lg">出生時間がわからない人がいるので、その人のASCとハウスは使っていません。</p>`}</div>`;
  if(S.lv>=2&&(a.known||b.known))ov+=items("ハウスの重なり","相手の天体が、自分のどのハウス（人生の場面）に入るか。",[...(a.known?[{h:`${bn}の天体 → ${an}のハウス`,b:[0,1,3,4].map(k=>{const h=houseOf(b.lon[k],a.h.cusps);return`${nb(k)} → 第${h}ハウス（${HS[h-1]}）`}).join("<br>")+`<br>${bn}は、${an}の「${HS[houseOf(b.lon[0],a.h.cusps)-1]}」に光を当てる人。`}]:[]),...(b.known?[{h:`${an}の天体 → ${bn}のハウス`,b:[0,1,3,4].map(k=>{const h=houseOf(a.lon[k],b.h.cusps);return`${nb(k)} → 第${h}ハウス（${HS[h-1]}）`}).join("<br>")}]:[])]);
@@ -835,11 +901,12 @@ function fq2(i){run(sh(FQ),-3,"#C4457A",6,`compatR(${i})`)}
 
 // ===== 起動 =====
 home();
+IGP.then(()=>{if(!cur&&!editing)again()});
 if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 // 更新チェック：iPhone はアプリを裏で待たせておくので、画面に戻るたびにサーバーの index.html と見比べる。
 // 中身が変わっていて、クイズ中・入力中でなければ読み込み直して新しい版にする。
 let base=null;
-const latest=()=>fetch("./",{cache:"no-store"}).then(r=>r.ok?r.text():null).catch(()=>null);
+const latest=()=>Promise.all(["./","integral/planet_quadrant.json","integral/aspect_quadrant.json","integral/planet_stage.json","integral/course.json"].map(u=>fetch(u,{cache:"no-store"}).then(r=>r.ok?r.text():""))).then(a=>a.join("\n")).catch(()=>null);
 if(location.protocol.startsWith("http")){
  latest().then(t=>{base=t});
  document.addEventListener("visibilitychange",()=>{

@@ -1,9 +1,11 @@
 // オフラインでも開けるようにするための Service Worker。
-// アプリ本体（index.html）はネット優先：つながっていれば最新版、圏外なら保存しておいた版を表示。
-// アイコンやフォントはキャッシュ優先：一度読み込んだら保存しておいた版を使う。
-// 保存の仕組みそのものを変えたときだけ CACHE の番号を上げる（index.html の更新だけなら不要）。
-const CACHE = "hoshi-v2";
-const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/apple-touch-icon.png", "./icons/icon-192.png", "./icons/icon-512.png"];
+// このサイトのファイル（index.html・integral/*.json・アイコンなど）はネット優先：
+//   つながっていれば最新版、圏外なら保存しておいた版を使う。
+// 外部のファイル（Google Fonts）はキャッシュ優先：一度読み込んだら保存しておいた版を使う。
+// 保存の仕組みそのものを変えたときだけ CACHE の番号を上げる（ファイルの中身の更新だけなら不要）。
+const CACHE = "hoshi-v3";
+const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/apple-touch-icon.png", "./icons/icon-192.png", "./icons/icon-512.png",
+  "./integral/planet_quadrant.json", "./integral/aspect_quadrant.json", "./integral/planet_stage.json", "./integral/course.json"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -32,6 +34,10 @@ self.addEventListener("fetch", e => {
   if (req.mode === "navigate") {
     // cache:"no-cache" … ブラウザの一時保存ではなく、必ずサーバーに最新かどうか確認する
     e.respondWith(fetch(req.url, { cache: "no-cache", redirect: "manual" }).then(put).catch(() => caches.match(req).then(r => r || caches.match("./index.html"))));
+    return;
+  }
+  if (new URL(req.url).origin === location.origin) {
+    e.respondWith(fetch(req, { cache: "no-cache" }).then(put).catch(() => caches.match(req)));
     return;
   }
   e.respondWith(caches.match(req).then(r => r || fetch(req).then(put)));
