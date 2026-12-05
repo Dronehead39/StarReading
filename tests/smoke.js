@@ -10,7 +10,7 @@ const APP={innerHTML:""};global.localStorage={getItem:k=>store[k]??null,setItem:
 global.navigator={userAgent:"iPhone",platform:"",maxTouchPoints:5};global.matchMedia=()=>({matches:false});global.scrollTo=()=>{};global.addEventListener=()=>{};global.location={protocol:"file:"};
 // fetch はディスク上のファイルを返す（integral/*.json の読み込み用）
 global.fetch=u=>{try{const t=fs.readFileSync(path.join(root,u),"utf8");return Promise.resolve({ok:true,json:()=>Promise.resolve(JSON.parse(t)),text:()=>Promise.resolve(t)})}catch(e){return Promise.resolve({ok:false})}};
-const run=new Function(js+`;return{get S(){return S},set S(v){S=v},get IG(){return IG},IGP,home,chartV,fort,compat,compatR,entry,saveP,kigo,cards,flip,fcNext,glyphQuiz,myQs,myChart,setLv,setQd,setIgp,igHome,igPlace,igUnit,igQuiz,igSet,run,pick,ask,cur:()=>cur,FQ:()=>FQ,fq,fq2,myQuiz,review,allQs,chart,explain,rDay,rWeek,rMonth,rYear}`)();
+const run=new Function(js+`;return{get S(){return S},set S(v){S=v},get IG(){return IG},IGP,home,chartV,fort,compat,compatR,entry,saveP,kigo,cards,flip,fcNext,glyphQuiz,myQs,myChart,setLv,setQd,setIgp,sky3d,set3d,info3,V3,igHome,igPlace,igUnit,igQuiz,igSet,run,pick,ask,cur:()=>cur,FQ:()=>FQ,fq,fq2,myQuiz,review,allQs,chart,explain,rDay,rWeek,rMonth,rYear}`)();
 const out=()=>APP.innerHTML;const bad=h=>/undefined|NaN|\[object|\{[AB]\}/.test(h)?h.match(/.{0,60}(undefined|NaN|\[object|\{[AB]\}).{0,40}/)[0]:null;
 // onclick="名前(...)" の名前が、ボタンや document に元からある名前（form など）と同じだと、
 // ブラウザはそちらを先に見つけてしまい、押しても関数が呼ばれない。tests/builtin-names.txt は Chrome から取った一覧。
@@ -33,6 +33,7 @@ const people=[{n:"テスト",d:"1990-05-12",t:"14:30",p:12},{n:"時間不明",d:
    for(let i=0;i<run.S.people.length;i++){run.compatR(i);chk(me.n+" compatR"+i+" lv"+lv);pool(run.FQ(),"compat")}
   }
   for(let k=0;k<10;k++){run.setIgp(k);chk(me.n+" stage "+k)}
+  for(const v of [0,1,3]){run.set3d(v);chk(me.n+" 3d "+v)}for(let k=-1;k<10;k++){run.V3.sel=k;const h=run.info3(run.myChart());if(bad(h))ng("3d info",k,bad(h))}run.V3.sel=-1;
   pool(run.myQs(run.myChart()),"myQs");
   run.home();chk("home "+me.n);
   run.myQuiz();playAll("myquiz",/クイズ完了/);
