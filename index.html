@@ -276,6 +276,12 @@ body{position:relative;z-index:0}
 .gmsg{display:block;margin:6px 0 10px;font-size:12px;color:var(--mute)}
 .gsel{display:flex;gap:6px}.gsel button{flex:1;border:2px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:13px;font-weight:700;border-radius:10px;padding:6px 0;cursor:pointer}.gsel button small{display:block;font-size:11px;color:var(--mute)}.gsel button.on{border-color:var(--ac);background:var(--ac);color:#fff}.gsel button.on small{color:#fff}
 .ghit{color:var(--st);font-weight:900}
+.prc{border-color:#7563C2}
+.plist{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+.pitem{position:relative;text-align:left;border:2px solid var(--line);border-left:8px solid var(--c);background:var(--card);color:var(--ink);font:inherit;border-radius:14px;padding:14px 52px 14px 14px;cursor:pointer;box-shadow:0 3px 0 var(--line)}
+.pitem b{display:block;font-size:16px}.pitem small{color:var(--mute);font-size:12px;line-height:1.5}
+.pitem:disabled{opacity:.55;cursor:default}
+.pn{position:absolute;right:14px;top:50%;transform:translateY(-50%);min-width:28px;height:28px;border-radius:14px;background:var(--c);color:#fff;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;padding:0 6px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head>
 <body><div id="app"></div>
@@ -671,7 +677,7 @@ function home(){
  show(`<header><div><b>星読みレッスン</b><small>${dn}/${L.length} レッスン完了</small></div><div class="stats"><span>連続 ${streakNow()}日</span><span>${S.xp} XP</span></div></header>
  ${hint?`<div class="card hint" role="note"><h2>ホーム画面に追加しよう</h2><p>アプリのように全画面で使えます。</p><ol><li>画面下（または上）の ${SHARE} 共有ボタンを押す</li><li>「ホーム画面に追加」を選ぶ</li><li>右上の「追加」を押す</li></ol><button class="btn" onclick="hideHint()">わかった</button></div>`:""}
  ${goalCard()}
- <div class="tools"><button class="tool wide ig" onclick="igHome()">インテグラル理論コース<small>4象限と発達段階で、自分の星を深く読む</small></button><button class="tool" onclick="kigo(0)">記号のなりたち<small>○☾＋で読み解く</small></button><button class="tool" onclick="cards()">記号カード<small>めくって覚える</small></button>${S.me?`<button class="tool wide" onclick="myQuiz()">マイチャートで学ぶ<small>自分の星の配置をクイズで覚えよう</small></button>`:`<button class="tool wide" onclick="chartV()">自分のチャートを作る<small>生まれた日の星の配置から学べます</small></button>`}<button class="tool" onclick="review()" ${wk?"":"disabled"}>今日の復習<small>${wk?wk+"問（間違えた問題と、復習の日が来た問題）":"解いた問題が、間隔をあけてここに戻ってきます"}</small></button><button class="tool" onclick="mix()">総合チャレンジ<small>全レッスンから12問</small></button></div>
+ <div class="tools"><button class="tool wide ig" onclick="igHome()">インテグラル理論コース<small>4象限と発達段階で、自分の星を深く読む</small></button><button class="tool" onclick="kigo(0)">記号のなりたち<small>○☾＋で読み解く</small></button><button class="tool" onclick="cards()">記号カード<small>めくって覚える</small></button>${S.me?`<button class="tool wide" onclick="myQuiz()">マイチャートで学ぶ<small>自分の星の配置をクイズで覚えよう</small></button>`:`<button class="tool wide" onclick="chartV()">自分のチャートを作る<small>生まれた日の星の配置から学べます</small></button>`}<button class="tool wide prc" onclick="practice()">練習<small>${wk?`今日の復習 ${wk}問・`:""}弱点・ランダム復習</small></button></div>
  ${pathMap()}
  <div class="set"><button onclick="tgSnd()">効果音・振動：${S.snd?"オン":"オフ"}</button><button onclick="tgMot()">動き：${calm()?(S.mot===false?"減らす":"減らす（端末の設定）"):"ふつう"}</button><button onclick="theme()">表示を切り替え</button><button id="rs" onclick="reset()">進捗をリセット</button></div>`+tabs(0));
  const nw=document.getElementById("now");try{if(nw&&nw.getBoundingClientRect&&nw.getBoundingClientRect().top>innerHeight*.8)nw.scrollIntoView({block:"center"})}catch(e){}
@@ -727,12 +733,26 @@ function intro(i){
 function mk(q){const [p,g,a,pool,n,nw]=q;return{p,g,a,n,nw,k:key(q),opts:sh([a,...sh([...new Set(pool)].filter(x=>x!==a)).slice(0,3)])}}
 function run(qs,i,c,n,back){if(!qs.length)return again();cur={i,c,back,q:qs.slice(0,n).map(mk),n:Math.min(n,qs.length),ok:0,hp:5,xp:0,miss:0,lock:false};ask()}
 function start(i){run(sh(L[i].qs),i,L[i].c,8)}
-function mix(){run(sh(L.filter(l=>!l.my).flatMap(l=>l.qs)),-1,"#3B4CCA",12)}
 // 間隔をあけた反復：正解するたびに次の復習日を 1→3→7→14→30→60日後 にのばし、間違えたら翌日からやり直す
 const SRI=[1,1,3,7,14,30,60],today=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
 const dueQs=()=>{const t=today();return allQs().filter(q=>{const k=key(q),r=S.srs[k];return S.weak[k]||r&&r.d<=t}).sort((a,b)=>(S.weak[key(b)]||0)-(S.weak[key(a)]||0)||(S.srs[key(a)]?.d??0)-(S.srs[key(b)]?.d??0))};
 function srs(q,ok){if(q.nw)return;const r=S.srs[q.k]||{b:0,d:0};if(ok){if(!q.m)r.b=Math.min(r.b+1,6)}else r.b=0;r.d=today()+(ok&&!q.m?SRI[r.b]:1);S.srs[q.k]=r}
-function review(){run(dueQs(),-2,"#7563C2",10)}
+function review(){run(dueQs(),-2,"#7563C2",10,"practice()")}
+// ----- 練習：弱点の復習・今日の復習・ランダム復習をまとめた入口 -----
+const weakQs=()=>allQs().filter(q=>S.weak[key(q)]).sort((a,b)=>S.weak[key(b)]-S.weak[key(a)]);
+// ランダム復習：★を取ったレッスンの問題から（まだ1つもなければ全レッスンから）
+const learnedQs=()=>{const ls=L.filter(l=>S.done[l.id]&&(!l.my||S.me));return(ls.length?ls:L.filter(l=>!l.my)).flatMap(l=>l.qs)};
+function weakRev(){run(weakQs(),-2,"#7563C2",10,"practice()")}
+function randRev(){run(sh(learnedQs()),-1,"#3B4CCA",12,"practice()")}
+function practice(){
+ idle(practice);const wq=weakQs().length,dq=dueQs().length,nl=L.filter(l=>S.done[l.id]).length;
+ const it=(fn,t,d,n,c)=>`<button class="pitem" style="--c:${c}" onclick="${fn}" ${n===0?"disabled":""}><b>${t}</b><small>${d}</small>${n?`<span class="pn">${n}</span>`:""}</button>`;
+ show(head("練習","学んだことを、くり返して身につける")+`<div class="plist">
+ ${it("review()","今日の復習","間違えた問題と、復習の日が来た問題（間隔をあけた反復）",dq,"#7563C2")}
+ ${it("weakRev()","弱点の復習",wq?"よく間違える問題から順に":"間違えた問題が、ここにたまります",wq,"#C4457A")}
+ ${it("randRev()","ランダム復習",nl?`★を取った${nl}レッスンから12問`:"全レッスンから12問",null,"#3B4CCA")}
+ </div><button class="btn ghost" onclick="home()">戻る</button>`);
+}
 function myQuiz(){run(sh(myQs(myChart())),-3,"#7A4FC4",8,"chartV()")}
 function fq(){run(sh(FQ),-3,"#16806B",6,"fort()")}
 function topbar(){return `<div class="top"><button class="btn ghost" style="width:auto;margin:0;padding:4px 8px" onclick="${cur.back||"home()"}" aria-label="やめる">×</button><div class="bar"><div style="--c:${cur.c};width:${cur.ok/cur.n*100}%"></div></div><span class="hp">残 ${cur.hp}</span></div>`}

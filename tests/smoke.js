@@ -11,7 +11,7 @@ global.navigator={userAgent:"iPhone",platform:"",maxTouchPoints:5};global.matchM
 global.Astronomy=require(path.join(root,"lib/astronomy.browser.min.js"));
 // fetch はディスク上のファイルを返す（integral/*.json の読み込み用）
 global.fetch=u=>{try{const t=fs.readFileSync(path.join(root,u),"utf8");return Promise.resolve({ok:true,json:()=>Promise.resolve(JSON.parse(t)),text:()=>Promise.resolve(t)})}catch(e){return Promise.resolve({ok:false})}};
-const make=()=>new Function(js+`;return{get S(){return S},set S(v){S=v},get IG(){return IG},IGP,home,chartV,fort,compat,compatR,entry,saveP,kigo,cards,flip,fcNext,glyphQuiz,myQs,myChart,setLv,setQd,setIgp,sky3d,set3d,info3,V3,setEp,eraData,intro,start,dueQs,L:()=>L,migrate,COURSE:()=>COURSE,lockMsg,steps,nodeIntro,nodeQuiz,setGoal,todayXP,streakNow,igHome,igPlace,igUnit,igQuiz,igSet,run,pick,ask,cur:()=>cur,FQ:()=>FQ,fq,fq2,myQuiz,review,allQs,chart,explain,rDay,rWeek,rMonth,rYear,fail}`)();
+const make=()=>new Function(js+`;return{get S(){return S},set S(v){S=v},get IG(){return IG},IGP,home,chartV,fort,compat,compatR,entry,saveP,kigo,cards,flip,fcNext,glyphQuiz,myQs,myChart,setLv,setQd,setIgp,sky3d,set3d,info3,V3,setEp,eraData,intro,start,dueQs,L:()=>L,migrate,COURSE:()=>COURSE,lockMsg,steps,nodeIntro,nodeQuiz,setGoal,todayXP,streakNow,practice,weakRev,randRev,weakQs,igHome,igPlace,igUnit,igQuiz,igSet,run,pick,ask,cur:()=>cur,FQ:()=>FQ,fq,fq2,myQuiz,review,allQs,chart,explain,rDay,rWeek,rMonth,rYear,fail}`)();
 
 const out=()=>APP.innerHTML;const bad=h=>/undefined|NaN|\[object|\{[AB]\}/.test(h)?h.match(/.{0,60}(undefined|NaN|\[object|\{[AB]\}).{0,40}/)[0]:null;
 // onclick="名前(...)" の名前が、ボタンや document に元からある名前（form など）と同じだと、
@@ -75,7 +75,11 @@ const tm={};
   if(run.cur()){const q=run.cur().q[0];run.pick(q.opts.findIndex(o=>o!==q.a));chk("wrong"+i);run.ask()}playAll("lesson"+i,/レッスン完了/)}
  if(!Object.keys(run.S.srs).length)ng("復習の予定が記録されない");
  const due=run.dueQs().length;if(!due)ng("間違えた問題が今日の復習に入らない");
- run.review();playAll("review",/レッスン完了|クイズ完了/);
+ run.practice();chk("practice");if(!/弱点の復習/.test(out())||!/ランダム復習/.test(out()))ng("練習の画面に項目が出ない");
+if(!run.weakQs().length)ng("間違えた問題が弱点に入っていない");
+run.weakRev();playAll("weak review",/レッスン完了|クイズ完了/);if(!/practice\(\)/.test(out()))ng("弱点の復習のあと練習に戻れない");
+run.randRev();playAll("random review",/レッスン完了|クイズ完了/);
+run.review();playAll("review",/レッスン完了|クイズ完了/);if(!/practice\(\)/.test(out()))ng("今日の復習のあと練習に戻れない");
 // 1日の目標XP：レッスンを終えると今日のXPが増え、目標の切り替えでホームの表示が変わる。古い連続日数は0日と表示
 {const k=run.S;k.dxp={d:"",x:0};run.setGoal(50);run.start(0);playAll("goal lesson",/レッスン完了/);
  const x=run.todayXP();if(!(x>0))ng("今日のXPが増えない",x);if(x>=50&&!/今日の目標を達成しました/.test(out()))ng("目標達成が表示されない");
