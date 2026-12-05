@@ -28,7 +28,7 @@
 
 **音と動き:**
 - **効果音:** `beep(名前)` が Web Audio ですべての音を合成します。名前は `ok`・`ng`・`done`・`bell`・`fail` と、天体ごとの音程 `p0`〜`p9` です。音声ファイルはありません。`navigator.audioSession.type="ambient"` なので、iPhone のマナーモード中は鳴りません。
-- **振動:** `buzz()` は `navigator.vibrate`、iOS では隠したスイッチ型チェックボックス（`<input type="checkbox" switch>`）を押して、軽く振動させます。
+- **振動:** 振動はすべて `haptic(種類)` を通します（種類は `tap`／`success`／`error`／`complete`）。アプリ版では Capacitor の Haptics プラグイン（`capH()`）、なければ `navigator.vibrate`、iOS では隠したスイッチ型チェックボックス（`<input type="checkbox" switch>`）を押して、軽く振動させます。
 - **動き:** すべて CSS です。`calm()`（`S.mot===false` か、端末の「視差効果を減らす」）のとき、`<html>` に `data-calm` を付けて全部止めます。
 - **設定:** `S.snd` で効果音と振動のオン・オフを切り替えます。
 

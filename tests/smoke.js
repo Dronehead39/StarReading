@@ -11,7 +11,7 @@ global.navigator={userAgent:"iPhone",platform:"",maxTouchPoints:5};global.matchM
 global.Astronomy=require(path.join(root,"lib/astronomy.browser.min.js"));
 // fetch はディスク上のファイルを返す（integral/*.json の読み込み用）
 global.fetch=u=>{try{const t=fs.readFileSync(path.join(root,u),"utf8");return Promise.resolve({ok:true,json:()=>Promise.resolve(JSON.parse(t)),text:()=>Promise.resolve(t)})}catch(e){return Promise.resolve({ok:false})}};
-const make=()=>new Function(js+`;return{get S(){return S},set S(v){S=v},get IG(){return IG},IGP,home,chartV,fort,compat,compatR,entry,saveP,kigo,cards,flip,fcNext,glyphQuiz,myQs,myChart,myQuizGo,setLv,setQd,setIgp,sky3d,set3d,info3,V3,setEp,eraData,intro,start,dueQs,L:()=>L,migrate,COURSE:()=>COURSE,lockMsg,steps,nodeIntro,nodeQuiz,setGoal,todayXP,streakNow,practice,weakRev,randRev,weakQs,RDP,get RD(){return RD},igHome,igPlace,igUnit,igQuiz,igSet,run,pick,ask,cur:()=>cur,FQ:()=>FQ,fq,fq2,myQuiz,review,allQs,chart,explain,rDay,rWeek,rMonth,rYear,fail}`)();
+const make=()=>new Function(js+`;return{get S(){return S},set S(v){S=v},get IG(){return IG},IGP,home,chartV,fort,compat,compatR,entry,saveP,kigo,cards,flip,fcNext,glyphQuiz,myQs,myChart,myQuizGo,haptic,setLv,setQd,setIgp,sky3d,set3d,info3,V3,setEp,eraData,intro,start,dueQs,L:()=>L,migrate,COURSE:()=>COURSE,lockMsg,steps,nodeIntro,nodeQuiz,setGoal,todayXP,streakNow,practice,weakRev,randRev,weakQs,RDP,get RD(){return RD},igHome,igPlace,igUnit,igQuiz,igSet,run,pick,ask,cur:()=>cur,FQ:()=>FQ,fq,fq2,myQuiz,review,allQs,chart,explain,rDay,rWeek,rMonth,rYear,fail}`)();
 
 const out=()=>APP.innerHTML;const bad=h=>/undefined|NaN|\[object|\{[AB]\}/.test(h)?h.match(/.{0,60}(undefined|NaN|\[object|\{[AB]\}).{0,40}/)[0]:null;
 // onclick="名前(...)" の名前が、ボタンや document に元からある名前（form など）と同じだと、
@@ -83,6 +83,10 @@ await run.RDP;{const R=run.RD;if(!R)ng("読み物（learn/reads.json）が読み
   run.setLv(1);const Q={};for(const q of ["all","UL","UR","LL","LR"]){run.setQd(q);Q[q]=txt();if(q!=="all"&&!Q[q].includes(run.IG.pq.planets[1][q]))ng("象限",q,"の文が天体の説明に出ない")}
   if(new Set(Object.values(Q)).size!==5)ng("象限を切り替えても文が変わらない");if(/qchip/.test((run.setQd("all"),out())))ng("ふつうの角度なのに象限の文が出る");
   run.setLv(0);run.S.me=keep}
+ // 振動：アプリ版（Capacitor の Haptics）があればそちらを使う
+ {const log=[];global.Capacitor={isNativePlatform:()=>true,Plugins:{Haptics:{impact:o=>log.push("i:"+o.style),notification:o=>log.push("n:"+o.type)}}};global.window={Capacitor:global.Capacitor};
+  for(const k of ["tap","success","error","complete"])run.haptic(k);if(log.join()!=="i:LIGHT,n:SUCCESS,n:WARNING,n:SUCCESS")ng("アプリ版の振動につながらない",log.join());
+  delete global.Capacitor;delete global.window}
  run.home();chk("home-empty");run.chartV();chk("chart-empty");run.fort();chk("fort-empty");
  for(const me of people){run.S.me=me;run.S.people=people.filter(p=>p!==me);
   for(const lv of [0,1,2]){run.setLv(lv);run.chartV();chk(me.n+" chart lv"+lv);run.S.minor=!run.S.minor;run.chartV();chk(me.n+" chart minor lv"+lv);

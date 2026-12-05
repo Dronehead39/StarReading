@@ -35,7 +35,7 @@ A bottom tab bar has three parts.
 
 **Sound and motion:**
 - **Sound:** `beep(name)` synthesizes all sounds with Web Audio. The names are `ok`, `ng`, `done`, `bell`, `fail`, and `p0`–`p9` (one pitch per planet). There are no audio files. `navigator.audioSession.type="ambient"` makes sounds respect the iPhone silent switch.
-- **Haptics:** `buzz()` uses `navigator.vibrate`, or on iOS it clicks a hidden `<input type="checkbox" switch>`.
+- **Haptics:** every vibration goes through `haptic(kind)` with kind `tap`/`success`/`error`/`complete`. It uses the Capacitor Haptics plugin in the native app (`capH()`), otherwise `navigator.vibrate`, or on iOS it clicks a hidden `<input type="checkbox" switch>`.
 - **Motion:** all motion is CSS. `calm()` (`S.mot===false` or the OS reduced-motion setting) sets `data-calm` on `<html>`, which stops every animation.
 - **Settings:** `S.snd` turns sound and haptics on or off.
 

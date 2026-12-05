@@ -124,8 +124,8 @@ function pick(k){
  bs[k].classList.add(ok?"ok":"ng");
  if(!ok)bs.forEach((b,j)=>{if(q.opts[j]===q.a)b.classList.add("ok")});
  srs(q,ok);
- if(ok){beep("ok");buzz();sparkle(bs[k]);cur.ok++;if(!q.m){cur.xp+=10;if(!q.nw&&S.weak[q.k]){S.weak[q.k]--;if(S.weak[q.k]<=0)delete S.weak[q.k]}}cur.q.shift()}
- else{beep("ng");shake(bs[k]);cur.hp--;cur.miss++;q.m=1;if(!q.nw)S.weak[q.k]=Math.min((S.weak[q.k]||0)+1,3);cur.q.push(cur.q.shift());buzz()}
+ if(ok){beep("ok");haptic("success");sparkle(bs[k]);cur.ok++;if(!q.m){cur.xp+=10;if(!q.nw&&S.weak[q.k]){S.weak[q.k]--;if(S.weak[q.k]<=0)delete S.weak[q.k]}}cur.q.shift()}
+ else{beep("ng");shake(bs[k]);cur.hp--;cur.miss++;q.m=1;if(!q.nw)S.weak[q.k]=Math.min((S.weak[q.k]||0)+1,3);cur.q.push(cur.q.shift());haptic("error")}
  save();
  const dead=cur.hp<=0;
  document.getElementById("fb").innerHTML=G(`<div class="fb ${ok?"ok":"ng"}"><p>${ok?"正解です":"正解は「"+q.a+"」"}</p><small><b class="why">なぜ？</b>${q.n||`正解は「${q.a}」`}</small><button class="btn" onclick="${dead?"fail()":"ask()"}"><span>${dead?"結果を見る":"続ける"}</span></button></div>`);
@@ -147,7 +147,7 @@ function done(){
  if(cur.i>=0){const l=L[cur.i];S.done[l.id]=Math.max(S.done[l.id]||0,st);if(l.ig)S.igDone[l.ig]=Math.max(S.igDone[l.ig]||0,st)}
  if(cur.unit){S.igDone[cur.unit]=Math.max(S.igDone[cur.unit]||0,st);const l=L.find(l=>l.ig===cur.unit);if(l)S.done[l.id]=Math.max(S.done[l.id]||0,st)}
  if(cur.node)S.done[cur.node]=Math.max(S.done[cur.node]||0,st);
- save();beep(up?"bell":"done");buzz();
+ save();beep(up?"bell":"done");haptic("complete");
  show((up?`<div class="mw">${moonSvg(S.streak,1)}<small>連続 ${S.streak}日目：月がひとつ満ちました</small></div>`:`<i class="shoot" aria-hidden="true"></i>`)+`<div class="res"><div class="stars">${"★".repeat(st)}${"☆".repeat(3-st)}</div><h2>${cur.i===-3?"クイズ完了":cur.i===-4?"単元クリア":cur.i===-5?"ユニットの復習 完了":cur.i===-6?"チェックポイント合格":cur.i===-7?"特別レッスン完了":"レッスン完了"}</h2><p>+${cur.xp} XP ／ ミス ${cur.miss}回<br>連続 ${S.streak}日 ／ 今日 ${S.dxp.x}/${g} XP</p>${hit?`<p class="ghit">今日の目標を達成しました</p>`:""}${cur.back?`<button class="btn" onclick="${cur.back}">戻る</button><button class="btn ghost" onclick="home()">学ぶへ</button>`:`<button class="btn" onclick="home()">ホームへ</button>${cur.node?`<button class="btn ghost" onclick="nodeQuiz('${cur.node}')">もう一度</button>`:""}${cur.i>=0?`<button class="btn ghost" onclick="start(${cur.i})">もう一度</button>${dueQs().length?`<button class="btn ghost" onclick="review()">今日の復習（${dueQs().length}問）</button>`:""}`:""}`}</div>`);
  try{document.querySelector(".moon animate")?.beginElement?.()}catch(e){}
 }

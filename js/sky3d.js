@@ -105,7 +105,7 @@ function render3(){
 function tap3d(e){
  const r=C3.cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
  let best=-1,bd=26;for(const b of C3.pl||[]){const d=Math.hypot(b.x-x,b.y-y);if(d<bd){bd=d;best=b.k}}
- V3.sel=best;if(best>=0){beep("p"+best);buzz()}
+ V3.sel=best;if(best>=0){beep("p"+best);haptic("tap")}
  document.getElementById("c3i").innerHTML=G(info3(myChart()));if(C3.three&&T3P)T3P.then(T=>{try{T&&build3(T)}catch(e){lost3()}});else draw3d();
 }
 function draw3d(){

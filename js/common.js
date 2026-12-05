@@ -57,12 +57,19 @@ function sparkle(el){
 // 不正解：カードを小さく揺らす（赤くはしない）
 function shake(el){if(calm()||!el)return;el.classList.remove("shk");void el.offsetWidth;el.classList.add("shk")}
 // 天体をタップ：その天体の色でやさしく光り、天体ごとの音程（10音の音階）が鳴る
-function ptap(el,k){beep("p"+k);buzz();if(calm())return;el.classList.remove("glow");requestAnimationFrame(()=>el.classList.add("glow"));setTimeout(()=>el.classList.remove("glow"),420)}
-// iPhone の振動：Safari は navigator.vibrate が無いので、スイッチ型チェックボックスを押したときの軽い振動を使う
+function ptap(el,k){beep("p"+k);haptic("tap");if(calm())return;el.classList.remove("glow");requestAnimationFrame(()=>el.classList.add("glow"));setTimeout(()=>el.classList.remove("glow"),420)}
+// ===== 振動 haptic(種類) =====
+// 種類：tap（タップ）／success（正解）／error（不正解）／complete（レッスン完了）。振動はすべてこの関数を通す。
+// アプリ版（Capacitor の Haptics プラグインがあるとき）はネイティブの振動、なければ Web の方法：
+//  ・Android など navigator.vibrate がある端末は、その長さ・パターンで
+//  ・iPhone の Safari は navigator.vibrate が無いので、スイッチ型チェックボックス（iOS 18 以降）を押したときの軽い振動を使う
 let HAP=null;
-function buzz(){
+const capH=()=>{try{return window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.Haptics||null}catch(e){return null}};
+function haptic(kind){
  if(!S.snd)return;
  try{
+  const H=capH();
+  if(H){({tap:()=>H.impact({style:"LIGHT"}),success:()=>H.notification({type:"SUCCESS"}),error:()=>H.notification({type:"WARNING"}),complete:()=>H.notification({type:"SUCCESS"})}[kind]||(()=>H.impact({style:"LIGHT"})))();return}
   if(navigator.vibrate){navigator.vibrate(10);return}
   if(!/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent)||!(navigator.maxTouchPoints>0))return;
   if(!HAP){HAP=document.createElement("label");HAP.setAttribute("aria-hidden","true");HAP.style.cssText="position:fixed;left:-99px;top:0;opacity:0;pointer-events:none";HAP.innerHTML='<input type="checkbox" switch tabindex="-1">';document.body.appendChild(HAP)}
