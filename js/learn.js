@@ -10,7 +10,7 @@ function home(){
  <div class="tools"><div class="igw"><button class="tool wide ig" onclick="igHome()">インテグラル理論コース<small>4象限と発達段階で、自分の星を深く読む</small></button><button class="qbtn" onclick="igAbout()" aria-label="インテグラル理論とは？">？</button></div><button class="tool" onclick="kigo(0)">記号のなりたち<small>○☾＋で読み解く</small></button><button class="tool" onclick="cards()">記号カード<small>めくって覚える</small></button>${S.me?`<button class="tool wide" onclick="myQuiz('home')">マイホロスコープで学ぶ<small>自分の星の配置をクイズで覚えよう</small></button>`:`<button class="tool wide" onclick="chartV()">自分のホロスコープを作る<small>生まれた日の星の配置から学べます</small></button>`}<button class="tool wide prc" onclick="practice()">練習<small>${wk?`今日の復習 ${wk}問・`:""}弱点・チェックしたカード・ランダム復習</small></button></div>
  <div class="mapbar"><button class="btn ghost" onclick="courseMap()">コース全体を見る</button></div>
  ${pathMap()}<button class="nowb" onclick="goNow()" aria-label="いまのレッスンの場所へ移動">いまの場所へ</button>
- <div class="set"><button onclick="openSet()">設定（効果音・振動・演出・テーマ）</button><button onclick="privacy()">プライバシーポリシー</button><button id="rs" onclick="reset()">進捗をリセット</button></div>`+tabs(0));
+ <div class="set"><button onclick="openSet()">設定（効果音・振動・演出・テーマ）</button><button onclick="about()">このアプリについて</button><button onclick="privacy()">プライバシーポリシー</button><button id="rs" onclick="reset()">進捗をリセット</button></div>`+tabs(0));
  SCR="home";if(HY)scrollTo(0,HY);ugScroll();
  const nw=document.getElementById("now");try{if(nw&&nw.getBoundingClientRect&&nw.getBoundingClientRect().top>innerHeight*.8)nw.scrollIntoView({block:"center"})}catch(e){}
 }

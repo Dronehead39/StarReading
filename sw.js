@@ -3,10 +3,10 @@
 //   つながっていれば最新版、圏外なら保存しておいた版を使う。
 // フォント（fonts/*.woff2）もアプリに同梱して最初に保存する。外部のサーバーには通信しない。
 // 保存の仕組みそのものを変えたときだけ CACHE の番号を上げる（ファイルの中身の更新だけなら不要）。
-const CACHE = "hoshi-v7";
+const CACHE = "hoshi-v8";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/apple-touch-icon.png", "./icons/icon-192.png", "./icons/icon-512.png",
   "./integral/planet_quadrant.json", "./integral/aspect_quadrant.json", "./integral/planet_stage.json", "./integral/course.json", "./learn/reads.json",
-  "./lib/astronomy.browser.min.js", "./fonts/ZenMaruGothic-Medium.woff2", "./fonts/ZenMaruGothic-Bold.woff2", "./fonts/ZenMaruGothic-Black.woff2",
+  "./lib/astronomy.browser.min.js", "./fonts/ZenMaruGothic-Medium.woff2", "./fonts/ZenMaruGothic-Bold.woff2", "./fonts/ZenMaruGothic-Black.woff2", "./fonts/OFL.txt",
   "./css/app.css", "./js/astro.js", "./js/data.js", "./js/common.js", "./js/integral.js", "./js/learn.js", "./js/chart.js", "./js/sky3d.js", "./js/fortune.js", "./js/lessons.js", "./js/main.js"];
 // Three.js（lib/three.module.js・lib/three.core.js、約2MB）は、3D表示を初めて開いたときに保存する（起動を遅くしないため）
 

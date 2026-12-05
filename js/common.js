@@ -170,7 +170,7 @@ const panelHTML=()=>{const vk=vibKind(),os=matchMedia("(prefers-reduced-motion: 
  ${vk?pseg("振動",[[true,"オン"],[false,"オフ"]],!!S.vib,"setVib")+`<button class="btn ghost ptest" onclick="vibTest()">振動をテスト</button>`:`<div class="prow"><span>振動</span><small>この端末では振動を使えません</small></div>`}
  ${pseg("演出",FXN.map((t,n)=>[n,t]),S.fx??2,"setFx")}${os?`<small class="fxn">端末の「視差効果を減らす」がオンなので、しずかになっています</small>`:""}
  ${pseg("テーマ",[["","自動"],["light","ライト"],["dark","ダーク"]],S.theme||"","setTheme")}<small class="fxn">自動は端末の設定（ライト・ダーク）に合わせます</small>
- <div class="plinks"><button class="lk" onclick="privacy()">プライバシーポリシー</button></div></div>`};
+ <div class="plinks"><button class="lk" onclick="about()">このアプリについて</button><button class="lk" onclick="privacy()">プライバシーポリシー</button></div></div>`};
 function setSnd(v){if(!!S.snd!==v)tgSnd()}
 function setVib(v){if(!!S.vib!==v)tgVib()}
 // 小さなポップアップ（設定パネルと同じ #setp を使う。閉じるボタンつき）
@@ -180,6 +180,18 @@ function privacy(){
  idle(privacy);closeSet();
  show(head("プライバシーポリシー","星読みレッスン")+`<div class="card"><p class="mp"><b>出生データなど、入力した情報はすべてこの端末の中だけに保存し、外部に送信・収集することはありません。</b></p>${PRIV.map(([h,b],i)=>`<h3 class="mh">${i+1}. ${h}</h3><p class="mp">${b}</p>`).join("")}<p class="lg">制定日：${PRIV_DATE}</p></div><button class="btn ghost" id="wipe" onclick="wipe()">この端末のデータをすべて消す</button><button class="btn ghost" onclick="home()">学ぶへ</button>`);
 }
+// ----- このアプリについて：バージョン・免責・ライブラリとフォントのライセンス・連絡先 -----
+function about(){
+ idle(about);closeSet();
+ show(head("このアプリについて",`星読みレッスン ${APP_VER}`)+`<div class="card"><h2>星読みレッスン</h2><p class="mp">西洋占星術を、記号・星座・ハウス・アスペクトから少しずつ学ぶアプリです。バージョン ${APP_VER}</p></div>
+ <div class="card"><h2>ご利用にあたって</h2><p class="mp">このアプリの内容は、自己をふり返るきっかけ・学習・娯楽のためのものです。医療・健康、法律、金融・投資などの判断には使わないでください。占星術やインテグラル理論の読み方は、未来や人の性質を決めつけるものではありません。</p><p class="mp">天体の位置は天文計算で求めていますが、出生時刻や出生地の誤差によって結果が変わることがあります。</p></div>
+ <div class="card"><h2>使っているライブラリとフォント</h2>${CREDITS.map(([n,c,l,u])=>`<div class="it"><b>${n}</b><div>${c}<br>${l}<br><small>${u}</small></div></div>`).join("")}
+ <details class="lic"><summary>MIT License（全文）</summary><pre>${esc(MIT_TEXT)}</pre></details><details class="lic" ontoggle="oflLoad(this)"><summary>SIL Open Font License 1.1（全文）</summary><pre id="ofl">読み込み中…</pre></details></div>
+ <div class="card"><h2>お問い合わせ</h2><p class="mp">${APP_CONTACT}</p></div>
+ <button class="btn ghost" onclick="privacy()">プライバシーポリシー</button><button class="btn ghost" onclick="home()">学ぶへ</button>`);
+}
+// フォントのライセンス全文は、アプリに同梱した fonts/OFL.txt を読む
+function oflLoad(d){if(!d.open)return;const e=document.getElementById("ofl");if(!e||e.dataset.ok)return;fetch("fonts/OFL.txt").then(r=>r.ok?r.text():Promise.reject()).then(t=>{e.textContent=t;e.dataset.ok=1}).catch(()=>{e.textContent="SIL Open Font License, Version 1.1 — https://openfontlicense.org （全文はアプリに同梱の fonts/OFL.txt）"})}
 // この端末のデータをすべて消す（2回押すと実行）
 function wipe(){const b=document.getElementById("wipe");if(!b.dataset.ok){b.dataset.ok=1;b.textContent="もう一度押すと、出生データ・学習の記録・設定がすべて消えます";return}try{localStorage.removeItem("hoshi2")}catch(e){}location.reload()}
 // インテグラル理論ボタンの「？」

@@ -35,6 +35,8 @@ A bottom tab bar has three parts.
 - Synastry `compat()`/`compatR(i)`.
 - Every reading ends with 学びメモ (glossary notes linking to lessons) and a quiz built from that reading.
 
+**Other screens:** `about()` (version `APP_VER`, disclaimer, `CREDITS` with the MIT text and `fonts/OFL.txt`, contact `APP_CONTACT`) and `privacy()` (text `PRIV` in `js/data.js`, the same as `docs/privacy.html`; the smoke test compares them). Both open from the settings panel and the bottom of the 学ぶ tab. `wipe()` deletes all local data after a second tap.
+
 **Sound and motion:**
 - **Sound:** `beep(name)` synthesizes all sounds with Web Audio. The names are `ok`, `ng`, `done`, `bell`, `fail`, and `p0`–`p9` (one pitch per planet). There are no audio files. `navigator.audioSession.type="ambient"` makes sounds respect the iPhone silent switch.
 - **Haptics:** every vibration goes through `haptic(kind)` with kind `tap`/`success`/`error`/`complete`. It uses the Capacitor Haptics plugin in the native app (`capH()`), otherwise `navigator.vibrate`, or on iOS it clicks a hidden `<input type="checkbox" switch>`.
