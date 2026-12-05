@@ -204,6 +204,10 @@ svg.dim .al.hi{opacity:1;stroke-width:3.4px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .two .btn{margin:0}
 @media(prefers-reduced-motion:reduce){.build .part,.parts .pl{animation:none;opacity:1}.build .part>*{animation:none;stroke-dashoffset:0}.fc.on .bk{animation:none}}
+.tip{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.6;margin-top:8px}
+.tip b{display:block;font-size:12px;color:var(--ac)}
+.card p.warn{color:var(--ink);background:var(--bg);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.6}
+.pp button{padding:8px 8px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head>
 <body><div id="app"></div>
@@ -518,7 +522,7 @@ function done(){
 function entry(kind,i){
  cur=null;editing=true;
  const pp=kind==="pp",p=(pp?S.people[i]:S.me)||{n:"",d:"",t:"",p:12,lat:"",lon:"",tz:9},cancel=pp?"compat()":"chartV()";
- show(`<div class="card"><h2>${pp?"相手の出生データ":"あなたの出生データ"}</h2><p>入力した情報はこの端末の中だけに保存され、外に送られることはありません。</p>
+ show(`<div class="card"><h2>${pp?"相手の出生データ":"あなたの出生データ"}</h2><p>入力した情報はこの端末の中だけに保存され、外に送られることはありません。</p>${pp?'<p class="warn">相手の生年月日や出生時間は大切な個人情報です。本人の了承を得てから使いましょう。出生時間がわからなければ、日付だけでも見られます（その場合ハウスは出しません）。</p>':""}
  <label class="f">名前（ニックネーム）<input id="fn" value="${esc(p.n)}" placeholder="${pp?"例：ゆか":"あなた"}" maxlength="20"></label>
  <label class="f">生年月日<input id="fd" type="date" min="1900-01-01" max="2049-12-31" value="${esc(p.d||"2000-01-01")}"></label>
  <label class="f">出生時間<input id="ft" type="time" value="${esc(p.t)}" ${p.d&&!p.t?"disabled":""}></label>
@@ -526,7 +530,7 @@ function entry(kind,i){
  <label class="f">出生地<select id="fp" onchange="document.getElementById('cx').hidden=this.value!=='-1'">${PF.map((x,j)=>`<option value="${j}" ${p.p==j?"selected":""}>${x[0]}</option>`).join("")}<option value="-1" ${p.p==-1?"selected":""}>その他（海外など）</option></select></label>
  <div id="cx" ${p.p==-1?"":"hidden"}><label class="f">緯度（北緯は＋、南緯は−）<input id="fla" value="${esc(p.lat)}" placeholder="例：37.57"></label><label class="f">経度（東経は＋、西経は−）<input id="flo" value="${esc(p.lon)}" placeholder="例：126.98"></label><label class="f">UTCとの時差（日本は9、生まれた時のサマータイムも含める）<input id="ftz" value="${esc(p.tz)}" placeholder="例：9"></label></div>
  <p class="err" id="fe" role="alert"></p></div>
- <button class="btn" onclick="saveP('${kind}',${pp&&i!=null?i:-1})">保存する</button><button class="btn ghost" onclick="${cancel}">キャンセル</button>${pp&&i!=null?`<button class="btn ghost" id="dl" onclick="delP(${i})">この人を削除</button>`:""}`);
+ <button class="btn" onclick="saveP('${kind}',${pp&&i!=null?i:-1})">保存する</button><button class="btn ghost" onclick="${cancel}">キャンセル</button>${pp&&i!=null?`<button class="btn ghost" id="dl" onclick="delP(${i},this)">この人を削除</button>`:""}`);
 }
 function saveP(kind,i){
  const v=id=>document.getElementById(id).value.trim(),err=t=>{document.getElementById("fe").textContent=t};
@@ -547,7 +551,7 @@ function saveP(kind,i){
  if(i>=0)S.people[i]=o;else{S.people.push(o);i=S.people.length-1}
  save();compatR(i);
 }
-function delP(i){const b=document.getElementById("dl");if(!b.dataset.ok){b.dataset.ok=1;b.textContent="もう一度押すと削除します";return}S.people.splice(i,1);save();compat()}
+function delP(i,b){b=b||document.getElementById("dl");if(!b.dataset.ok){b.dataset.ok=1;b.textContent="もう一度で削除";return}S.people.splice(i,1);save();compat()}
 
 // ===== アスペクトの分類（メジャー＋マイナー）=====
 // i: 0〜4 はメジャー（AS の順）、5〜8 はマイナー（MINA の順）
@@ -596,23 +600,25 @@ function patterns(c){
 }
 
 // ===== チャートの図 =====
-function wheel(c){
- const base=c.known?c.h.asc:0,ang=l=>(180+l-base)*R,X=(l,r)=>(r*Math.cos(ang(l))).toFixed(1),Y=(l,r)=>(-r*Math.sin(ang(l))).toFixed(1),P=(l,r)=>`x="${X(l,r)}" y="${Y(l,r)}"`,
+// c：内側のチャート。o を渡すと外側に相手の天体を並べた二重円になる。
+// lines：結ぶ線 [{l1,l2,g:グループ,id,o:オーブ}]。省略するとチャート自身のアスペクト。
+function wheel(c,o,lines){
+ const base=c.known?c.h.asc:0,V=o?212:186,ang=l=>(180+l-base)*R,X=(l,r)=>(r*Math.cos(ang(l))).toFixed(1),Y=(l,r)=>(-r*Math.sin(ang(l))).toFixed(1),P=(l,r)=>`x="${X(l,r)}" y="${Y(l,r)}"`,
   ln=(l1,r1,l2,r2,cl,ex="")=>`<line x1="${X(l1,r1)}" y1="${Y(l1,r1)}" x2="${X(l2,r2)}" y2="${Y(l2,r2)}" class="${cl}" ${ex}/>`,
-  sec=(l1,l2,r1,r2)=>{const lg=nrm(l2-l1)>180?1:0;return`M${X(l1,r2)} ${Y(l1,r2)}A${r2} ${r2} 0 ${lg} 0 ${X(l2,r2)} ${Y(l2,r2)}L${X(l2,r1)} ${Y(l2,r1)}A${r1} ${r1} 0 ${lg} 1 ${X(l1,r1)} ${Y(l1,r1)}Z`};
- let s=`<svg viewBox="-186 -186 372 372" role="img" aria-label="${esc(c.n)}のホロスコープの図"><circle r="166" class="w0"/>`;
+  sec=(l1,l2,r1,r2)=>{const lg=nrm(l2-l1)>180?1:0;return`M${X(l1,r2)} ${Y(l1,r2)}A${r2} ${r2} 0 ${lg} 0 ${X(l2,r2)} ${Y(l2,r2)}L${X(l2,r1)} ${Y(l2,r1)}A${r1} ${r1} 0 ${lg} 1 ${X(l1,r1)} ${Y(l1,r1)}Z`},
+  U=(k,l,r,z)=>`<use href="#g-${k}" x="${(+X(l,r)-z/2).toFixed(1)}" y="${(+Y(l,r)-z/2).toFixed(1)}" width="${z}" height="${z}" style="color:${gcol(k)}"/>`,
+  spread=ps=>{ps.sort((a,b)=>a.l-b.l);for(let it=0;it<12;it++)for(let i=0;i<ps.length;i++){const a=ps[i],b=ps[(i+1)%ps.length],g=nrm(b.d-a.d);if(g<10&&ps.length>1){a.d-=(10-g)/2;b.d+=(10-g)/2}}return ps};
+ let s=`<svg viewBox="-${V} -${V} ${2*V} ${2*V}" role="img" aria-label="${o?"二重円チャート（内側："+esc(c.n)+"、外側："+esc(o.n)+"）":esc(c.n)+"のホロスコープの図"}"><circle r="${o?206:166}" class="w0"/>`;
  if(c.known)c.h.cusps.forEach((l,i)=>{const occ=c.P.slice(0,10).some(p=>p.h===i+1);s+=`<path d="${sec(l,c.h.cusps[(i+1)%12],64,140)}" fill="${BAND[Math.floor(i/4)]}" fill-opacity="${occ?.32:.07}"/>`});
- s+=`<circle r="140" class="w1"/><circle r="64" class="w1"/>`;
- const U=(k,l,r,z)=>`<use href="#g-${k}" x="${(+X(l,r)-z/2).toFixed(1)}" y="${(+Y(l,r)-z/2).toFixed(1)}" width="${z}" height="${z}" style="color:${gcol(k)}"/>`;
+ s+=`<circle r="140" class="w1"/><circle r="64" class="w1"/>${o?'<circle r="166" class="w1"/>':""}`;
  for(let i=0;i<12;i++)s+=ln(i*30,140,i*30,166,"w1")+U("s"+i,i*30+15,153,17);
  if(c.known){
-  c.h.cusps.forEach((l,i)=>{const t=i%3;s+=ln(l,64,l,t?140:166,["ca","cs","cc"][t])+`<text ${P(l+nrm(c.h.cusps[(i+1)%12]-l)/2,74)} class="hn">${i+1}</text>`});
-  s+=`<text ${P(c.h.asc,176)} class="ax">AC</text><text ${P(c.h.mc,176)} class="ax">MC</text>`;
+  c.h.cusps.forEach((l,i)=>{const t=i%3;s+=ln(l,64,l,t?140:(o?206:166),["ca","cs","cc"][t])+`<text ${P(l+nrm(c.h.cusps[(i+1)%12]-l)/2,74)} class="hn">${i+1}</text>`});
+  s+=`<text ${P(c.h.asc+(o?4:0),o?90:176)} class="ax">AC</text><text ${P(c.h.mc+(o?4:0),o?90:176)} class="ax">MC</text>`;
  }
- allAsp(c).forEach(a=>{if(a.i>4&&!S.minor)return;const w=Math.max(.6,Math.min(2.6,2.6-a.o*.3)).toFixed(2);s+=ln(c.lon[a.x],64,c.lon[a.y],64,"al "+GRP(a.i),`id="al${a.id}" stroke-width="${w}"`)});
- const ps=c.P.slice(0,S.lv>=2?11:10).map(x=>({...x,d:x.l})).sort((a,b)=>a.l-b.l);
- for(let it=0;it<12;it++)for(let i=0;i<ps.length;i++){const a=ps[i],b=ps[(i+1)%ps.length],g=nrm(b.d-a.d);if(g<10){a.d-=(10-g)/2;b.d+=(10-g)/2}}
- ps.forEach(p=>{s+=ln(p.l,140,p.l,131,"w3")+U(p.k<10?"p"+p.k:"nn",p.d,114,19)+(p.r?`<text ${P(p.d,99)} class="rx">R</text>`:"")});
+ (lines||allAsp(c).filter(a=>a.i<5||S.minor).map(a=>({l1:c.lon[a.x],l2:c.lon[a.y],g:GRP(a.i),id:a.id,o:a.o}))).forEach(a=>{s+=ln(a.l1,64,a.l2,64,"al "+a.g,`id="al${a.id}" stroke-width="${Math.max(.6,Math.min(2.6,2.6-a.o*.3)).toFixed(2)}"`)});
+ spread(c.P.slice(0,S.lv>=2&&!o?11:10).map(x=>({...x,d:x.l}))).forEach(p=>{s+=ln(p.l,140,p.l,131,"w3")+U(p.k<10?"p"+p.k:"nn",p.d,114,19)+(p.r?`<text ${P(p.d,99)} class="rx">R</text>`:"")});
+ if(o)spread(o.P.slice(0,10).map(x=>({...x,d:x.l}))).forEach(p=>{s+=ln(p.l,166,p.l,173,"w3")+U("p"+p.k,p.d,188,19)+(p.r?`<text ${P(p.d,202)} class="rx">R</text>`:"")});
  return s+"</svg>";
 }
 // 図の線のハイライト（リストやマトリクスをタップしたとき）
@@ -791,26 +797,37 @@ function fort(per){
  show(head("占い",`${esc(c.n)}のチャートで読む`)+`<div class="tools"><button class="tool wide" onclick="compat()">相性占い<small>あなたと誰かの星の相性を見る</small></button></div>`+seg([["d","今日"],["w","今週"],["m","今月"],["y","今年"]],per,"fort")+lvSel()+items(r.t,r.s,r.its)+memo(r.memo)+`<button class="btn" onclick="fq()">この占いでクイズ（${Math.min(6,FQ.length)}問）</button>`+tabs(2));
 }
 
-// ===== 相性占い =====
+// ===== 相性占い（シナストリー）=====
 function compat(){
  idle(compat);
  if(!S.me)return fort();
- show(head("相性占い","あなたと誰かの星の相性")+`<div class="card"><h2>相手を選ぶ</h2>${S.people.length?S.people.map((p,i)=>`<div class="pp"><span>${esc(p.n)}<small>${esc(p.d)}${p.t?" "+esc(p.t):""}</small></span><button onclick="compatR(${i})">相性を見る</button><button onclick="entry('pp',${i})">編集</button></div>`).join(""):"<p>まだ登録がありません。相手の生年月日を入れてみましょう。</p>"}</div><button class="btn" onclick="entry('pp')">相手を追加する</button><button class="btn ghost" onclick="fort()">占いに戻る</button>`+tabs(2));
+ show(head("相性占い","あなたと誰かの星の関係")+`<div class="card"><h2>相手を選ぶ</h2>${S.people.length?S.people.map((p,i)=>`<div class="pp"><span>${esc(p.n)}<small>${esc(p.d)}${p.t?" "+esc(p.t):"（時間なし）"}</small></span><button onclick="compatR(${i})">見る</button><button onclick="entry('pp',${i})">編集</button><button onclick="delP(${i},this)">削除</button></div>`).join(""):"<p>まだ登録がありません。相手の生年月日を入れてみましょう。</p>"}<p class="lg">相手のデータはこの端末の中だけに保存され、送信・共有されることはありません。</p></div><button class="btn" onclick="entry('pp')">相手を追加する</button><button class="btn ghost" onclick="fort()">占いに戻る</button>`+tabs(2));
 }
 const erel=(a,b)=>a===b?`どちらも${a}のエレメント。価値観が近く、わかり合いやすい組み合わせです。`:COMP[a]===b?`${a}と${b}は補い合う組み合わせ（火と風、地と水は相性が良いとされます）。`:`${a}と${b}はタイプが違う組み合わせ。違いが刺激になり、お互いの学びになります。`;
+// テーマ別カード。1つのアスペクトは、上から順に最初に当てはまったカードに入る。
+const SYN=[
+ {k:"long",t:"長期の安定（土星）",ic:"♄",f:h=>h.x===6||h.y===6,tip:"役割や約束を決めて、重さを2人で分け合いましょう。"},
+ {k:"love",t:"愛情と惹かれ（金星・火星）",ic:"♀",f:h=>[3,4].includes(h.x)||[3,4].includes(h.y),tip:"愛し方やアプローチの違いを「新鮮さ」として楽しみましょう。"},
+ {k:"moon",t:"感情（月）",ic:"☽",f:h=>h.x===1||h.y===1,tip:"気持ちのペースの違いを、言葉にして伝え合いましょう。"},
+ {k:"talk",t:"会話（水星）",ic:"☿",f:h=>h.x===2||h.y===2,tip:"結論を急がず、相手の話を最後まで聞くと誤解が減ります。"},
+ {k:"sun",t:"生き方（太陽・ASCほか）",ic:"☉",f:()=>true,tip:"相手の目標を応援する側にも回ってみましょう。"}];
+const SYNORD=["sun","moon","love","talk","long"];
 function compatR(i){
  idle(()=>compatR(i));
  const a=myChart(),b=chart(S.people[i]),an=a.n==="あなた"?"あなた":esc(a.n),bn=esc(b.n),SA=a.known?[0,1,2,3,4,5,6,11]:[0,1,2,3,4,5,6],SB=b.known?[0,1,2,3,4,5,6,11]:[0,1,2,3,4,5,6];
- const hs=[];SA.forEach(x=>SB.forEach(y=>{const o=asp(a.lon[x],b.lon[y],x<2||y<2?6:4);if(o)hs.push({x,y,...o})}));hs.sort((p,q)=>p.o-q.o);
- const t=hs.slice(0,12),pos=t.filter(h=>HK[h.i]>0).length+t.filter(h=>!HK[h.i]).length*.7,neg=t.filter(h=>HK[h.i]<0).length;
- const e0=[sgn(a.lon[0])[2],sgn(b.lon[0])[2]],e1=[sgn(a.lon[1])[2],sgn(b.lon[1])[2]];
- const sc=Math.max(40,Math.min(98,Math.round(58+30*(pos-neg*.5)/Math.max(6,pos+neg)+(e0[0]===e0[1]||COMP[e0[0]]===e0[1]?6:0)+(e1[0]===e1[1]||COMP[e1[0]]===e1[1]?4:0))));
+ const hs=[];SA.forEach(x=>SB.forEach(y=>{const o=asp(a.lon[x],b.lon[y],x<2||y<2?6:4);if(o)hs.push({x,y,...o,id:"s"+x+"_"+y,card:SYN.find(s=>s.f({x,y})).k})}));hs.sort((p,q)=>p.o-q.o);
+ const e0=[sgn(a.lon[0])[2],sgn(b.lon[0])[2]],e1=[sgn(a.lon[1])[2],sgn(b.lon[1])[2]],n=[2,4,99][S.lv];
  const pk=(x,y)=>{const k=Math.min(x,y)+"-"+Math.max(x,y);return PNOTE[k]||(x===6||y===6?PNOTE.s:x===11||y===11?PNOTE.a:"")};
- const its=[{h:`${an}の☉${sgn(a.lon[0])[1]} × ${bn}の☉${sgn(b.lon[0])[1]}`,b:"太陽どうし（生き方）："+erel(...e0)},{h:`${an}の☽${sgn(a.lon[1])[1]} × ${bn}の☽${sgn(b.lon[1])[1]}`,b:"月どうし（心の居心地）："+erel(...e1)}];
- hs.slice(0,[3,6,12][S.lv]).forEach(h=>its.push({h:`${an}の${nb(h.x)} ${AS[h.i][0]} ${bn}の${nb(h.y)}`,b:`${AS[h.i][1]}（${AS[h.i][2]}）：${HK[h.i]>0?"自然に支え合える関係。":HK[h.i]<0?"ぶつかることもあるけれど、強くひかれ合う刺激的な関係。":"テーマが重なり、強く影響し合う関係。"}${pk(h.x,h.y)}`,x:`オーブ ${h.o.toFixed(1)}°`}));
- if(S.lv>=2&&a.known)its.push({h:`${bn}の天体が入る、あなたのハウス`,b:[0,1,3,4].map(k=>{const h=houseOf(b.lon[k],a.h.cusps);return`${nb(k)} → 第${h}ハウス（${HS[h-1]}）`}).join("<br>")+`<br>${bn}は、あなたの「${HS[houseOf(b.lon[0],a.h.cusps)-1]}」に光を当てる人です。`});
- FQ=[[`${bn}の太陽は何座？`,"☉",sgn(b.lon[0])[1],nm,`${bn}の太陽は${sgn(b.lon[0])[1]}`,1],[`${e0[0]}と補い合うとされるエレメントは？`,"",COMP[e0[0]],EL4.filter(x=>x!==e0[0]),"火と風、地と水は補い合う組み合わせとされます",1],...hs.slice(0,4).map(h=>[`${an}の${BN[h.x]}と${bn}の${BN[h.y]}は約${DEG[h.i]}°。このアスペクトは？`,"",AS[h.i][1],ASN,`${AS[h.i][0]} ${AS[h.i][1]}：${AS[h.i][3]}`,1])];
- show(head("相性占い",`${an} × ${bn}`)+lvSel()+`<div class="card"><h2>相性スコア</h2><div class="score">${sc}<small>点</small></div><p>2人のチャートを重ねて、天体どうしの角度とエレメントから計算しています。緊張のアスペクトも「ひかれ合う力」として少し加点しています。</p></div>`+items("2人の星の関係",b.known&&a.known?"":"出生時間がわからない人がいるので、ASCとハウスは使っていません。",its)
+ const it=h=>`<div class="it tap" id="sy${h.id}" onclick="hl('${h.id}','${esc(a.n)}の${nb(h.x)}${AS[h.i][0]}${bn}の${nb(h.y)}','sy${h.id}')"><b><i class="dot" style="background:${GCOL[GRP(h.i)]}"></i>${an}の${nb(h.x)} ${AS[h.i][0]} ${bn}の${nb(h.y)} <span class="st">${STR(h.o)}</span></b><div>${AS[h.i][1]}（${AS[h.i][2]}）：${HK[h.i]>0?"自然に支え合える関係。":HK[h.i]<0?"ぶつかりやすいけれど、向き合うほど関係が深まるポイント。":"テーマが重なり、強く影響し合う関係。"}${pk(h.x,h.y)}</div>${S.lv>=1?`<small>オーブ ${h.o.toFixed(1)}°</small>`:""}</div>`;
+ const cards=SYNORD.map(k=>SYN.find(s=>s.k===k)).map(s=>{
+  const l=hs.filter(h=>h.card===s.k),hm=l.filter(h=>HK[h.i]>=0),tn=l.filter(h=>HK[h.i]<0);
+  const ex=s.k==="sun"?`太陽どうし（${sgn(a.lon[0])[1]}×${sgn(b.lon[0])[1]}）：${erel(...e0)}`:s.k==="moon"?`月どうし（${sgn(a.lon[1])[1]}×${sgn(b.lon[1])[1]}）：${erel(...e1)}`:"";
+  return`<div class="card syn"><h2>${s.ic} ${s.t}</h2>${ex?`<p class="lg">${ex}</p>`:""}<h3><i class="dot" style="background:${GCOL.hm}"></i>支え合うところ（調和・融合）</h3>${hm.length?hm.slice(0,n).map(it).join(""):`<p class="lg">目立つ角度はありません。</p>`}<h3><i class="dot" style="background:${GCOL.tn}"></i>成長の課題（緊張）</h3>${tn.length?tn.slice(0,n).map(it).join("")+`<div class="tip"><b>どう活かすか</b>${s.tip}</div>`:`<p class="lg">ぶつかりやすい角度はありません。</p>`}</div>`}).join("");
+ const cnt=g=>hs.filter(h=>GRP(h.i)===g).length;
+ let ov=`<div class="card"><h2>2人の星の重なり</h2><div class="chips"><span style="background:${GCOL.hm}">調和 ${cnt("hm")}</span><span style="background:${GCOL.fu}">融合 ${cnt("fu")}</span><span style="background:${GCOL.tn}">緊張 ${cnt("tn")}</span></div><p>相性に点数や優劣はつけません。調和は自然に支え合えるところ、緊張は2人で一緒に成長できる課題です。どちらもある関係が、長く続く関係です。</p>${a.known&&b.known?"":`<p class="lg">出生時間がわからない人がいるので、その人のASCとハウスは使っていません。</p>`}</div>`;
+ if(S.lv>=2&&(a.known||b.known))ov+=items("ハウスの重なり","相手の天体が、自分のどのハウス（人生の場面）に入るか。",[...(a.known?[{h:`${bn}の天体 → ${an}のハウス`,b:[0,1,3,4].map(k=>{const h=houseOf(b.lon[k],a.h.cusps);return`${nb(k)} → 第${h}ハウス（${HS[h-1]}）`}).join("<br>")+`<br>${bn}は、${an}の「${HS[houseOf(b.lon[0],a.h.cusps)-1]}」に光を当てる人。`}]:[]),...(b.known?[{h:`${an}の天体 → ${bn}のハウス`,b:[0,1,3,4].map(k=>{const h=houseOf(a.lon[k],b.h.cusps);return`${nb(k)} → 第${h}ハウス（${HS[h-1]}）`}).join("<br>")}]:[])]);
+ FQ=[[`${bn}の太陽は何座？`,"☉",sgn(b.lon[0])[1],nm,`${bn}の太陽は${sgn(b.lon[0])[1]}`,1],[`${e0[0]}と補い合うとされるエレメントは？`,"",COMP[e0[0]],EL4.filter(x=>x!==e0[0]),"火と風、地と水は補い合う組み合わせとされます",1],...hs.slice(0,4).map(h=>[`${esc(a.n)}の${BN[h.x]}と${bn}の${BN[h.y]}は約${DEG[h.i]}°。このアスペクトは？`,"",AS[h.i][1],ASN,`${AS[h.i][0]} ${AS[h.i][1]}：${AS[h.i][3]}`,1])];
+ show(head("相性占い",`${an} × ${bn}`)+lvSel()+`<div class="card wheel"><div class="hlc" id="hlc" hidden><span></span><button onclick="hlBack()">解除して戻る</button></div>${wheel(a,b,hs.map(h=>({l1:a.lon[h.x],l2:b.lon[h.y],g:GRP(h.i),id:h.id,o:h.o})))}<p class="lg" style="text-align:center">内側：${an}　外側：${bn}　線：2人の天体どうしの角度（タップした項目が光ります）</p></div>`+ov+cards
   +memo([["<b>シナストリー</b>：2人のチャートを重ねて、天体どうしのアスペクトを見る相性の読み方です。",7],["<b>エレメントの相性</b>：同じエレメントは共感、火と風・地と水は補い合う組み合わせ。",1]])
   +`<button class="btn" onclick="fq2(${i})">この相性でクイズ</button><button class="btn ghost" onclick="compat()">相手を選び直す</button>`+tabs(2));
 }

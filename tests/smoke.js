@@ -20,7 +20,7 @@ for(const me of people){run.S.me=me;run.S.people=people.filter(p=>p!==me);
  for(const lv of [0,1,2]){run.setLv(lv);run.chartV();chk(me.n+" chart lv"+lv);run.S.minor=!run.S.minor;run.chartV();chk(me.n+" chart minor lv"+lv);
   for(const p of ["d","w","m","y"]){run.fort(p);chk(me.n+" fort "+p+lv);
    for(const q of run.FQ()){if(!q[3].includes(q[2])){fails++;console.log("NG answer not in pool",q)} if(new Set(q[3]).size<2){fails++;console.log("NG pool small",q)}}}
-  run.compat();chk("compat");for(let i=0;i<run.S.people.length;i++){run.compatR(i);chk(me.n+" compatR"+i+" lv"+lv);for(const q of run.FQ())if(!q[3].includes(q[2])){fails++;console.log("NG",q)}}
+  run.compat();chk("compat");run.S.people.push({n:"けす",d:"1999-09-09",t:"",p:3});run.compat();for(let i=0;i<run.S.people.length;i++){run.compatR(i);chk(me.n+" compatR"+i+" lv"+lv);for(const q of run.FQ())if(!q[3].includes(q[2])){fails++;console.log("NG",q)}}
  }
  for(const q of run.myQs(run.myChart()))if(!q[3].includes(q[2])){fails++;console.log("NG myQ",q)}
  run.home();chk("home "+me.n);
