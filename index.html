@@ -273,28 +273,28 @@ const grp=(i,v)=>SG.filter(s=>s[i]===v).map(s=>s[1].replace("座","")).join("・
 const sn=s=>s[0]+" "+s[1]+"："+s[2]+"・"+s[3]+"・支配星 "+s[4]+"・"+s[5];
 const op=i=>SG[(i+6)%12];
 const L=[
-{t:"星座の記号",g:"♈",c:"#E4572E",cards:SG.map(s=>[s[0]+" "+s[1],s[5]]),
+{id:"sign-glyph",t:"星座の記号",g:"♈",c:"#E4572E",cards:SG.map(s=>[s[0]+" "+s[1],s[5]]),
  qs:SG.map(s=>["この記号の星座は？",s[0],s[1],nm,sn(s)]).concat(SG.map(s=>[s[1]+"の記号は？","",s[0],sg,sn(s)]))},
-{t:"4エレメント",g:"火",c:"#C98A12",cards:["火","地","風","水"].map(e=>[e,grp(2,e)]),
+{id:"element",t:"4エレメント",g:"火",c:"#C98A12",cards:["火","地","風","水"].map(e=>[e,grp(2,e)]),
  qs:SG.map(s=>[s[1]+"のエレメントは？","",s[2],["火","地","風","水"],sn(s)])},
-{t:"3モダリティ",g:"活",c:"#4F8F3A",cards:["活動","固定","柔軟"].map(e=>[e,grp(3,e)]),
+{id:"modality",t:"3モダリティ",g:"活",c:"#4F8F3A",cards:["活動","固定","柔軟"].map(e=>[e,grp(3,e)]),
  qs:SG.map(s=>[s[1]+"のモダリティは？","",s[3],["活動","固定","柔軟"],sn(s)])},
-{t:"対向星座",g:"☍",c:"#B5532E",cards:SG.slice(0,6).map((s,i)=>[s[0]+" "+s[1],op(i)[0]+" "+op(i)[1]]),
+{id:"opposite",t:"対向星座",g:"☍",c:"#B5532E",cards:SG.slice(0,6).map((s,i)=>[s[0]+" "+s[1],op(i)[0]+" "+op(i)[1]]),
  qs:SG.map((s,i)=>[s[1]+"の反対側（180°）の星座は？","",op(i)[1],nm,s[1]+" ⇔ "+op(i)[1]])},
-{t:"支配星",g:"♄",c:"#2E86AB",cards:SG.map(s=>[s[1],s[4]]),
+{id:"ruler",t:"支配星",g:"♄",c:"#2E86AB",cards:SG.map(s=>[s[1],s[4]]),
  qs:SG.map(s=>[s[1]+"の支配星は？","",s[4],pn,sn(s)])},
-{t:"10天体",g:"☉",c:"#7A4FC4",cards:PL.map(p=>[p[0]+" "+p[1],p[2]]),
+{id:"planet",t:"10天体",g:"☉",c:"#7A4FC4",cards:PL.map(p=>[p[0]+" "+p[1],p[2]]),
  qs:PL.map(p=>["この記号の天体は？",p[0],p[1],pn,p[0]+" "+p[1]+"："+p[2]]).concat(PL.map(p=>[p[1]+"が表すものは？","",p[2],PL.map(x=>x[2]),p[0]+" "+p[1]+"："+p[2]]))},
-{t:"12ハウス",g:"Ⅻ",c:"#C4457A",cards:HS.map((h,i)=>["第"+(i+1)+"ハウス",h]),
+{id:"house",t:"12ハウス",g:"Ⅻ",c:"#C4457A",cards:HS.map((h,i)=>["第"+(i+1)+"ハウス",h]),
  qs:HS.map((h,i)=>["第"+(i+1)+"ハウスのテーマは？","",h,HS,"第"+(i+1)+"ハウス："+h]).concat(HS.map((h,i)=>["「"+h+"」を表すハウスは？","","第"+(i+1)+"ハウス",HS.map((_,j)=>"第"+(j+1)+"ハウス"),"第"+(i+1)+"ハウス："+h]))},
-{t:"アスペクト",g:"△",c:"#1F2A4A",cards:AS.map(a=>[a[0]+" "+a[1]+"（"+a[2]+"）",a[3]]),
+{id:"aspect",t:"アスペクト",g:"△",c:"#1F2A4A",cards:AS.map(a=>[a[0]+" "+a[1]+"（"+a[2]+"）",a[3]]),
  qs:AS.map(a=>[a[1]+"の角度は？","",a[2],AS.map(x=>x[2]),a[0]+" "+a[1]+" "+a[2]+"："+a[3]]).concat(AS.map(a=>[a[1]+"の性質は？",a[0],a[3],AS.map(x=>x[3]),a[0]+" "+a[1]+" "+a[2]+"："+a[3]]))},
-{t:"チャート用語",g:"ASC",c:"#16806B",cards:TM,
+{id:"term",t:"チャート用語",g:"ASC",c:"#16806B",cards:TM,
  qs:TM.map(t=>[t[0]+"が表すものは？","",t[1],TM.map(x=>x[1]),t[0]+"："+t[1]]).concat(TM.map(t=>["「"+t[1]+"」を表す用語は？","",t[0],TM.map(x=>x[0]),t[0]+"："+t[1]]))},
-{t:"自分のチャートを読む",g:"☉",c:"#7A4FC4",my:1,
+{id:"my-chart",t:"自分のチャートを読む",g:"☉",c:"#7A4FC4",my:1,
  get cards(){if(!S.me)return[];const c=myChart(),s=k=>sgn(c.lon[k]);return[0,1,...(c.known?[11]:[])].map(k=>[`${BN[k]}：${s(k)[1]}`,`${["生き方","素の心","第一印象"][k===11?2:k]}に「${s(k)[5]}」が表れる（${s(k)[1]}にあるから）`])},
  get qs(){return S.me?myQs(myChart()):[]}},
-{t:"相性（シナストリー）",g:"♀",c:"#E07E99",cards:[["シナストリー","2人のチャートを重ねて、天体どうしの角度を見る読み方"],["同じエレメント","価値観が近く、わかり合いやすい"],["火と風・地と水","補い合う組み合わせとされる"],["月どうし","安心できるポイントや生活のリズム"],["金星と火星","恋愛の引き合い"],["水星どうし","会話のテンポや考え方"],["土星との角度","責任感・長続きする関係"],["調和と緊張","調和は自然に楽、緊張は成長の課題。点数より「どう活かすか」"]],
+{id:"synastry",t:"相性（シナストリー）",g:"♀",c:"#E07E99",cards:[["シナストリー","2人のチャートを重ねて、天体どうしの角度を見る読み方"],["同じエレメント","価値観が近く、わかり合いやすい"],["火と風・地と水","補い合う組み合わせとされる"],["月どうし","安心できるポイントや生活のリズム"],["金星と火星","恋愛の引き合い"],["水星どうし","会話のテンポや考え方"],["土星との角度","責任感・長続きする関係"],["調和と緊張","調和は自然に楽、緊張は成長の課題。点数より「どう活かすか」"]],
  qs:[["2人のチャートを重ねて相性を見る読み方は？","","シナストリー",["シナストリー","トランジット","ソーラーリターン","プログレス"],"シナストリー＝2人の天体どうしの角度を見る"],
   ["火のエレメントと補い合うとされるのは？","","風",["火","地","風","水"],"火と風、地と水が補い合う組み合わせ（風は火を燃え上がらせる）"],
   ["地のエレメントと補い合うとされるのは？","","水",["火","地","風","水"],"地と水が補い合う組み合わせ（水が地をうるおす）"],
@@ -305,7 +305,7 @@ const L=[
   ["相性の緊張のアスペクトの受け止め方は？","","成長の課題として活かす",["成長の課題として活かす","相性が悪い証拠","すぐに離れるべきサイン","気にしなくてよい"],"緊張は刺激と成長のきっかけ。どう活かすかが大切"]]}
 ];
 
-// 表示の順番（単元）。L の並びは保存データ（S.done）の番号なので変えず、見せる順番だけここで決める
+// 表示の順番（単元）。進捗（S.done）はレッスンの id で保存するので、L の並びを変えても★はずれない
 const UNITS=[["天体",[5]],["星座",[0,1,2,3,4]],["ハウス",[6,8]],["アスペクト",[7]],["自分のチャートを読む",[9]],["相性",[10]]];
 // ===== チャート・占い用のデータ =====
 const EL4=["火","地","風","水"],HN=HS.map((_,j)=>"第"+(j+1)+"ハウス"),ASN=AS.map(x=>x[1]);
@@ -396,9 +396,16 @@ const pts=c=>c.known?[0,1,2,3,4,5,6,7,8,9,11,12]:[0,1,2,3,4,5,6,7,8,9];
 const hz=(c,l)=>c.known?houseOf(l,c.h.cusps):0;
 
 // ===== 保存データ =====
-let S={done:{},xp:0,streak:0,last:"",weak:{},srs:{},theme:"",snd:true,mot:true,lv:0,fp:"d",me:null,people:[],minor:false,qd:"all",qseen:{},igp:0,igc:null,igDone:{}};
-try{S=Object.assign(S,JSON.parse(localStorage.getItem("hoshi2")||"{}"))}catch(e){}
+let S={v:2,done:{},xp:0,streak:0,last:"",weak:{},srs:{},theme:"",snd:true,mot:true,lv:0,fp:"d",me:null,people:[],minor:false,qd:"all",qseen:{},igp:0,igc:null,igDone:{}};
+try{S=Object.assign(S,{v:1},JSON.parse(localStorage.getItem("hoshi2")||"{}"))}catch(e){}
+// 保存形式の移行。v1：★をレッスンの並び順（0,1,2…）で保存していた → v2：レッスンの id で保存する。
+// 弱点（weak）と復習（srs）は、もともと問題の中身で見分けているので、そのまま引き継ぐ
+const LID1=["sign-glyph","element","modality","opposite","ruler","planet","house","aspect","term","my-chart","synastry"];// v1 の並び順
+function migrate(){
+ if((S.v||1)<2){const d={};for(const k in S.done)d[/^\d+$/.test(k)?LID1[+k]||k:k]=S.done[k];S.done=d;S.v=2;save()}
+}
 const save=()=>{try{localStorage.setItem("hoshi2",JSON.stringify(S))}catch(e){}};
+migrate();
 const sh=a=>[...a].sort(()=>Math.random()-.5);
 const A=document.getElementById("app");
 const key=q=>q[0]+q[1]+q[2];
@@ -599,15 +606,15 @@ function igQuiz(id){const u=IG.co.units.find(x=>x.id===id);run(sh(u.qs),-4,"#2A8
 const allQs=()=>L.flatMap(l=>l.qs).concat(IG?IG.co.units.flatMap(u=>u.qs):[]);
 function home(){
  idle(home);
- const off=[0,50,70,50,0,-50,-70],wk=dueQs().length,dn=Object.keys(S.done).length;
+ const off=[0,50,70,50,0,-50,-70],wk=dueQs().length,dn=L.filter(l=>S.done[l.id]).length;
  show(`<header><div><b>星読みレッスン</b><small>${dn}/${L.length} レッスン完了</small></div><div class="stats"><span>連続 ${S.streak}日</span><span>${S.xp} XP</span></div></header>
  ${hint?`<div class="card hint" role="note"><h2>ホーム画面に追加しよう</h2><p>アプリのように全画面で使えます。</p><ol><li>画面下（または上）の ${SHARE} 共有ボタンを押す</li><li>「ホーム画面に追加」を選ぶ</li><li>右上の「追加」を押す</li></ol><button class="btn" onclick="hideHint()">わかった</button></div>`:""}
  <div class="tools"><button class="tool wide ig" onclick="igHome()">インテグラル理論コース<small>4象限と発達段階で、自分の星を深く読む</small></button><button class="tool" onclick="kigo(0)">記号のなりたち<small>○☾＋で読み解く</small></button><button class="tool" onclick="cards()">記号カード<small>めくって覚える</small></button>${S.me?`<button class="tool wide" onclick="myQuiz()">マイチャートで学ぶ<small>自分の星の配置をクイズで覚えよう</small></button>`:`<button class="tool wide" onclick="chartV()">自分のチャートを作る<small>生まれた日の星の配置から学べます</small></button>`}<button class="tool" onclick="review()" ${wk?"":"disabled"}>今日の復習<small>${wk?wk+"問（間違えた問題と、復習の日が来た問題）":"解いた問題が、間隔をあけてここに戻ってきます"}</small></button><button class="tool" onclick="mix()">総合チャレンジ<small>全レッスンから12問</small></button></div>
- <div class="path">${(()=>{let n=0;return UNITS.map(([u,ix],ui)=>`<h3 class="unit">単元${ui+1}　${u}</h3>`+ix.map(i=>{const l=L[i];return`<button class="node" style="--c:${l.c};transform:translateX(${off[n++%7]}px)" onclick="intro(${i})"><span class="g">${l.g}</span><span class="n">${l.t}</span>${S.done[i]?`<i aria-label="星${S.done[i]}">${"★".repeat(S.done[i])}${"☆".repeat(3-S.done[i])}</i>`:""}</button>`}).join("")).join("")})()}</div>
+ <div class="path">${(()=>{let n=0;return UNITS.map(([u,ix],ui)=>`<h3 class="unit">単元${ui+1}　${u}</h3>`+ix.map(i=>{const l=L[i];return`<button class="node" style="--c:${l.c};transform:translateX(${off[n++%7]}px)" onclick="intro(${i})"><span class="g">${l.g}</span><span class="n">${l.t}</span>${S.done[l.id]?`<i aria-label="星${S.done[l.id]}">${"★".repeat(S.done[l.id])}${"☆".repeat(3-S.done[l.id])}</i>`:""}</button>`}).join("")).join("")})()}</div>
  <div class="set"><button onclick="tgSnd()">効果音・振動：${S.snd?"オン":"オフ"}</button><button onclick="tgMot()">動き：${calm()?(S.mot===false?"減らす":"減らす（端末の設定）"):"ふつう"}</button><button onclick="theme()">表示を切り替え</button><button id="rs" onclick="reset()">進捗をリセット</button></div>`+tabs(0));
 }
 function theme(){const n=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=n;S.theme=n;save()}
-function reset(){if(!rs){rs=1;document.getElementById("rs").textContent="もう一度押すと全て消えます（チャートは残ります）";return}S=Object.assign(S,{done:{},xp:0,streak:0,last:"",weak:{},srs:{},igDone:{}});rs=0;save();home()}
+function reset(){if(!rs){rs=1;document.getElementById("rs").textContent="もう一度押すと全て消えます（チャートは残ります）";return}S=Object.assign(S,{v:2,done:{},xp:0,streak:0,last:"",weak:{},srs:{},igDone:{}});rs=0;save();home()}
 function intro(i){
  idle(()=>intro(i));const l=L[i];
  if(l.my&&!S.me){show(`<div class="card"><h2>${l.t}</h2><p>この単元は、あなたのチャートから問題を作ります。まず出生データを入力しましょう。</p></div><button class="btn" onclick="entry('me')">出生データを入力する</button><button class="btn ghost" onclick="home()">戻る</button>`);return}
@@ -658,7 +665,7 @@ function done(){
  const up=S.last!==d;if(up){S.streak=S.last===y?S.streak+1:1;S.last=d}
  const st=cur.miss===0?3:cur.miss<=2?2:1;
  S.xp+=cur.xp;
- if(cur.i>=0)S.done[cur.i]=Math.max(S.done[cur.i]||0,st);
+ if(cur.i>=0){const id=L[cur.i].id;S.done[id]=Math.max(S.done[id]||0,st)}
  if(cur.unit)S.igDone[cur.unit]=Math.max(S.igDone[cur.unit]||0,st);
  save();beep(up?"bell":"done");buzz();
  show((up?`<div class="mw">${moonSvg(S.streak,1)}<small>連続 ${S.streak}日目：月がひとつ満ちました</small></div>`:`<i class="shoot" aria-hidden="true"></i>`)+`<div class="res"><div class="stars">${"★".repeat(st)}${"☆".repeat(3-st)}</div><h2>${cur.i===-3?"クイズ完了":cur.i===-4?"単元クリア":"レッスン完了"}</h2><p>+${cur.xp} XP ／ ミス ${cur.miss}回<br>連続 ${S.streak}日</p>${cur.back?`<button class="btn" onclick="${cur.back}">戻る</button><button class="btn ghost" onclick="home()">学ぶへ</button>`:`<button class="btn" onclick="home()">ホームへ</button>${cur.i>=0?`<button class="btn ghost" onclick="start(${cur.i})">もう一度</button>${dueQs().length?`<button class="btn ghost" onclick="review()">今日の復習（${dueQs().length}問）</button>`:""}`:""}`}</div>`);

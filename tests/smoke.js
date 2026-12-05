@@ -11,7 +11,8 @@ global.navigator={userAgent:"iPhone",platform:"",maxTouchPoints:5};global.matchM
 global.Astronomy=require(path.join(root,"lib/astronomy.browser.min.js"));
 // fetch はディスク上のファイルを返す（integral/*.json の読み込み用）
 global.fetch=u=>{try{const t=fs.readFileSync(path.join(root,u),"utf8");return Promise.resolve({ok:true,json:()=>Promise.resolve(JSON.parse(t)),text:()=>Promise.resolve(t)})}catch(e){return Promise.resolve({ok:false})}};
-const run=new Function(js+`;return{get S(){return S},set S(v){S=v},get IG(){return IG},IGP,home,chartV,fort,compat,compatR,entry,saveP,kigo,cards,flip,fcNext,glyphQuiz,myQs,myChart,setLv,setQd,setIgp,sky3d,set3d,info3,V3,setEp,eraData,intro,start,dueQs,L:()=>L,igHome,igPlace,igUnit,igQuiz,igSet,run,pick,ask,cur:()=>cur,FQ:()=>FQ,fq,fq2,myQuiz,review,allQs,chart,explain,rDay,rWeek,rMonth,rYear}`)();
+const make=()=>new Function(js+`;return{get S(){return S},set S(v){S=v},get IG(){return IG},IGP,home,chartV,fort,compat,compatR,entry,saveP,kigo,cards,flip,fcNext,glyphQuiz,myQs,myChart,setLv,setQd,setIgp,sky3d,set3d,info3,V3,setEp,eraData,intro,start,dueQs,L:()=>L,migrate,igHome,igPlace,igUnit,igQuiz,igSet,run,pick,ask,cur:()=>cur,FQ:()=>FQ,fq,fq2,myQuiz,review,allQs,chart,explain,rDay,rWeek,rMonth,rYear}`)();
+
 const out=()=>APP.innerHTML;const bad=h=>/undefined|NaN|\[object|\{[AB]\}/.test(h)?h.match(/.{0,60}(undefined|NaN|\[object|\{[AB]\}).{0,40}/)[0]:null;
 // onclick="名前(...)" の名前が、ボタンや document に元からある名前（form など）と同じだと、
 // ブラウザはそちらを先に見つけてしまい、押しても関数が呼ばれない。tests/builtin-names.txt は Chrome から取った一覧。
@@ -22,6 +23,19 @@ const chk=(name)=>{const b=bad(out());if(b)ng(name,"→",b);
  for(const m of out().matchAll(/on(?:click|toggle|change)="(\w+)\(/g)){seen.add(m[1]);if(BUILTIN.has(m[1]))ng(name,"→ onclick の関数名",m[1],"はブラウザ組み込みの名前とぶつかります")}};
 const pool=(qs,name)=>{for(const q of qs){if(!q[3].includes(q[2]))ng(name,"正解が選択肢に無い",q[0]);if(new Set(q[3]).size<2)ng(name,"選択肢が少ない",q[0])}};
 const playAll=(name,re)=>{let n=0;while(run.cur()&&run.cur().q.length&&n<80){const q=run.cur().q[0];run.pick(q.opts.indexOf(q.a));run.ask();n++}chk(name);if(!re.test(out()))ng(name,"クイズが最後まで進まない")};
+// 保存形式の移行テスト：v1（★をレッスンの並び順で保存）のデータを入れて起動し、id で同じレッスンに★が付くか確かめる
+{const V1={done:{0:3,5:2,7:1,9:1},weak:{"この記号の星座は？♈牡羊座":2},srs:{"x":{b:2,d:1}},xp:50,streak:3,last:"",me:{n:"移行",d:"1990-05-12",t:"",p:12}};
+ const T1=["星座の記号","4エレメント","3モダリティ","対向星座","支配星","10天体","12ハウス","アスペクト","チャート用語","自分のチャートを読む","相性（シナストリー）"];// v1 の並び
+ store.hoshi2=JSON.stringify(V1);const m=make(),Lm=m.L();
+ for(const[k,v]of Object.entries(V1.done)){const l=Lm.find(x=>x.t===T1[k]);if(!l||m.S.done[l.id]!==v)ng("移行：",T1[k],"の★が引き継がれない",JSON.stringify(m.S.done))}
+ if(Object.keys(m.S.done).some(k=>/^\d+$/.test(k)))ng("移行：番号のキーが残っている");
+ if(m.S.v!==2)ng("移行：保存形式の番号が2にならない");
+ if(JSON.stringify(m.S.weak)!==JSON.stringify(V1.weak)||JSON.stringify(m.S.srs)!==JSON.stringify(V1.srs)||m.S.xp!==50)ng("移行：弱点・復習・XPが変わった");
+ if(JSON.parse(store.hoshi2).v!==2)ng("移行：移行後の形式が保存されていない");
+ m.home();const filled=(out().match(/★/g)||[]).length;if(filled!==7)ng("移行：ホームの★の数が移行前と違う",filled);
+ const again=make();if(JSON.stringify(again.S.done)!==JSON.stringify(m.S.done))ng("移行：2回目の起動で★が変わる");
+ delete store.hoshi2}
+const run=make();
 const people=[{n:"テスト",d:"1990-05-12",t:"14:30",p:12},{n:"時間不明",d:"1985-12-01",t:"",p:26},{n:"ソウル",d:"2001-02-28",t:"03:05",p:-1,lat:37.57,lon:126.98,tz:9},{n:"NY",d:"1949-07-04",t:"23:59",p:-1,lat:40.7,lon:-74,tz:-4},{n:"DST",d:"1950-07-01",t:"10:00",p:0}];
 const tm={};
 (async()=>{
