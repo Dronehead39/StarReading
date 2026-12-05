@@ -272,7 +272,7 @@
 
 - [ ] **ライブラリ導入（2026-12-06 決定）：astronomy-engine と Three.js の両方を入れる**
   - [x] ネット（CDN）から読み込まず、ファイルをリポジトリにコピーして置く（例：`lib/astronomy.browser.min.js`、`lib/three.module.min.js`）。オフラインでも動くこと（→ astronomy-engine 2.1.19 の `astronomy.browser.min.js`、three 0.187.0 の `three.module.js`＋`three.core.js`。npm 版には min が無いのでそのまま）
-  - [ ] Three.js は **3Dモードを開いたときだけ** 読み込む（`import()` などで遅延読み込み）。アプリの起動を遅くしない
+  - [x] Three.js は **3Dモードを開いたときだけ** 読み込む（`import()` などで遅延読み込み）。アプリの起動を遅くしない
   - [ ] astronomy-engine で天体位置を計算するように切り替え、`tests/astro.js` で今の計算・Swiss Ephemeris の参照値と照合。入力できる年の範囲（今は1900〜2049）を広げてよいか判断
   - [ ] 新月・満月、季節の始まり、日食・月食、逆行などのイベント検出（6-3）は astronomy-engine の機能を使う
   - [ ] `sw.js` のキャッシュ対象に `lib/` を追加し、`CACHE` を更新

@@ -825,7 +825,7 @@ function sky3d(){
  if(!S.me)return chartV();
  idle(sky3d);
  const c=myChart(),lt=V3.lat;
- show(head("3Dホロスコープ",`${esc(c.n)}の生まれた瞬間の空`)+`<p class="lvl">天体の高さ（黄緯：黄道からの上下のずれ）</p>`+seg([[0,"平面"],[1,"実際の黄緯"],[3,"黄緯×3（強調）"]],lt,"set3d")+`<div class="card c3w"><canvas id="c3" aria-label="3Dホロスコープ。ドラッグで回転、ピンチで拡大"></canvas><div class="c3i" id="c3i">${info3(c)}</div></div><p class="lg">1本指でドラッグすると回転、2本指でつまむと拡大・縮小します。天体をタップすると説明が出ます。中心が地球で、光る輪が黄道（太陽の通り道）です。${c.known?"内側の色の扇がハウスです。":"出生時間が不明なので、ハウスは表示していません。"}</p><button class="btn ghost" onclick="V3.yaw=0;V3.pitch=58;V3.zoom=1;draw3d()">向きをもとに戻す</button><button class="btn ghost" onclick="chartV()">チャートに戻る</button>`+tabs(1));
+ show(head("3Dホロスコープ",`${esc(c.n)}の生まれた瞬間の空`)+`<p class="lvl">天体の高さ（黄緯：黄道からの上下のずれ）</p>`+seg([[0,"平面"],[1,"実際の黄緯"],[3,"黄緯×3（強調）"]],lt,"set3d")+`<div class="card c3w"><div id="c3b"><canvas id="c3" aria-label="3Dホロスコープ。ドラッグで回転、ピンチで拡大"></canvas></div><div class="c3i" id="c3i">${info3(c)}</div></div><p class="lg">1本指でドラッグすると回転、2本指でつまむと拡大・縮小します。天体をタップすると説明が出ます。中心が地球で、光る輪が黄道（太陽の通り道）です。${c.known?"内側の色の扇がハウスです。":"出生時間が不明なので、ハウスは表示していません。"}</p><button class="btn ghost" onclick="V3.yaw=0;V3.pitch=58;V3.zoom=1;draw3d()">向きをもとに戻す</button><button class="btn ghost" onclick="chartV()">チャートに戻る</button>`+tabs(1));
  init3d();
 }
 function set3d(v){V3.lat=v;sky3d()}
@@ -849,25 +849,77 @@ function init3d(){
  // 背景の星は一度だけ作る
  let sd=11;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
  C3={cv,ctx,W,H,bg:[...Array(90)].map(()=>[rnd()*W,rnd()*H,rnd()*1.2+0.3,rnd()])};
- const pts=new Map();let d0=0,z0=1,moved=false;
- cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);moved=false;if(pts.size===2){const[a,b]=[...pts.values()];d0=Math.hypot(a[0]-b[0],a[1]-b[1]);z0=V3.zoom}};
- cv.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o)return;
+ // 操作は canvas を包む #c3b で受ける（Three.js の canvas に差し替えても、そのまま使える）
+ const pts=new Map(),bx=document.getElementById("c3b");let d0=0,z0=1,moved=false;
+ bx.onpointerdown=e=>{bx.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);moved=false;if(pts.size===2){const[a,b]=[...pts.values()];d0=Math.hypot(a[0]-b[0],a[1]-b[1]);z0=V3.zoom}};
+ bx.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o)return;
   if(pts.size===1){const dx=e.clientX-o[0],dy=e.clientY-o[1];if(Math.abs(dx)+Math.abs(dy)>2)moved=true;V3.yaw+=dx*0.5;V3.pitch=Math.max(0,Math.min(90,V3.pitch-dy*0.4))}
   pts.set(e.pointerId,[e.clientX,e.clientY]);
   if(pts.size===2){moved=true;const[a,b]=[...pts.values()];V3.zoom=Math.max(0.6,Math.min(2.5,z0*Math.hypot(a[0]-b[0],a[1]-b[1])/d0))}
   draw3d()};
- cv.onpointerup=cv.onpointercancel=e=>{if(pts.size===1&&!moved&&e.type==="pointerup")tap3d(e);pts.delete(e.pointerId)};
- cv.onwheel=e=>{e.preventDefault();V3.zoom=Math.max(0.6,Math.min(2.5,V3.zoom*(e.deltaY<0?1.1:0.9)));draw3d()};
+ bx.onpointerup=bx.onpointercancel=e=>{if(pts.size===1&&!moved&&e.type==="pointerup")tap3d(e);pts.delete(e.pointerId)};
+ bx.onwheel=e=>{e.preventDefault();V3.zoom=Math.max(0.6,Math.min(2.5,V3.zoom*(e.deltaY<0?1.1:0.9)));draw3d()};
  draw3d();
+ three().then(T=>{if(T&&C3&&C3.cv.isConnected)try{build3(T)}catch(e){}});
+}
+// ----- Three.js（3Dモードを開いたときだけ読み込む。読み込めないときは上の canvas の絵のまま）-----
+let T3P=null,G3=null;
+const three=()=>T3P||(T3P=import("./lib/three.module.js").catch(()=>null));
+function build3(T){
+ if(!G3){const r=new T.WebGLRenderer({antialias:true});G3={r,cam:new T.PerspectiveCamera(38,1,.01,100)}}
+ const{W,H}=C3,g=G3,c=myChart(),old=C3.cv,cv=g.r.domElement;
+ g.r.setPixelRatio(Math.min(window.devicePixelRatio||1,2));g.r.setSize(W,H,false);g.cam.aspect=W/H;g.cam.updateProjectionMatrix();
+ if(old!==cv){cv.id="c3";cv.setAttribute("aria-label",old.getAttribute("aria-label"));cv.style.height=H+"px";old.replaceWith(cv);C3.cv=cv}
+ if(g.scene)g.scene.traverse(o=>{o.geometry?.dispose();if(o.material){o.material.map?.dispose();o.material.dispose()}});
+ const S3=g.scene=new T.Scene(),grp=g.grp=new T.Group();S3.background=new T.Color("#0E0C22");S3.add(grp);
+ const A=l=>(l-(c.known?c.h.asc:0)+180)*R,at=(l,r,y=0)=>new T.Vector3(r*Math.cos(A(l)),y,-r*Math.sin(A(l)));
+ // 文字はスプライト（canvas に書いた絵）で置く
+ const label=(t,col,sz)=>{const k=document.createElement("canvas");k.width=k.height=128;const x=k.getContext("2d");x.fillStyle=col;x.font="bold 84px sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(t,64,68);
+  const sp=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(k),transparent:true,depthWrite:false}));sp.scale.set(sz,sz,1);return sp};
+ // 背景の星
+ const sg=new T.BufferGeometry(),sv=[];let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+ for(let i=0;i<400;i++){const u=rnd()*2-1,a=rnd()*6.283,q=Math.sqrt(1-u*u);sv.push(20*q*Math.cos(a),20*u,20*q*Math.sin(a))}
+ sg.setAttribute("position",new T.Float32BufferAttribute(sv,3));S3.add(new T.Points(sg,new T.PointsMaterial({color:"#ffffff",size:.06,transparent:true,opacity:.7})));
+ // 光：太陽の方向から照らす
+ S3.add(new T.AmbientLight("#ffffff",.55));const sun=new T.DirectionalLight("#fff6e0",1.6);sun.position.copy(at(c.lon[0],5,0));grp.add(sun);
+ // 地球
+ grp.add(new T.Mesh(new T.SphereGeometry(.1,32,16),new T.MeshStandardMaterial({color:"#2E86AB",emissive:"#0d2a45",roughness:.6})));
+ // 光る黄道の輪
+ const ring=(r,t,col,op)=>{const m=new T.Mesh(new T.TorusGeometry(r,t,8,180),new T.MeshBasicMaterial({color:col,transparent:true,opacity:op,depthWrite:false,blending:T.AdditiveBlending}));m.rotation.x=Math.PI/2;return m};
+ grp.add(ring(1,.006,"#E6F0FF",1),ring(1,.02,"#BFD7FF",.25),ring(1,.04,"#BFD7FF",.08));
+ // 扇（星座の帯とハウス）。RingGeometry は XY 平面なので、黄道面（XZ）へ倒す
+ const fan=(l0,l1,r0,r1,col,op)=>{const m=new T.Mesh(new T.RingGeometry(r0,r1,Math.max(2,Math.ceil(nrm(l1-l0)/4)),1,A(l0),nrm(l1-l0)*R||6.283),new T.MeshBasicMaterial({color:col,transparent:true,opacity:op,side:T.DoubleSide,depthWrite:false}));m.rotation.x=-Math.PI/2;return m};
+ for(let i=0;i<12;i++){grp.add(fan(i*30+.3,i*30+29.7,1.01,1.14,ECOL[SG[i][2]],i%2?.35:.5));const p=label(SG[i][0]+"\uFE0E",ECOL[SG[i][2]],.13);p.position.copy(at(i*30+15,1.24,0));grp.add(p)}
+ if(c.known){const cu=c.h.cusps;for(let i=0;i<12;i++){const a=cu[i],b=cu[(i+1)%12];grp.add(fan(a,b,.3,.97,BAND[Math.floor(i/4)],c.P.some(x=>x.k<10&&x.h===i+1)?.22:.08));
+   const n=label(String(i+1),"rgba(255,255,255,.7)",.07);n.position.copy(at(a+nrm(b-a)/2,.38,0));grp.add(n)}
+  for(const[a,t]of[[c.h.asc,"AC"],[c.h.mc,"MC"]]){grp.add(new T.Line(new T.BufferGeometry().setFromPoints([at(a,1.2),at(a+180,1.2)]),new T.LineBasicMaterial({color:"#ffffff",transparent:true,opacity:.6})));const p=label(t,"#ffffff",.1);p.position.copy(at(a,1.3,0));grp.add(p)}}
+ // 天体の球（黄緯モードでは上下にずらし、黄道までの点線をつける）
+ const ex=V3.lat,used=[];g.pl=[];
+ for(let k=0;k<10;k++){const l=c.lon[k];let r=.8;while(used.some(u=>Math.abs(dif(u[0],l))<7&&Math.abs(u[1]-r)<.05))r-=.09;used.push([l,r]);
+  const y=ex?r*Math.tan(plat(k,c.jd)*ex*R):0,col=getComputedStyle(document.documentElement).getPropertyValue("--pc"+k).trim()||"#fff",sz=k<2?.055:k<5?.035:.045;
+  const m=new T.Mesh(new T.SphereGeometry(sz,24,12),new T.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:V3.sel===k?.9:.25,roughness:.5}));m.position.copy(at(l,r,y));grp.add(m);
+  if(V3.sel===k){const h=new T.Mesh(new T.SphereGeometry(sz*1.9,24,12),new T.MeshBasicMaterial({color:col,transparent:true,opacity:.25,depthWrite:false,blending:T.AdditiveBlending}));h.position.copy(m.position);grp.add(h)}
+  if(ex&&Math.abs(y)>.003){const ln=new T.Line(new T.BufferGeometry().setFromPoints([at(l,r,0),at(l,r,y)]),new T.LineDashedMaterial({color:"#ffffff",dashSize:.015,gapSize:.015,transparent:true,opacity:.6}));ln.computeLineDistances();grp.add(ln)}
+  const p=label(BG[k]+"\uFE0E","#ffffff",.09);p.position.copy(at(l,r,y).add(new T.Vector3(0,sz+.06,0)));grp.add(p);g.pl.push({k,m})}
+ C3.three=true;draw3d();
+}
+function render3(){
+ const g=G3,p=V3.pitch*R,D=4.3/V3.zoom;
+ g.grp.rotation.y=V3.yaw*R;
+ g.cam.position.set(0,D*Math.cos(Math.max(p,.01)),D*Math.sin(Math.max(p,.01)));g.cam.lookAt(0,0,0);g.cam.updateMatrixWorld();
+ g.r.render(g.scene,g.cam);
+ // タップ判定用に、天体の画面上の位置を覚える
+ C3.pl=g.pl.map(({k,m})=>{const v=m.getWorldPosition(m.position.clone()).project(g.cam);return{k,x:(v.x+1)/2*C3.W,y:(1-v.y)/2*C3.H}});
 }
 function tap3d(e){
  const r=C3.cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
  let best=-1,bd=26;for(const b of C3.pl||[]){const d=Math.hypot(b.x-x,b.y-y);if(d<bd){bd=d;best=b.k}}
  V3.sel=best;if(best>=0){beep("p"+best);buzz()}
- document.getElementById("c3i").innerHTML=G(info3(myChart()));draw3d();
+ document.getElementById("c3i").innerHTML=G(info3(myChart()));if(C3.three&&T3P)T3P.then(T=>T&&build3(T));else draw3d();
 }
 function draw3d(){
  if(!C3)return;
+ if(C3.three&&G3)return render3();
  const{ctx,W,H,bg}=C3,c=myChart(),cs=getComputedStyle(document.documentElement),P=(l,r,z)=>p3(l,r,z,W,H);
  // 夜空
  const g=ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,W*0.8);g.addColorStop(0,"#26214A");g.addColorStop(1,"#0E0C22");
