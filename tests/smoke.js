@@ -6,9 +6,14 @@ const store={};
 global.document={getElementById:id=>id==="app"?APP:el(id),documentElement:{dataset:{}},addEventListener(){},querySelectorAll:()=>[{classList:{add(){}},click(){}},{classList:{add(){}}},{classList:{add(){}}},{classList:{add(){}}}],querySelector:()=>({style:{},focus(){},textContent:""}),visibilityState:"visible"};
 const APP={innerHTML:""};global.localStorage={getItem:k=>store[k]??null,setItem:(k,v)=>store[k]=v};
 global.navigator={userAgent:"iPhone",platform:"",maxTouchPoints:5};global.matchMedia=()=>({matches:false});global.scrollTo=()=>{};global.addEventListener=()=>{};global.location={protocol:"file:"};
-const run=new Function(js+`;return{get S(){return S},set S(v){S=v},home,chartV,fort,compat,compatR,form,saveP,myQs,myChart,setLv,run,pick,ask,cur:()=>cur,FQ:()=>FQ,fq,fq2,myQuiz,review,chart,explain,rDay,rWeek,rMonth,rYear}`)();
+const run=new Function(js+`;return{get S(){return S},set S(v){S=v},home,chartV,fort,compat,compatR,entry,saveP,myQs,myChart,setLv,run,pick,ask,cur:()=>cur,FQ:()=>FQ,fq,fq2,myQuiz,review,chart,explain,rDay,rWeek,rMonth,rYear}`)();
 const out=()=>APP.innerHTML;const bad=h=>/undefined|NaN|\[object/.test(h)?h.match(/.{0,60}(undefined|NaN|\[object).{0,40}/)[0]:null;
-let fails=0;const chk=(name)=>{const b=bad(out());if(b){fails++;console.log("NG",name,"→",b)}};
+// onclick="名前(...)" の名前が、ボタンや document に元からある名前（form など）と同じだと、
+// ブラウザはそちらを先に見つけてしまい、押しても関数が呼ばれない。tests/builtin-names.txt は Chrome から取った一覧。
+const BUILTIN=new Set(fs.readFileSync(require("path").join(__dirname,"builtin-names.txt"),"utf8").split("\n").filter(Boolean));
+const seen=new Set();
+let fails=0;const chk=(name)=>{const b=bad(out());if(b){fails++;console.log("NG",name,"→",b)}
+ for(const m of out().matchAll(/onclick="(\w+)\(/g)){seen.add(m[1]);if(BUILTIN.has(m[1])){fails++;console.log("NG",name,"→ onclick の関数名",m[1],"はブラウザ組み込みの名前とぶつかります")}}};
 const people=[{n:"テスト",d:"1990-05-12",t:"14:30",p:12},{n:"時間不明",d:"1985-12-01",t:"",p:26},{n:"ソウル",d:"2001-02-28",t:"03:05",p:-1,lat:37.57,lon:126.98,tz:9},{n:"NY",d:"1949-07-04",t:"23:59",p:-1,lat:40.7,lon:-74,tz:-4},{n:"DST",d:"1950-07-01",t:"10:00",p:0}];
 run.home();chk("home-empty");run.chartV();chk("chart-empty");run.fort();chk("fort-empty");
 for(const me of people){run.S.me=me;run.S.people=people.filter(p=>p!==me);
@@ -24,6 +29,7 @@ for(const me of people){run.S.me=me;run.S.people=people.filter(p=>p!==me);
  if(!/クイズ完了/.test(out())){fails++;console.log("NG quiz did not finish")}
  run.fort("d");run.fq();chk("fq");
 }
-run.form("me");chk("form");
+run.entry("me");chk("entry");run.entry("pp");chk("entry-pp");
+console.log("onclick で使う関数:",[...seen].sort().join(" "));
 console.log("checked; fails =",fails);
 

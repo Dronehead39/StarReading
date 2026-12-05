@@ -380,7 +380,7 @@ function done(){
 }
 
 // ===== 出生データの入力 =====
-function form(kind,i){
+function entry(kind,i){
  cur=null;editing=true;
  const pp=kind==="pp",p=(pp?S.people[i]:S.me)||{n:"",d:"",t:"",p:12,lat:"",lon:"",tz:9},cancel=pp?"compat()":"chartV()";
  show(`<div class="card"><h2>${pp?"相手の出生データ":"あなたの出生データ"}</h2><p>入力した情報はこの端末の中だけに保存され、外に送られることはありません。</p>
@@ -434,9 +434,9 @@ function wheel(c){
 // ===== チャートタブ（レベル別の説明）=====
 function chartV(){
  idle(chartV);
- if(!S.me){show(head("マイチャート","生まれた瞬間の星の配置")+`<div class="card"><h2>あなたのホロスコープを作ろう</h2><p>生年月日・出生時間・出生地から、生まれた瞬間の星の配置（ネイタルチャート）を計算します。一度入力すれば保存され、学習と占いに使われます。</p></div><button class="btn" onclick="form('me')">出生データを入力する</button>`+tabs(1));return}
+ if(!S.me){show(head("マイチャート","生まれた瞬間の星の配置")+`<div class="card"><h2>あなたのホロスコープを作ろう</h2><p>生年月日・出生時間・出生地から、生まれた瞬間の星の配置（ネイタルチャート）を計算します。一度入力すれば保存され、学習と占いに使われます。</p></div><button class="btn" onclick="entry('me')">出生データを入力する</button>`+tabs(1));return}
  const c=myChart(),p=S.me;
- show(head("マイチャート",`${esc(c.n)}・${p.d.replace(/-/g,"/")} ${p.t||"（時間不明）"}・${p.p>=0?PF[p.p][0]:"その他"}`)+lvSel()+`<div class="card wheel">${wheel(c)}</div>`+explain(c)+`<button class="btn" onclick="myQuiz()">自分のチャートでクイズ</button><button class="btn ghost" onclick="form('me')">出生データを編集</button>`+tabs(1));
+ show(head("マイチャート",`${esc(c.n)}・${p.d.replace(/-/g,"/")} ${p.t||"（時間不明）"}・${p.p>=0?PF[p.p][0]:"その他"}`)+lvSel()+`<div class="card wheel">${wheel(c)}</div>`+explain(c)+`<button class="btn" onclick="myQuiz()">自分のチャートでクイズ</button><button class="btn ghost" onclick="entry('me')">出生データを編集</button>`+tabs(1));
 }
 function explain(c){
  const s=k=>sgn(c.lon[k]),lv=S.lv,note=[];
@@ -562,7 +562,7 @@ function rYear(c){
 // ===== 占うタブ =====
 function fort(per){
  idle(()=>fort());if(per){S.fp=per;save()}per=S.fp||"d";
- if(!S.me){show(head("占い","あなたの星で読む")+`<div class="card"><h2>まずはチャートを作りましょう</h2><p>占いは、あなたが生まれたときの星の配置をもとに読みます。</p></div><button class="btn" onclick="form('me')">出生データを入力する</button>`+tabs(2));return}
+ if(!S.me){show(head("占い","あなたの星で読む")+`<div class="card"><h2>まずはチャートを作りましょう</h2><p>占いは、あなたが生まれたときの星の配置をもとに読みます。</p></div><button class="btn" onclick="entry('me')">出生データを入力する</button>`+tabs(2));return}
  const c=myChart(),r={d:rDay,w:rWeek,m:rMonth,y:rYear}[per](c);FQ=r.qs;
  show(head("占い",`${esc(c.n)}のチャートで読む`)+`<div class="tools"><button class="tool wide" onclick="compat()">相性占い<small>あなたと誰かの星の相性を見る</small></button></div>`+seg([["d","今日"],["w","今週"],["m","今月"],["y","今年"]],per,"fort")+lvSel()+items(r.t,r.s,r.its)+memo(r.memo)+`<button class="btn" onclick="fq()">この占いでクイズ（${Math.min(6,FQ.length)}問）</button>`+tabs(2));
 }
@@ -571,7 +571,7 @@ function fort(per){
 function compat(){
  idle(compat);
  if(!S.me)return fort();
- show(head("相性占い","あなたと誰かの星の相性")+`<div class="card"><h2>相手を選ぶ</h2>${S.people.length?S.people.map((p,i)=>`<div class="pp"><span>${esc(p.n)}<small>${esc(p.d)}${p.t?" "+esc(p.t):""}</small></span><button onclick="compatR(${i})">相性を見る</button><button onclick="form('pp',${i})">編集</button></div>`).join(""):"<p>まだ登録がありません。相手の生年月日を入れてみましょう。</p>"}</div><button class="btn" onclick="form('pp')">相手を追加する</button><button class="btn ghost" onclick="fort()">占いに戻る</button>`+tabs(2));
+ show(head("相性占い","あなたと誰かの星の相性")+`<div class="card"><h2>相手を選ぶ</h2>${S.people.length?S.people.map((p,i)=>`<div class="pp"><span>${esc(p.n)}<small>${esc(p.d)}${p.t?" "+esc(p.t):""}</small></span><button onclick="compatR(${i})">相性を見る</button><button onclick="entry('pp',${i})">編集</button></div>`).join(""):"<p>まだ登録がありません。相手の生年月日を入れてみましょう。</p>"}</div><button class="btn" onclick="entry('pp')">相手を追加する</button><button class="btn ghost" onclick="fort()">占いに戻る</button>`+tabs(2));
 }
 const erel=(a,b)=>a===b?`どちらも${a}のエレメント。価値観が近く、わかり合いやすい組み合わせです。`:COMP[a]===b?`${a}と${b}は補い合う組み合わせ（火と風、地と水は相性が良いとされます）。`:`${a}と${b}はタイプが違う組み合わせ。違いが刺激になり、お互いの学びになります。`;
 function compatR(i){
