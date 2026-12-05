@@ -9,7 +9,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-`index.html` is a dependency-free Japanese app (星読みレッスン) for learning Western astrology. All HTML, CSS, and JS live in this one file. The only other data are the JSON files in `integral/`, which hold the integral-theory texts. There is no build and no package manager. The only external resource is the Google Fonts stylesheet (Zen Maru Gothic).
+`index.html` is a Japanese app (星読みレッスン) for learning Western astrology. All of its own HTML, CSS, and JS live in this one file, and the integral-theory texts are JSON files in `integral/`. There is no build and no package manager.
+
+Only two libraries are used, and both are copied into `lib/` rather than loaded from a CDN (licenses in `lib/LICENSES.md`):
+- **astronomy-engine** 2.1.19 (`lib/astronomy.browser.min.js`, MIT): loaded by a `<script>` tag before the app script. It provides the global `Astronomy`.
+- **three.js** 0.187.0 (`lib/three.module.js` + `lib/three.core.js`, MIT): loaded with `import()` only when the 3D view opens.
+
+To update either one, replace the file from npm and update the version in `lib/LICENSES.md`. The only external resource is the Google Fonts stylesheet (Zen Maru Gothic).
 
 To run it, serve the folder over http, for example `python3 -m http.server`. Opening `index.html` directly with `file://` works too, but then the JSON cannot load and the integral features hide themselves.
 
@@ -24,7 +30,7 @@ A bottom tab bar has three parts:
 - **チャート (chart)** `chartV()`:
   - The natal chart: an SVG wheel plus accordions whose content changes with the 初心者/中級/上級 level (`S.lv`).
   - Quadrant tabs (`S.qd`) add an integral-quadrant reading to each placement.
-  - A 発達段階で読む accordion and a canvas 3D view `sky3d()`.
+  - A 発達段階で読む accordion and a 3D view `sky3d()`. The 3D view draws with a 2D canvas first, then `build3()` switches to three.js once it loads. If loading fails, the canvas drawing stays.
 - **占い (fortune)** `fort(period)`:
   - Personal transits for day, week, month, or year.
   - The 時代 (era) section `era()`, which reads the sky itself for 今日/今週/今月/月齢/季節/今年/10年 (`S.ep`).
@@ -44,7 +50,7 @@ A bottom tab bar has three parts:
   - `undefined`/`NaN`/`{A}` in the output
   - quiz answers missing from their option pool
   - onclick names that collide with browser built-ins (`tests/builtin-names.txt`)
-- `node tests/astro.js index.html` compares planets, ASC/MC, and Placidus cusps with Swiss Ephemeris reference values (`tests/reference.json`).
+- `node tests/astro.js index.html` compares planet longitudes and latitudes, the node, ASC/MC, and Placidus cusps with Swiss Ephemeris reference values for 1900–2100 (`tests/reference.json`). Both tests load `lib/astronomy.browser.min.js` with `require`.
 - Also open the page at an iPhone-sized width. Headless Chrome needs a window at least 500 px wide.
 
 ## PWA and publishing
@@ -54,12 +60,13 @@ A bottom tab bar has three parts:
   - Same-origin files (the page, `integral/*.json`, icons) are network-first with a cache fallback.
   - Cross-origin files (fonts) are cache-first.
   - Requests with `cache: "no-store"` pass straight through to the network.
-  - Bump `CACHE` (now `hoshi-v3`) only when the cached file list or the caching logic changes.
+  - `lib/astronomy.browser.min.js` is precached. three.js is cached the first time the 3D view opens.
+  - Bump `CACHE` (now `hoshi-v4`) only when the cached file list or the caching logic changes.
 - `icons/`: full-bleed PNGs at 180, 192, and 512, with the artwork inside the maskable safe zone.
 - The site is published at `https://dronehead39.github.io/StarReading/` from the root of `main` in the public repo `Dronehead39/StarReading`. Pushing to `main` deploys it. Milestones are tagged, for example `v0.2-task1-4`.
 - **Updates:**
   - iOS often resumes a home-screen app instead of relaunching it.
-  - So `latest()` refetches `./` and the four JSON files with `cache: "no-store"` when the page loads and on each `visibilitychange` to visible.
+  - So `latest()` refetches `./`, `lib/astronomy.browser.min.js`, and the four JSON files with `cache: "no-store"` when the page loads and on each `visibilitychange` to visible.
   - If anything changed, the page calls `location.reload()`, but only when `cur` is null (no quiz running) and `editing` is false (the birth-data form or the placement quiz is not open).
 - **Install hint:** on iOS outside standalone mode, `home()` shows a one-time "共有ボタン→ホーム画面に追加" card. The `localStorage` key `"hoshi-a2hs"` records that it was shown.
 - iOS keeps a home-screen app's `localStorage` separate from Safari's.
@@ -79,19 +86,19 @@ A bottom tab bar has three parts:
 - **Spaced repetition:** `srs(q, ok)` stores `S.srs[key] = {b: box, d: dueDay}` with intervals `SRI` = 1/3/7/14/30/60 days. `dueQs()` (weak items plus items that are due) feeds `review()`.
 
 **Astro engine** (between `/*ASTRO*/` markers, pure functions):
-- `plon(k, jd)` gives the tropical longitude of body `k`: 0 Sun, 1 Moon, 2–9 Mercury–Pluto, 10 mean north node. Planets use the JPL approximate Keplerian elements (Table 1, valid 1800–2050) plus precession. The Moon uses Meeus ch. 47 main terms.
+- `plon(k, jd)` gives the tropical longitude of body `k`: 0 Sun, 1 Moon, 2–9 Mercury–Pluto, 10 mean north node. Bodies 0–9 come from astronomy-engine through `pos()`, which returns the apparent position (with aberration and nutation) on the true ecliptic of date. `pos()` memoizes results in `PC`. The mean node uses its own formula.
 - `plat(k, jd)` gives the ecliptic latitude, used by the 3D view.
-- `angles(jd, lat, lon)` gives ASC, MC, and Placidus cusps, falling back to equal houses near the poles.
-- Accuracy against Swiss Ephemeris (`tests/astro.js`): planets within about 0.2° (worst for Saturn and Jupiter), the Moon, angles, and cusps within about 1′, latitudes within about 1′.
-- Keep birth dates within 1900–2049 (the form enforces this). Era calculations stop at `ERA_END` (2049-12-31).
+- `angles(jd, lat, lon)` gives ASC, MC, and Placidus cusps, falling back to equal houses near the poles. It is our own code, because astronomy-engine has no houses.
+- Accuracy against Swiss Ephemeris (`tests/astro.js`): bodies within about 0.3′ (the Moon about 1′), node, angles, and cusps within about 0.5′.
+- Birth dates are limited to 1900–2100 (the form enforces this). Before 1900, time-zone history (Japan has had standard time since 1888) gets unreliable. Era calculations stop at `ERA_END` (2100-12-31).
 
 **Event detection** (just above `// ===== 占うタブ`):
-- **Core:** `zeros(f, j0, j1, step)` samples a signed angle and bisects (`bis`) each sign change, skipping ±180° wraps.
+- **Core:** `zeros(f, j0, j1, step)` samples a signed angle and narrows each sign change to the minute with `bis`, which wraps `Astronomy.Search`. ±180° wraps are skipped.
 - **Built on `zeros`:**
   - `ingr` (sign ingresses) and `stat` (stations)
   - `mutual` (exact sky-to-sky aspects)
-  - `lun` (8 lunar phases) and `seasons` (equinoxes and solstices)
-  - `ecl` (eclipses: syzygy with Moon latitude under 1.45° for solar and 1.55° for lunar, including penumbral; checked against 2024–31)
+  - `lun` (8 lunar phases, from `Astronomy.SearchMoonPhase`) and `seasons` (equinoxes and solstices, from `Astronomy.Seasons`)
+  - `ecl` (eclipses, from `Astronomy.SearchGlobalSolarEclipse`/`SearchLunarEclipse`, with the kind shown through `EKN`)
   - `voidOf` (void-of-course Moon)
 - **Transits:** `hits()` finds transits to the natal chart.
 - **Caching:** results are memoized in `EMC` (per period and birth data) and `SKYM` (shared sky events).

@@ -270,14 +270,14 @@
 
 ## 8. 技術・ライセンス【P0】
 
-- [ ] **ライブラリ導入（2026-12-06 決定）：astronomy-engine と Three.js の両方を入れる**
+- [x] **ライブラリ導入（2026-12-06 決定）：astronomy-engine と Three.js の両方を入れる**
   - [x] ネット（CDN）から読み込まず、ファイルをリポジトリにコピーして置く（例：`lib/astronomy.browser.min.js`、`lib/three.module.min.js`）。オフラインでも動くこと（→ astronomy-engine 2.1.19 の `astronomy.browser.min.js`、three 0.187.0 の `three.module.js`＋`three.core.js`。npm 版には min が無いのでそのまま）
   - [x] Three.js は **3Dモードを開いたときだけ** 読み込む（`import()` などで遅延読み込み）。アプリの起動を遅くしない
   - [x] astronomy-engine で天体位置を計算するように切り替え、`tests/astro.js` で今の計算・Swiss Ephemeris の参照値と照合。入力できる年の範囲（今は1900〜2049）を広げてよいか判断（→ 切り替え済み。参照値との差は約1分角以内に改善（旧エンジンは木星・土星で最大14分角）。入力できる年は 1900〜2100年に拡大。1900年より前は、日本の標準時（1888年〜）や各地の時差の歴史が複雑になるので広げない）
   - [x] 新月・満月、季節の始まり、日食・月食、逆行などのイベント検出（6-3）は astronomy-engine の機能を使う（→ SearchMoonPhase・Seasons・SearchGlobalSolarEclipse／SearchLunarEclipse。留・イングレス・正確なアスペクトの時刻は Search で絞りこむ。日食月食は皆既・金環・部分・半影まで表示）
   - [x] `sw.js` のキャッシュ対象に `lib/` を追加し、`CACHE` を更新（→ hoshi-v4。astronomy-engine は最初に保存、Three.js は3Dを初めて開いたときに保存。サーバーを止めた状態で3D・インテグラルが開けることを確認）
   - [x] 各ライブラリのライセンス文（MIT）を `lib/LICENSES.md` に残す
-  - [ ] `CLAUDE.md` の「依存なし」の説明を、「この2つだけはローカルに同梱」と書き換える
+  - [x] `CLAUDE.md` の「依存なし」の説明を、「この2つだけはローカルに同梱」と書き換える
   - Swiss Ephemeris は AGPL。有料アプリで使うなら商用ライセンスが必要
 - [x] ハウス計算（プラシーダス／ホールサインなど）は自前で実装し、既存ソフトの結果と照合してテスト（→ プラシーダスを実装。`tests/astro.js` で Swiss Ephemeris と照合）
 - [ ] サイデリアル方式の切り替え（P2）
