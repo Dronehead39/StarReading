@@ -147,6 +147,14 @@ for(const x of run.steps().filter(x=>x.k!=="l")){run.nodeIntro(x.id);chk("node "
   run.igQuiz(il[1].ig);playAll("ig unit",/単元クリア/);if(!run.S.done[il[1].id])ng("インテグラルコースで終えても、道に★が付かない");
   run.S.done=keep.d;run.S.igDone=keep.i}
  for(const u of run.IG.co.units){pool(u.qs,"unit "+u.id);run.igUnit(u.id);chk("unit "+u.id);run.igQuiz(u.id);playAll("unit quiz "+u.id,/単元クリア/);if(!run.S.igDone[u.id])ng("単元の★が記録されない",u.id)}
+ // インテグラル「自分のホロスコープを読む」：実際のホロスコープから作る。時間不明ならハウスを使わない。出生データがなければ入力の案内
+ {const keep=run.S.me,my=run.IG.co.units.find(u=>u.my);if(!my)ng("自分のホロスコープを読む単元（\"my\":1）がない");else{
+  for(const me of [people[0],people[1]]){run.S.me=me;run.igUnit(my.id);chk("ig my "+me.n);const o=out();if(!o.includes("のホロスコープ</b>から"))ng("自分のホロスコープから作った案内が出ない",me.n);
+   if(me.t&&!/ハウスで場面を見る/.test(o))ng("出生時間があるのにハウスの読み方が出ない");if(!me.t&&(!/ハウスを使わずに読む/.test(o)||/ハウスで場面を見る/.test(o)))ng("出生時間が不明なのにハウスを使っている");
+   run.igQuiz(my.id);const ps=run.cur().q.map(q=>q.p).join();if(!/あなたのいちばん強いアスペクト/.test(ps))ng("自分のホロスコープの問題が出ない");playAll("ig my quiz",/単元クリア/)}
+  const a=(run.S.me=people[0],run.igUnit(my.id),out());run.S.me=people[2];run.igUnit(my.id);if(a===out())ng("人が変わっても「自分のホロスコープを読む」の中身が同じ");
+  run.S.me=null;run.igUnit(my.id);chk("ig my none");if(!/出生データを入力する/.test(out()))ng("出生データがないときの案内が出ない");}
+  run.S.me=keep}
  for(const c of ["A","B"]){run.igSet(c);chk("ig home "+c)}
  pool(run.allQs(),"allQs");
  for(let i=0;i<11;i++){run.kigo(i);chk("kigo"+i);const o=out();if(!/<svg class="build"/.test(o)||!/<g class="part"[^>]*><(path|circle)/.test(o))ng("記号のなりたちに絵（SVG）が出ない",i);if(!/class="pl"/.test(o))ng("記号のなりたちに部品の説明が出ない",i)}

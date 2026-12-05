@@ -41,9 +41,31 @@ function igPlace(i,score){
  const q=P[i];
  show(`<div class="top"><button class="btn ghost" style="width:auto;margin:0;padding:4px 8px" onclick="home()" aria-label="やめる">×</button><div class="bar"><div style="width:${i/P.length*100}%"></div></div><span class="hp">${i+1}/${P.length}</span></div><p class="lvl">レベル判定：わからなければ「わからない」を選んでください</p><p class="q">${q.q}</p><div class="opts">${q.o.map(o=>`<button class="opt" onclick="igPlace(${i+1},${score+(o===q.a?1:0)})">${esc(o)}</button>`).join("")}</div>`);
 }
+// 「自分のホロスコープを読む」単元（course.json で "my":1）：一般的な例ではなく、あなたのホロスコープ（myChart）から
+// 天体・星座・ハウス・アスペクトを取り出して、象限と段階の読み方を組み立てる。出生時間が不明なら、ハウスを使わない読み方に
+const tmplQ=(a,q)=>IG.aq.templates[GRP(a.i)][q].replace("{A}",IG.pq.planets[a.x][q]).replace("{B}",IG.pq.planets[a.y][q]);
+function igMine(c){
+ const P=IG.pq.planets,s=k=>sgn(c.lon[k]),A=allAsp(c).filter(a=>a.i<5&&a.y<10),a=A[0],t=A.find(x=>GRP(x.i)==="tn"),r=[];
+ const lab=a=>`${BN[a.x]}${AS[a.i][0]}${BN[a.y]}（${AS[a.i][1]}・${GNAME[GRP(a.i)]}）`;
+ r.push(["1. 内面（UL）から読む",`太陽（${s(0)[1]}）：${P[0].UL}に、「${s(0)[5]}」が表れます。<br>月（${s(1)[1]}）：${P[1].UL}に、「${s(1)[5]}」が表れます。`+(t?`<br>${lab(t)}：${tmplQ(t,"UL")}`:"")]);
+ if(a)r.push([`2. 角度を変える：${lab(a)}`,`あなたのホロスコープでいちばん強いアスペクト（オーブ${a.o.toFixed(1)}°）を、4つの角度で読みます。<br>`+["UL","UR","LL","LR"].map(q=>`【${QN[q]}（${q}）】${tmplQ(a,q)}`).join("<br>")+"<br>いちばん見落としていた角度はどれでしたか？"]);
+ const k=c.known?pn.indexOf(s(11)[4]):0;
+ r.push([`3. 段階で読む：${BN[k]}（${s(k)[1]}）${c.known?"＝チャートルーラー":""}`,IG.ps.stages.map((st,j)=>`<i class="sc" style="background:${st.c}">${st.n}</i>${IG.ps.planets[k][j]}`).join("<br>")+`<br>どの段階でも、${s(k)[1]}らしい「${s(k)[5]}」が土台です。いまの自分に近い言葉と、次に試したい言葉を探してみましょう。`]);
+ if(c.known)r.push(["4. ハウスで場面を見る",[0,1,k].filter((x,i,ar)=>ar.indexOf(x)===i).map(x=>{const h=c.P[x].h,hq=P[x].home;return`${BN[x]}は第${h}ハウス（${HS[h-1]}）：ホームの象限「${QN[hq]}」で見ると、${IG.pq.houses[h-1][hq]}に関わる場面で表れやすい配置です。`}).join("<br>")]);
+ else{const n=counts(c);r.push(["4. ハウスを使わずに読む",`出生時間がわからないので、ハウス（場面）は使わず、星座とエレメントで読みます。<br>${n.te}のエレメントに${n.ec[n.te]}天体 → ${EDESC[n.te]}を、${QN.UR}（UR）の象限で発揮しやすいタイプ。${EL4.filter(e=>!n.ec[e]).length?`${EL4.filter(e=>!n.ec[e]).join("・")}のエレメントは天体がないので、${QN.LL}（LL）の場面で人から学ぶと補えます。`:""}`])}
+ return r;
+}
+// その人のホロスコープから作る問題（弱点には記録しない）
+function igMineQs(c){
+ const A=allAsp(c).filter(a=>a.i<5&&a.y<10),q=[];
+ if(A[0])q.push([`あなたのいちばん強いアスペクト（${BN[A[0].x]}と${BN[A[0].y]}）は、調和・緊張・融合のどれ？`,"",GNAME[GRP(A[0].i)],["調和","緊張","融合"],`${BN[A[0].x]}と${BN[A[0].y]}は${AS[A[0].i][1]}（${GNAME[GRP(A[0].i)]}）`,1]);
+ if(c.known){const h=c.P[0].h;q.push(["あなたの太陽が入っているハウスの場面は？","☉",HS[h-1],HS,`あなたの太陽は第${h}ハウス（${HS[h-1]}）`,1])}
+ return q;
+}
 function igUnit(id){
  idle(()=>igUnit(id));
- const u=IG.co.units.find(x=>x.id===id),j=IG.co.units.filter(x=>x.course===u.course).indexOf(u);
- show(`<div class="card"><h2>${u.t}</h2><p>カードを読んでから、クイズに挑戦しましょう。</p>${u.cards.map(([h,b])=>`<div class="it"><b>${h}</b><div>${b}</div></div>`).join("")}</div><button class="btn" style="background:${IG.ps.stages[j%6].c}" onclick="igQuiz('${id}')">クイズを始める</button><button class="btn ghost" onclick="igHome()">戻る</button>`);
+ const u=IG.co.units.find(x=>x.id===id),j=IG.co.units.filter(x=>x.course===u.course).indexOf(u),mine=u.my&&S.me;
+ const cs=mine?(r=>[...r,...u.cards.slice(-1).map(([h,b])=>[h.replace(/^\d+/,r.length+1),b])])(igMine(myChart())):u.cards;
+ show(`<div class="card"><h2>${u.t}</h2><p>${mine?`<b>${esc(myChart().n)}のホロスコープ</b>から読み方を組み立てました。カードを読んでから、クイズに挑戦しましょう。`:"カードを読んでから、クイズに挑戦しましょう。"}</p>${cs.map(([h,b])=>`<div class="it"><b>${h}</b><div>${b}</div></div>`).join("")}${u.my&&!S.me?`<p class="lg">出生データを入力すると、この単元があなた自身のホロスコープで読めるようになります。</p><button class="btn ghost" onclick="entry('me')">出生データを入力する</button>`:""}</div><button class="btn" style="background:${IG.ps.stages[j%6].c}" onclick="igQuiz('${id}')">クイズを始める</button><button class="btn ghost" onclick="igHome()">戻る</button>`);
 }
-function igQuiz(id){const u=IG.co.units.find(x=>x.id===id);run(sh(u.qs),-4,"#2A8F88",u.qs.length,"igHome()");if(cur)cur.unit=id}
+function igQuiz(id){const u=IG.co.units.find(x=>x.id===id),qs=u.my&&S.me?[...u.qs,...igMineQs(myChart())]:u.qs;run(sh(qs),-4,"#2A8F88",qs.length,"igHome()");if(cur)cur.unit=id}
