@@ -10,7 +10,7 @@ function home(){
  <div class="tools"><button class="tool wide ig" onclick="igHome()">インテグラル理論コース<small>4象限と発達段階で、自分の星を深く読む</small></button><button class="tool" onclick="kigo(0)">記号のなりたち<small>○☾＋で読み解く</small></button><button class="tool" onclick="cards()">記号カード<small>めくって覚える</small></button>${S.me?`<button class="tool wide" onclick="myQuiz('home')">マイチャートで学ぶ<small>自分の星の配置をクイズで覚えよう</small></button>`:`<button class="tool wide" onclick="chartV()">自分のチャートを作る<small>生まれた日の星の配置から学べます</small></button>`}<button class="tool wide prc" onclick="practice()">練習<small>${wk?`今日の復習 ${wk}問・`:""}弱点・ランダム復習</small></button></div>
  ${pathMap()}
  <div class="set"><button onclick="tgSnd()">効果音：${S.snd?"オン":"オフ"}</button>${vibKind()?`<button onclick="tgVib()">振動：${S.vib?"オン":"オフ"}</button><button onclick="vibTest()">振動をテスト</button>`:`<button disabled>この端末では振動を使えません</button>`}${fxSel()}<button onclick="theme()">表示を切り替え</button><button id="rs" onclick="reset()">進捗をリセット</button></div>`+tabs(0));
- SCR="home";if(HY)scrollTo(0,HY);
+ SCR="home";if(HY)scrollTo(0,HY);ugScroll();
  const nw=document.getElementById("now");try{if(nw&&nw.getBoundingClientRect&&nw.getBoundingClientRect().top>innerHeight*.8)nw.scrollIntoView({block:"center"})}catch(e){}
 }
 // ----- 学ぶタブの道（Duolingo 風）：セクション → ユニット → レッスンを1本の道に並べる -----
@@ -51,7 +51,7 @@ function pathMap(){
  return`<div class="map">`+COURSE.map(sc=>{
   const ids=sc.units.flatMap(u=>u.ls),dn=ids.filter(id=>S.done[id]).length;
   return`<section class="sec" style="--sc:${SCOL[sc.id]}"><div class="sech"><small>セクション${sc.id.slice(1)}</small><b>${sc.t}</b><p>${sc.d}</p><div class="secbar"><i style="width:${dn/ids.length*100}%"></i></div><small>${dn}/${ids.length} レッスン</small></div>`
-  +sc.units.map((u,ui)=>`<div class="uh"><small>ユニット${ui+1}</small><b>${u.t}</b></div><div class="path">`+st.filter(y=>y.u===u).map(y=>node(y.id)).join("")+`</div>`).join("")
+  +sc.units.map((u,ui)=>`<div class="uh" data-ug="${ugCol(sc.id,ui)}"><small>ユニット${ui+1}</small><b>${u.t}</b></div><div class="path">`+st.filter(y=>y.u===u).map(y=>node(y.id)).join("")+`</div>`).join("")
   +`<div class="path">${node("cp:"+sc.id)}</div></section>`}).join("")+`</div>`;
  function node(id){
   const k=st.findIndex(y=>y.id===id),x=st[k],op=isOpen(st,k),cur=k===now,d=S.done[id],l=x.k==="l"?L[LX(id)]:null;
@@ -60,6 +60,23 @@ function pathMap(){
   const go=l?`intro(${LX(id)})`:`nodeIntro('${id}')`,tap=op||x.k==="cp";
   const g=!op&&x.k!=="cp"?LOCK:l?l.g:{rv:RVG,cp:FLAG,my:MYG}[x.k];
   return`<button class="node ${x.k}${op?"":" lock"}${cur?" now":""}"${cur?' id="now"':""} style="--c:${op?c:"#AEB7C6"};transform:translateX(${x.k==="cp"?0:off[k%8]}px)" onclick="${tap?go:"lockMsg()"}" aria-label="${t}${op?"":x.k==="cp"?"（飛び級試験を受けられます）":"（まだ開いていません）"}">${cur?'<span class="bub">スタート</span>':""}<span class="g">${g}</span><span class="n">${t}${!op&&x.k==="cp"?"<small>飛び級できます</small>":""}</span>${d?`<i aria-label="星${d}">${"★".repeat(d)}${"☆".repeat(3-d)}</i>`:""}</button>`}
+}
+// ユニットごとの背景のグラデーション：セクションの色を土台に、ユニットごとに色相を少しずつずらす。
+// 画面の真ん中より上にある最後のユニットの色へ、2枚の層を重ねてなめらかに切り替える（学ぶタブのときだけ）
+function ugCol(sid,ui){
+ const h=SCOL[sid].slice(1),[r,g,b]=[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn,s=d?d/(1-Math.abs(2*l-1)):0;
+ let hu=d?mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4:0;hu=(hu*60+360+(ui%2?14:-10)*Math.ceil(ui/2))%360;
+ return`hsl(${hu.toFixed(0)} ${(s*100).toFixed(0)}% ${(l*100).toFixed(0)}%)`;
+}
+let UGC="",UGK=0;
+function ugSet(c){
+ const b=document.getElementById("ubg");if(!b||c===UGC)return;UGC=c;UGK^=1;
+ const[x,y]=b.children;(UGK?x:y).style.background=c?`linear-gradient(180deg,${c} 0%,transparent 75%)`:"none";(UGK?x:y).classList.add("on");(UGK?y:x).classList.remove("on");
+}
+function ugScroll(){
+ if(SCR!=="home")return ugSet("");
+ let c="";const H=(typeof innerHeight==="number"?innerHeight:800)*.5;document.querySelectorAll("[data-ug]").forEach(e=>{try{if(e.getBoundingClientRect().top<H)c=e.dataset.ug}catch(x){}});
+ const f=document.querySelector("[data-ug]");ugSet(c||f&&f.dataset&&f.dataset.ug||"");
 }
 function lockMsg(){haptic("tap");toast("前のレッスンを終えると開きます")}
 function toast(t,ms){let e=document.getElementById("toast");if(!e){document.body.insertAdjacentHTML("beforeend",'<div id="toast" role="status" aria-live="polite"></div>');e=document.getElementById("toast")}e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),ms||1800)}

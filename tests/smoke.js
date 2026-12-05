@@ -159,7 +159,7 @@ for(const x of run.steps().filter(x=>x.k!=="l")){run.nodeIntro(x.id);chk("node "
 {const keep=run.S.done;run.S.done={};const cp="cp:"+run.COURSE()[1].id;run.nodeQuiz(cp);playAll("skip",/チェックポイント合格/);
  const st=run.steps(),k=st.findIndex(x=>x.id===cp);run.home();const o=out(),lk=(o.match(/ lock[" ]/g)||[]).length;
  if(lk!==st.length-k-2)ng("飛び級しても、ここまでのレッスンが開かない",lk,st.length-k-2);run.S.done=keep}
- run.home();chk("home units");if(!/セクション1/.test(out())||!/ユニット1/.test(out()))ng("セクション・ユニットの見出しが出ない");
+ run.home();chk("home units");{const ug=[...out().matchAll(/data-ug="([^"]+)"/g)].map(m=>m[1]);if(ug.length!==run.COURSE().flatMap(sc=>sc.units).length)ng("ユニットに背景の色がない");if(new Set(ug).size<ug.length*.8)ng("ユニットごとの背景の色が変わらない")}if(!/セクション1/.test(out())||!/ユニット1/.test(out()))ng("セクション・ユニットの見出しが出ない");
  // インテグラル理論コース：レベル判定 → 単元 → クイズ
  run.igSet(null);run.igHome();chk("ig placement");for(let i=1;i<=3;i++){run.igPlace(i,i===3?2:1);chk("ig place"+i)}
  if(run.S.igc!=="B")ng("レベル判定で2問正解なのに中級にならない");

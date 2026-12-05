@@ -21,7 +21,7 @@ if(S.theme)document.documentElement.dataset.theme=S.theme;
 // 学ぶタブ（home）を離れるときはスクロール位置を HY に覚えておき、戻ったときにそこへ戻す（レッスンの「×」で元のユニットへ）
 let KEEPY=false,SCR="",HY=0;
 const sy=()=>typeof scrollY==="number"?scrollY:0;
-const show=h=>{if(SCR==="home")HY=sy();SCR="";A.innerHTML=G(h);if(KEEPY)KEEPY=false;else scrollTo(0,0)};
+const show=h=>{if(SCR==="home")HY=sy();SCR="";A.innerHTML=G(h);if(KEEPY)KEEPY=false;else scrollTo(0,0);typeof ugSet==="function"&&ugSet("")};
 function hold(){KEEPY=true}
 const redo=()=>{const y=sy();KEEPY=true;again();KEEPY=false;scrollTo(0,y)};
 const idle=f=>{cur=null;editing=false;again=f};
@@ -119,9 +119,9 @@ function skyBg(){
  let sd=3;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
  const h=SKYL.map(([n,sz,,o0,o1],j)=>`<div class="skl" data-k="${j}">`+[...Array(n)].map((_,i)=>{const x=(rnd()*100).toFixed(1),y=rnd()*50,st=`left:${x}%;font-size:${(sz*(.7+rnd()*.6)).toFixed(1)}px;color:${PASTEL[(i+j)%4]};--o0:${o0};--o1:${(o0+(o1-o0)*(.5+rnd()*.5)).toFixed(2)};animation-delay:-${(rnd()*8).toFixed(1)}s;animation-duration:${(3+rnd()*5).toFixed(1)}s`;
   return`<i style="top:${y.toFixed(1)}%;${st}">✦</i><i style="top:${(y+50).toFixed(1)}%;${st}">✦</i>`}).join("")+`</div>`).join("");
- document.body.insertAdjacentHTML("afterbegin",`<div id="sky" aria-hidden="true">${h}</div>`);
+ document.body.insertAdjacentHTML("afterbegin",`<div id="ubg" aria-hidden="true"><i></i><i></i></div><div id="sky" aria-hidden="true">${h}</div>`);
  let tk=false;const par=()=>{tk=false;const L=document.querySelectorAll("#sky .skl"),H=innerHeight||800,y=calm()?0:sy();L.forEach((e,j)=>{e.style.transform=`translate3d(0,${-((y*SKYL[j][2])%H)}px,0)`})};
- addEventListener("scroll",()=>{if(!tk){tk=true;requestAnimationFrame(par)}},{passive:true});
+ addEventListener("scroll",()=>{if(!tk){tk=true;requestAnimationFrame(()=>{par();typeof ugScroll==="function"&&ugScroll()})}},{passive:true});
  setInterval(()=>{if(fxLv()<2||document.visibilityState!=="visible"||Math.random()<.4)return;const k=document.getElementById("sky"),m=document.createElement("b");m.className="met";m.style.cssText=`top:${(Math.random()*45).toFixed(0)}%;left:${(30+Math.random()*60).toFixed(0)}%`;k.appendChild(m);setTimeout(()=>m.remove(),1700)},6000);
 }
 // ----- 1日の目標XPと連続日数 -----

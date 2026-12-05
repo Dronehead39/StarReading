@@ -301,3 +301,9 @@ body{position:relative;z-index:0}
 .it.dwi{position:relative}
 .fea{position:absolute;right:4px;top:4px;font-style:normal;animation:fea 2.6s ease-out both}
 @keyframes fea{0%{opacity:0;transform:translate(-14px,-46px) rotate(-35deg)}30%{opacity:1;transform:translate(10px,-26px) rotate(15deg)}60%{transform:translate(-6px,-10px) rotate(-10deg)}100%{opacity:1;transform:none}}
+/* ユニットごとの背景のグラデーション（学ぶタブ）。ライトは薄め、ダークは少し濃いめ */
+#ubg{position:fixed;inset:0;z-index:-2;pointer-events:none}
+#ubg i{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease}
+#ubg i.on{opacity:.16}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) #ubg i.on{opacity:.3}}
+:root[data-theme="dark"] #ubg i.on{opacity:.3}
