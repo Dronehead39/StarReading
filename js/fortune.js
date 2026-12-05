@@ -72,7 +72,7 @@ function rYear(c){
  return{t:"今年の占い",s:`${y}年`,its,qs,memo:[["<b>木星と土星</b>：木星は広げる星、土星は形にする星。どのハウスを通るかで、その年に伸びる分野と鍛えられる分野がわかります。",5],["<b>世代の天体</b>：天王星・海王星・冥王星は動きが遅く、同じ世代の人は同じ星座にあります。そのため、個人の天体と角度をとる時期が大切です。",-1],MEMO_A]};
 }
 
-// ===== 時代のホロスコープ（個人ではなく「いまの空」と、自分のチャートとの重なり）=====
+// ===== 時代のホロスコープ（個人ではなく「いまの空」と、自分のホロスコープとの重なり）=====
 const EP=[["d","今日"],["w","今週"],["m","今月"],["l","月齢"],["q","季節"],["y","今年"],["x","10年"]];
 // 幸運の羽の項目に、羽がふわっと舞い落ちる絵
 const FEATHER=`<i class="fea" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#C9A227" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4C11 4 5 10 5 19"/><path d="M20 4c0 7-4 12-11 13"/><path d="M9 11h5M7.5 14.5h4"/></svg></i>`;
@@ -174,7 +174,7 @@ function eraData(c,p){
  if(p==="d"){const vs=[];let v=voidOf(j0+1e-4);for(let g=0;g<4&&v.b&&v.a<j1;g++){if(v.b>j0)vs.push(v);v=voidOf(v.b+.01)}if(!vs.length){v=voidOf(now);if(v.b)vs.push({...v,nx:1})}
  vs.forEach((v,vi)=>{add({c:"pf",j:v.a,a:v.nx?v.a:Math.max(v.a,j0),b:v.nx?v.b:Math.min(v.b,j1),h:`${v.nx?"次の":""}月のボイド（${SG[v.s][1]}→${SG[(v.s+1)%12][1]}）`,body:"月が今の星座で最後のアスペクトをとってから、次の星座に入るまでの「空白の時間」。大事な決定や新しい契約は、この時間を避けるとよいとされます。",m:`時期：${rng(v.a,v.b)}／強さ：弱（数時間の短い時間）／もと：月が${v.last?BN[v.last.b]+"と"+AS[v.last.i][1]+"をとったあと":"アスペクトをとらないまま"}、${SG[(v.s+1)%12][1]}に入るまで`,tl:"ボイド"});
   if(!vi)qs.push(["月のボイドとは？","☽","月が最後のアスペクトから次の星座に入るまで",["月が最後のアスペクトから次の星座に入るまで","新月から満月までの期間","月が逆行している時間","月が見えない夜"],"ボイド＝月が「空白」になる時間。決めごとは避けるのが目安です",1])})}
- // 自分のチャートとの重なり
+ // 自分のホロスコープとの重なり
  const ts={d:[1,0,2,3,4],w:[0,2,3,4],m:[0,2,3,4,5],l:[0,2,3,4],q:[4,5,6,7,8,9],y:[5,6,7,8,9],x:[6,7,8,9]}[p],
   st={d:1/24,w:.25,m:.5,l:.5,q:1,y:2,x:5}[p];
  const per=hits(c,ts,j0,j1,st).map(x=>hitItem(c,x));
@@ -218,14 +218,14 @@ function era(){
  const tlist=[...cats,...sky,...plain].sort((a,b)=>(a.a??a.j)-(b.a??b.j));
  return seg(EP,p,"setEp")+`<div class="card"><h2>${ttl}</h2><p>${sub}${p==="x"&&d.j1>=ERA_END?"（計算できるのは2100年まで）":""}</p><p class="sum">${d.sum}</p><div class="chips">${Object.values(CAT).map(([n,c])=>`<span style="background:${c}">${n}</span>`).join("")}</div><p class="lg">言い方は「起こる」ではなく「テーマになりやすい」。星は出来事を決めるものではなく、ふり返りのきっかけとして使います。</p></div>`
  +(p==="l"?`<div class="card">${lunar(d)}</div>`:"")
- +`<div class="card wheel"><p class="lg">内側＝あなたのチャート（個の象限 UL・UR）、外側＝${d.o.n}（集合の象限 LL・LR）。線は、2つの重なり（2°以内）です。</p>${wheel(c,d.o,d.lines)}</div>`
+ +`<div class="card wheel"><p class="lg">内側＝あなたのホロスコープ（個の象限 UL・UR）、外側＝${d.o.n}（集合の象限 LL・LR）。線は、2つの重なり（2°以内）です。</p>${wheel(c,d.o,d.lines)}</div>`
  +`<div class="card"><h2>タイムライン</h2><p class="lg">横にスクロールできます。帯は続く期間、丸はその日の出来事です。</p><div class="tlw">${tline(d,tlist)}</div></div>`
  +`<div class="card"><h2>試練・幸運の羽・落とし穴</h2>${cats.length?cats.map(it).join(""):`<p>この期間に目立つものはありません。おだやかに過ごせそうです。</p>`}</div>`
  +`<div class="card"><h2>空の出来事</h2>${sky.length?sky.map(it).join(""):"<p>大きな動きはありません。</p>"}</div>`
  +(plain.length?`<div class="card"><h2>あなたの星との角度</h2>${plain.map(it).join("")}</div>`:"")
- +memo([["<b>時代のホロスコープ</b>：個人ではなく「いまの空」そのものを読む見方（マンデン占星術）。自分のチャートとの角度（トランジット）を見ると、時代のテーマが自分のどこに入ってくるかがわかります。",-1],
+ +memo([["<b>時代のホロスコープ</b>：個人ではなく「いまの空」そのものを読む見方（マンデン占星術）。自分のホロスコープとの角度（トランジット）を見ると、時代のテーマが自分のどこに入ってくるかがわかります。",-1],
   ["<b>3つの分類</b>：試練（土星・冥王星からの緊張）、幸運の羽（木星からの調和、新月の重なり）、落とし穴（水星逆行・海王星の霧・月のボイド）。",-1],
-  ...(IG?[["<b>インテグラル</b>：時代の空は集合の象限（LL 文化・LR 社会の仕組み）、自分のチャートは個の象限（UL 内面・UR 行動）。トランジットは一時的な「ステート」です。",-1]]:[]),
+  ...(IG?[["<b>インテグラル</b>：時代の空は集合の象限（LL 文化・LR 社会の仕組み）、自分のホロスコープは個の象限（UL 内面・UR 行動）。トランジットは一時的な「ステート」です。",-1]]:[]),
   ...(p==="l"?[["<b>月齢周期</b>：新月から次の新月まで約29.5日。太陽と月の角度が45°進むごとに、8つのフェーズに分けて読みます。",7]]:[]),MEMO_A]);
 }
 // 月齢周期：8フェーズを円のタイムラインで
@@ -242,8 +242,8 @@ function setEp(k){S.ep=k;save();fort("e")}
 // ===== 占うタブ =====
 function fort(per){
  idle(()=>fort());if(per){S.fp=per;save()}per=S.fp||"d";
- if(!S.me){show(head("占い","あなたの星で読む")+`<div class="card"><h2>まずはチャートを作りましょう</h2><p>占いは、あなたが生まれたときの星の配置をもとに読みます。</p></div><button class="btn" onclick="entry('me')">出生データを入力する</button>`+tabs(2));return}
- const c=myChart(),top=head("占い",`${esc(c.n)}のチャートで読む`)+`<div class="tools"><button class="tool wide" onclick="compat()">相性占い<small>あなたと誰かの星の相性を見る</small></button></div>`+seg([["d","今日"],["w","今週"],["m","今月"],["y","今年"],["e","時代"]],per,"fort");
+ if(!S.me){show(head("占い","あなたの星で読む")+`<div class="card"><h2>まずはホロスコープを作りましょう</h2><p>占いは、あなたが生まれたときの星の配置をもとに読みます。</p></div><button class="btn" onclick="entry('me')">出生データを入力する</button>`+tabs(2));return}
+ const c=myChart(),top=head("占い",`${esc(c.n)}のホロスコープで読む`)+`<div class="tools"><button class="tool wide" onclick="compat()">相性占い<small>あなたと誰かの星の相性を見る</small></button></div>`+seg([["d","今日"],["w","今週"],["m","今月"],["y","今年"],["e","時代"]],per,"fort");
  if(per==="e"){const h=era();show(top+lvSel()+h+`<button class="btn" onclick="fq()">この空でクイズ（${Math.min(6,FQ.length)}問）</button>`+tabs(2));return}
  const r={d:rDay,w:rWeek,m:rMonth,y:rYear}[per](c);FQ=r.qs;
  show(top+lvSel()+items(r.t,r.s,r.its)+memo([...r.memo,["<b>ステート</b>：インテグラル理論では、トランジット（いまの空）は一時的な「ステート（状態）」。生まれ持った性質（タイプ）や成長の段階とは別のものとして受け止めます。",-1]])+`<button class="btn" onclick="fq()">この占いでクイズ（${Math.min(6,FQ.length)}問）</button>`+tabs(2));
@@ -280,7 +280,7 @@ function compatR(i){
  if(S.lv>=2&&(a.known||b.known))ov+=items("ハウスの重なり","相手の天体が、自分のどのハウス（人生の場面）に入るか。",[...(a.known?[{h:`${bn}の天体 → ${an}のハウス`,b:[0,1,3,4].map(k=>{const h=houseOf(b.lon[k],a.h.cusps);return`${nb(k)} → 第${h}ハウス（${HS[h-1]}）`}).join("<br>")+`<br>${bn}は、${an}の「${HS[houseOf(b.lon[0],a.h.cusps)-1]}」に光を当てる人。`}]:[]),...(b.known?[{h:`${an}の天体 → ${bn}のハウス`,b:[0,1,3,4].map(k=>{const h=houseOf(a.lon[k],b.h.cusps);return`${nb(k)} → 第${h}ハウス（${HS[h-1]}）`}).join("<br>")}]:[])]);
  FQ=[[`${bn}の太陽は何座？`,"☉",sgn(b.lon[0])[1],nm,`${bn}の太陽は${sgn(b.lon[0])[1]}`,1],[`${e0[0]}と補い合うとされるエレメントは？`,"",COMP[e0[0]],EL4.filter(x=>x!==e0[0]),"火と風、地と水は補い合う組み合わせとされます",1],...hs.slice(0,4).map(h=>[`${esc(a.n)}の${BN[h.x]}と${bn}の${BN[h.y]}は約${DEG[h.i]}°。このアスペクトは？`,"",AS[h.i][1],ASN,`${AS[h.i][0]} ${AS[h.i][1]}：${AS[h.i][3]}`,1])];
  show(head("相性占い",`${an} × ${bn}`)+lvSel()+`<div class="card wheel"><div class="hlc" id="hlc" hidden><span></span><button onclick="hlBack()">解除して戻る</button></div>${wheel(a,b,hs.map(h=>({l1:a.lon[h.x],l2:b.lon[h.y],g:GRP(h.i),id:h.id,o:h.o})))}<p class="lg" style="text-align:center">内側：${an}　外側：${bn}　線：2人の天体どうしの角度（タップした項目が光ります）</p></div>`+ov+cards
-  +memo([["<b>シナストリー</b>：2人のチャートを重ねて、天体どうしのアスペクトを見る相性の読み方です。",7],["<b>エレメントの相性</b>：同じエレメントは共感、火と風・地と水は補い合う組み合わせ。",1]])
+  +memo([["<b>シナストリー</b>：2人のホロスコープを重ねて、天体どうしのアスペクトを見る相性の読み方です。",7],["<b>エレメントの相性</b>：同じエレメントは共感、火と風・地と水は補い合う組み合わせ。",1]])
   +`<button class="btn" onclick="fq2(${i})">この相性でクイズ</button><button class="btn ghost" onclick="compat()">相手を選び直す</button>`+tabs(2));
 }
 function fq2(i){run(sh(FQ),-3,"#C4457A",6,`compatR(${i})`)}

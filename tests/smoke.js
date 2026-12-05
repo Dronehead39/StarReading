@@ -21,7 +21,7 @@ const out=()=>APP.innerHTML;const bad=h=>/undefined|NaN|\[object|\{[AB]\}/.test(
 const BUILTIN=new Set(fs.readFileSync(path.join(__dirname,"builtin-names.txt"),"utf8").split("\n").filter(Boolean));
 const seen=new Set();
 let fails=0;const ng=(...a)=>{fails++;console.log("NG",...a)};
-const chk=(name)=>{const b=bad(out());if(b)ng(name,"→",b);
+const chk=(name)=>{const b=bad(out());if(b)ng(name,"→",b);{const t=out().replace(/<[^>]*>/g,"").replace(/チャートルーラー|ネイタルチャート/g,"");if(/チャート/.test(t))ng(name,"→ 画面に「チャート」が残っている（ホロスコープに統一）",t.match(/.{0,20}チャート.{0,10}/)[0])}
  for(const m of out().matchAll(/on(?:click|toggle|change)="(?:hold\(\);)?(\w+)\(/g)){seen.add(m[1]);if(BUILTIN.has(m[1]))ng(name,"→ onclick の関数名",m[1],"はブラウザ組み込みの名前とぶつかります")}};
 const pool=(qs,name)=>{for(const q of qs){if(!q[3].includes(q[2]))ng(name,"正解が選択肢に無い",q[0]);if(new Set(q[3]).size<2)ng(name,"選択肢が少ない",q[0])}};
 const playAll=(name,re)=>{let n=0;while(run.cur()&&run.cur().q.length&&n<80){const q=run.cur().q[0];run.pick(q.opts.indexOf(q.a));run.ask();n++}chk(name);if(!re.test(out()))ng(name,"クイズが最後まで進まない")};
@@ -40,7 +40,7 @@ const playAll=(name,re)=>{let n=0;while(run.cur()&&run.cur().q.length&&n<80){con
 for(const{f,code}of src)if(/import\(\s*["'`]\.{0,2}\/?(?!http)[\w.]/.test(code))ng(f,"の import() が相対パスです。new URL(…, document.baseURI) を使ってください");
 // 保存形式の移行テスト：v1（★をレッスンの並び順で保存）のデータを入れて起動し、id で同じレッスンに★が付くか確かめる
 {const V1={done:{0:3,5:2,7:1,9:1},weak:{"この記号の星座は？♈牡羊座":2},srs:{"x":{b:2,d:1}},xp:50,streak:3,last:"",me:{n:"移行",d:"1990-05-12",t:"",p:12}};
- const T1=["星座の記号","4エレメント","3モダリティ","対向星座","支配星","10天体","12ハウス","アスペクト","チャート用語","自分のチャートを読む","相性（シナストリー）"];// v1 の並び
+ const T1=["星座の記号","4エレメント","3モダリティ","対向星座","支配星","10天体","12ハウス","アスペクト","ホロスコープ用語","自分のホロスコープを読む","相性（シナストリー）"];// v1 の並び
  store.hoshi2=JSON.stringify(V1);const m=make(),Lm=m.L();
  for(const[k,v]of Object.entries(V1.done)){const l=Lm.find(x=>x.t===T1[k]);if(!l||m.S.done[l.id]!==v)ng("移行：",T1[k],"の★が引き継がれない",JSON.stringify(m.S.done))}
  if(Object.keys(m.S.done).some(k=>/^\d+$/.test(k)))ng("移行：番号のキーが残っている");
@@ -50,9 +50,9 @@ for(const{f,code}of src)if(/import\(\s*["'`]\.{0,2}\/?(?!http)[\w.]/.test(code))
  m.home();const filled=(out().match(/★/g)||[]).length;if(filled!==7)ng("移行：ホームの★の数が移行前と違う",filled);
  const again=make();if(JSON.stringify(again.S.done)!==JSON.stringify(m.S.done))ng("移行：2回目の起動で★が変わる");
  delete store.hoshi2}
-// 文言の変更：古い文言の弱点・復習の記録が、新しい文言の問題へ引き継がれる（「暁光」→「幸運の羽」など）
-{store.hoshi2=JSON.stringify({v:2,weak:{"「木星が、合・セクスタイル・トライン」のトランジットは、このアプリでは何に分類？暁光":2},srs:{"暁光のトランジットは、どんな時期？チャンスが広がりやすい時期":{b:3,d:5}}});
- const m=make(),ks=m.allQs().map(q=>q[0]+q[1]+q[2]);for(const f of ["weak","srs"])for(const k in m.S[f]){if(/暁光/.test(k))ng("古い文言の記録が残っている",k);if(!ks.includes(k))ng("引き継いだ記録が、どの問題にも合わない",k)}
+// 文言の変更：古い文言の弱点・復習の記録が、新しい文言の問題へ引き継がれる（「暁光」→「幸運の羽」、「チャート」→「ホロスコープ」）
+{store.hoshi2=JSON.stringify({v:2,weak:{"「木星が、合・セクスタイル・トライン」のトランジットは、このアプリでは何に分類？暁光":2},srs:{"暁光のトランジットは、どんな時期？チャンスが広がりやすい時期":{b:3,d:5},"生まれたときのチャートのことを何という？ネイタル":{b:1,d:2}}});
+ const m=make(),ks=m.allQs().map(q=>q[0]+q[1]+q[2]);for(const f of ["weak","srs"])for(const k in m.S[f]){if(/暁光|チャート(?!ルーラー)/.test(k))ng("古い文言の記録が残っている",k);if(!ks.includes(k))ng("引き継いだ記録が、どの問題にも合わない",k)}
  if(make().S.rn!==m.S.rn)ng("文言の引き継ぎが2回目の起動で変わる");delete store.hoshi2}
 const run=make();
 // 道の鍵：最初は1つ目だけ開いていて、終えると次が開く

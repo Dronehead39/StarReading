@@ -1,4 +1,4 @@
-// 出生データの入力とチャートタブ（チャートの図・アスペクトの分類・マイチャートの問題）
+// 出生データの入力とホロスコープタブ（ホロスコープの図・アスペクトの分類・マイホロスコープの問題）
 // ===== 出生データの入力 =====
 function entry(kind,i){
  cur=null;editing=true;
@@ -80,16 +80,16 @@ function patterns(c){
  return r;
 }
 
-// ===== チャートの図 =====
-// c：内側のチャート。o を渡すと外側に相手の天体を並べた二重円になる。
-// lines：結ぶ線 [{l1,l2,g:グループ,id,o:オーブ}]。省略するとチャート自身のアスペクト。
+// ===== ホロスコープの図 =====
+// c：内側のホロスコープ。o を渡すと外側に相手の天体を並べた二重円になる。
+// lines：結ぶ線 [{l1,l2,g:グループ,id,o:オーブ}]。省略するとホロスコープ自身のアスペクト。
 function wheel(c,o,lines){
  const base=c.known?c.h.asc:0,V=o?212:186,ang=l=>(180+l-base)*R,X=(l,r)=>(r*Math.cos(ang(l))).toFixed(1),Y=(l,r)=>(-r*Math.sin(ang(l))).toFixed(1),P=(l,r)=>`x="${X(l,r)}" y="${Y(l,r)}"`,
   ln=(l1,r1,l2,r2,cl,ex="")=>`<line x1="${X(l1,r1)}" y1="${Y(l1,r1)}" x2="${X(l2,r2)}" y2="${Y(l2,r2)}" class="${cl}" ${ex}/>`,
   sec=(l1,l2,r1,r2)=>{const lg=nrm(l2-l1)>180?1:0;return`M${X(l1,r2)} ${Y(l1,r2)}A${r2} ${r2} 0 ${lg} 0 ${X(l2,r2)} ${Y(l2,r2)}L${X(l2,r1)} ${Y(l2,r1)}A${r1} ${r1} 0 ${lg} 1 ${X(l1,r1)} ${Y(l1,r1)}Z`},
   U=(k,l,r,z)=>`<use href="#g-${k}" x="${(+X(l,r)-z/2).toFixed(1)}" y="${(+Y(l,r)-z/2).toFixed(1)}" width="${z}" height="${z}" style="color:${gcol(k)}"/>`,
   spread=ps=>{ps.sort((a,b)=>a.l-b.l);for(let it=0;it<12;it++)for(let i=0;i<ps.length;i++){const a=ps[i],b=ps[(i+1)%ps.length],g=nrm(b.d-a.d);if(g<10&&ps.length>1){a.d-=(10-g)/2;b.d+=(10-g)/2}}return ps};
- let s=`<svg viewBox="-${V} -${V} ${2*V} ${2*V}" role="img" aria-label="${o?"二重円チャート（内側："+esc(c.n)+"、外側："+esc(o.n)+"）":esc(c.n)+"のホロスコープの図"}"><circle r="${o?206:166}" class="w0"/>`;
+ let s=`<svg viewBox="-${V} -${V} ${2*V} ${2*V}" role="img" aria-label="${o?"二重円ホロスコープ（内側："+esc(c.n)+"、外側："+esc(o.n)+"）":esc(c.n)+"のホロスコープの図"}"><circle r="${o?206:166}" class="w0"/>`;
  if(c.known)c.h.cusps.forEach((l,i)=>{const occ=c.P.slice(0,10).some(p=>p.h===i+1);s+=`<path d="${sec(l,c.h.cusps[(i+1)%12],64,140)}" fill="${BAND[Math.floor(i/4)]}" fill-opacity="${occ?.32:.07}"/>`});
  s+=`<circle r="140" class="w1"/><circle r="64" class="w1"/>${o?'<circle r="166" class="w1"/>':""}`;
  for(let i=0;i<12;i++)s+=ln(i*30,140,i*30,166,"w1")+U("s"+i,i*30+15,153,17);
@@ -114,11 +114,11 @@ function hl(ids,label,from){
 function hlBack(){const e=HLBACK&&document.getElementById(HLBACK);hl("");if(e)e.scrollIntoView({behavior:calm()?"auto":"smooth",block:"center"})}
 function tgMinor(){S.minor=!S.minor;save();ACC["a-as"]=true;redo()}
 
-// ===== チャートタブ（要約 → 折りたたみの詳細。中身はレベルで変わる）=====
+// ===== ホロスコープタブ（要約 → 折りたたみの詳細。中身はレベルで変わる）=====
 const ACC={};
 function accT(e){ACC[e.id]=e.open}
 const acc=(id,title,body,open)=>`<details class="acc" id="${id}" ${(ACC[id]??open)?"open":""} ontoggle="accT(this)"><summary>${title}</summary><div class="accb">${body}</div></details>`;
-// ===== マイチャートから問題を作る =====
+// ===== マイホロスコープから問題を作る =====
 // tp：その問題に必要なレッスンの id（5ユニットごとの特別レッスンで、まだ習っていない問題を外すのに使う）
 function myQs(c){
  const q0=[],s=k=>sgn(c.lon[k]);let tp="sign-glyph";const q={push:x=>q0.push(Object.assign(x,{tp}))};

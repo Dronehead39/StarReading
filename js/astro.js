@@ -1,4 +1,4 @@
-// 天体計算・チャートの組み立て・空のイベント検出。画面には触れない計算だけのファイル（tests/astro.js はこのファイルだけを読む）
+// 天体計算・ホロスコープの組み立て・空のイベント検出。画面には触れない計算だけのファイル（tests/astro.js はこのファイルだけを読む）
 // ===== 天体計算（オフラインで動く）=====
 // 天体の位置：astronomy-engine（lib/astronomy.browser.min.js・MITライセンス）。
 //   見かけの位置（光行差・章動を含む）を、その日の真黄道で求める。Swiss Ephemeris との差は約20秒角以内。
@@ -38,7 +38,7 @@ function angles(jd,lat,lon){
  return{asc,mc,cusps:c};
 }
 
-// ===== チャートの組み立て =====
+// ===== ホロスコープの組み立て =====
 const jdOf=ms=>ms/864e5+2440587.5,msOf=j=>(j-2440587.5)*864e5;
 const sgn=l=>SG[Math.floor(nrm(l)/30)%12];
 const fmt=l=>{l=nrm(l);return sgn(l)[1]+" "+Math.floor(l%30)+"°"+String(Math.floor((l%1)*60)).padStart(2,"0")+"′"};
@@ -90,7 +90,7 @@ function lun(j0,j1,ph){
  return r.sort((a,b)=>a.j-b.j);
 }
 // 日食・月食：astronomy-engine の SearchGlobalSolarEclipse／SearchLunarEclipse（種類もわかる）
-// 結果は期間ごとに保存（だれのチャートでも同じなので、出生データが変わっても使い回す）
+// 結果は期間ごとに保存（だれのホロスコープでも同じなので、出生データが変わっても使い回す）
 const SKYM={},skm=(k,f)=>SKYM[k]||(SKYM[k]=f());
 const EKN={total:"皆既",annular:"金環",partial:"部分",hybrid:"金環皆既",penumbral:"半影"};
 const ecl=(j0,j1)=>skm("e"+j0+"-"+j1,()=>{

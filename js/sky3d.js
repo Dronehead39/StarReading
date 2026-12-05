@@ -7,7 +7,7 @@ function sky3d(){
  if(!S.me)return chartV();
  idle(sky3d);
  const c=myChart(),lt=V3.lat;
- show(head("3Dホロスコープ <span class=\"beta\">ベータ</span>",`${esc(c.n)}の生まれた瞬間の空`)+`<p class="lg">3D表示はベータ版です。表示が乱れたり重かったりするときは「チャートに戻る」で平面の図をご覧ください。</p>`+`<p class="lvl">天体の高さ（黄緯：黄道からの上下のずれ）</p>`+seg([[0,"平面"],[1,"実際の黄緯"],[3,"黄緯×3（強調）"]],lt,"set3d")+`<div class="card c3w"><div id="c3b"><canvas id="c3" aria-label="3Dホロスコープ。ドラッグで回転、ピンチで拡大"></canvas></div><div class="c3i" id="c3i">${info3(c)}</div></div><p class="lg">1本指でドラッグすると回転、2本指でつまむと拡大・縮小します。天体をタップすると説明が出ます。中心が地球で、光る輪が黄道（太陽の通り道）です。${c.known?"内側の色の扇がハウスです。":"出生時間が不明なので、ハウスは表示していません。"}</p><button class="btn ghost" onclick="V3.yaw=0;V3.pitch=58;V3.zoom=1;draw3d()">向きをもとに戻す</button><button class="btn ghost" onclick="chartV()">チャートに戻る</button>`+tabs(1));
+ show(head("3Dホロスコープ <span class=\"beta\">ベータ</span>",`${esc(c.n)}の生まれた瞬間の空`)+`<p class="lg">3D表示はベータ版です。表示が乱れたり重かったりするときは「ホロスコープに戻る」で平面の図をご覧ください。</p>`+`<p class="lvl">天体の高さ（黄緯：黄道からの上下のずれ）</p>`+seg([[0,"平面"],[1,"実際の黄緯"],[3,"黄緯×3（強調）"]],lt,"set3d")+`<div class="card c3w"><div id="c3b"><canvas id="c3" aria-label="3Dホロスコープ。ドラッグで回転、ピンチで拡大"></canvas></div><div class="c3i" id="c3i">${info3(c)}</div></div><p class="lg">1本指でドラッグすると回転、2本指でつまむと拡大・縮小します。天体をタップすると説明が出ます。中心が地球で、光る輪が黄道（太陽の通り道）です。${c.known?"内側の色の扇がハウスです。":"出生時間が不明なので、ハウスは表示していません。"}</p><button class="btn ghost" onclick="V3.yaw=0;V3.pitch=58;V3.zoom=1;draw3d()">向きをもとに戻す</button><button class="btn ghost" onclick="chartV()">ホロスコープに戻る</button>`+tabs(1));
  init3d();
 }
 function set3d(v){V3.lat=v;sky3d()}
@@ -152,9 +152,9 @@ function draw3d(){
 }
 function chartV(){
  const fresh=again!==chartV;idle(chartV);
- if(!S.me){show(head("マイチャート","生まれた瞬間の星の配置")+`<div class="card"><h2>あなたのホロスコープを作ろう</h2><p>生年月日・出生時間・出生地から、生まれた瞬間の星の配置（ネイタルチャート）を計算します。一度入力すれば保存され、学習と占いに使われます。</p></div><button class="btn" onclick="entry('me')">出生データを入力する</button>`+tabs(1));return}
+ if(!S.me){show(head("マイホロスコープ","生まれた瞬間の星の配置")+`<div class="card"><h2>あなたのホロスコープを作ろう</h2><p>生年月日・出生時間・出生地から、生まれた瞬間の星の配置（ネイタルチャート）を計算します。一度入力すれば保存され、学習と占いに使われます。</p></div><button class="btn" onclick="entry('me')">出生データを入力する</button>`+tabs(1));return}
  const c=myChart(),p=S.me;
- show(head("マイチャート",`${esc(c.n)}・${p.d.replace(/-/g,"/")} ${p.t||"（時間不明）"}・${p.p>=0?PF[p.p][0]:"その他"}`)+lvSel()+qSel()+`<div class="card wheel${fresh?" appear":""}"><div class="hlc" id="hlc" hidden><span></span><button onclick="hlBack()">解除して戻る</button></div>${wheel(c)}<button class="btn ghost" onclick="sky3d()">3Dで見る（ベータ・回転・拡大できます）</button></div>`+explain(c)+`<button class="btn" onclick="myQuiz()">自分のチャートでクイズ</button><button class="btn ghost" onclick="entry('me')">出生データを編集</button>`+tabs(1));
+ show(head("マイホロスコープ",`${esc(c.n)}・${p.d.replace(/-/g,"/")} ${p.t||"（時間不明）"}・${p.p>=0?PF[p.p][0]:"その他"}`)+lvSel()+qSel()+`<div class="card wheel${fresh?" appear":""}"><div class="hlc" id="hlc" hidden><span></span><button onclick="hlBack()">解除して戻る</button></div>${wheel(c)}<button class="btn ghost" onclick="sky3d()">3Dで見る（ベータ・回転・拡大できます）</button></div>`+explain(c)+`<button class="btn" onclick="myQuiz()">自分のホロスコープでクイズ</button><button class="btn ghost" onclick="entry('me')">出生データを編集</button>`+tabs(1));
 }
 function counts(c){
  const ec={},mc={};for(let k=0;k<10;k++){const x=sgn(c.lon[k]);ec[x[2]]=(ec[x[2]]||0)+1;mc[x[3]]=(mc[x[3]]||0)+1}
@@ -215,7 +215,7 @@ function explain(c){
  // アスペクト
  const AA=allAsp(c).filter(a=>a.i<5||S.minor),lab=a=>`${nb(a.x)}${AX(a.i)[0]}${nb(a.y)}`;
  const item=(a,p)=>`<div class="it tap" id="${p}${a.id}" onclick="hl('${a.id}','${lab(a)}','${p}${a.id}')"><b><i class="dot" style="background:${GCOL[GRP(a.i)]}"></i>${nb(a.x)} ${AX(a.i)[0]} ${nb(a.y)} <span class="st">${STR(a.o)}</span></b>${qOn()&&a.x<10&&a.y<10?qAs(a):`<div>${lv===0?`${GNAME[GRP(a.i)]}の関係：`:`${AX(a.i)[1]}（${AX(a.i)[2]}・${GNAME[GRP(a.i)]}）：`}${TH[a.x]}と${TH[a.y]}が${GVERB[GRP(a.i)]}。</div>`}${lv>=1?`<small>オーブ ${a.o.toFixed(1)}°${lv>=2?`（${AX(a.i)[2]}から${a.o.toFixed(1)}°ずれ・${a.o<1?"ほぼぴったりで、とても強く働く":a.o<3?"はっきり働く":"ゆるやかに働く"}）`:""}</small>`:""}</div>`;
- let ab=`<div class="chips">${["hm","tn","fu"].concat(S.minor?["mn"]:[]).map(g=>`<span style="background:${GCOL[g]}">${GNAME[g]}</span>`).join("")}</div><p class="lg">調和＝トライン・セクスタイル、緊張＝スクエア・オポジション、融合＝コンジャンクション。オーブ（ぴったりの角度からのずれ）が小さいほど強く働き、図の線も太くなります。「強・中・弱」はオーブ1°未満・3°未満・それ以上。タップすると図の同じ線が光ります。</p><h3>このチャートで強いアスペクト TOP3</h3>`+AA.slice(0,3).map(a=>item(a,"t")).join("");
+ let ab=`<div class="chips">${["hm","tn","fu"].concat(S.minor?["mn"]:[]).map(g=>`<span style="background:${GCOL[g]}">${GNAME[g]}</span>`).join("")}</div><p class="lg">調和＝トライン・セクスタイル、緊張＝スクエア・オポジション、融合＝コンジャンクション。オーブ（ぴったりの角度からのずれ）が小さいほど強く働き、図の線も太くなります。「強・中・弱」はオーブ1°未満・3°未満・それ以上。タップすると図の同じ線が光ります。</p><h3>このホロスコープで強いアスペクト TOP3</h3>`+AA.slice(0,3).map(a=>item(a,"t")).join("");
  if(lv>=1){
   ab+=["hm","tn","fu","mn"].map(g=>{const l=AA.filter(a=>GRP(a.i)===g);return l.length?`<h3><i class="dot" style="background:${GCOL[g]}"></i>${GNAME[g]}（${l.length}）</h3>`+l.map(a=>item(a,"g")).join(""):""}).join("");
   const ks=pts(c),m={};AA.forEach(a=>m[a.id]=a);
@@ -225,7 +225,7 @@ function explain(c){
  h+=acc("a-as",`アスペクト（${AA.length}）`,ab,false);
  // 全体のパターン
  const bar=(k,v,col)=>`<div class="meter"><span>${k}</span><i><b style="width:${v*10}%;background:${col}"></b></i><span>${v}</span></div>`,pt=patterns(c);
- h+=acc("a-pt",`全体のパターン${pt.length?`（${pt.length}）`:""}`,`<h3>エレメント</h3>${EL4.map(e=>bar(e,n.ec[e]||0,ECOL[e])).join("")}<h3>クオリティ（モダリティ）</h3>${["活動","固定","柔軟"].map(m=>bar(m+(m==="固定"?"（不動）":""),n.mc[m]||0,"var(--ac)")).join("")}<div class="it"><div>いちばん多いのは<b class="in">${n.te}</b>（${EDESC[n.te]}）と<b class="in">${n.tm}</b>（${MDESC[n.tm]}）。${EL4.some(e=>!n.ec[e])?`${EL4.filter(e=>!n.ec[e]).join("・")}のエレメントには天体がありません。意識して補うと、バランスがとれます。`:""}</div></div><h3>主要な形</h3>`+(pt.length?pt.map((p,i)=>`<div class="it tap" id="pt${i}" onclick="hl('${p.ids.join(",")}','${p.n}','pt${i}')"><b>${p.n}</b><small>${p.t}</small><div>${p.b}</div></div>`).join(""):`<p class="lg">グランドトラインのような目立つ形は見つかりませんでした。天体がほどよく散らばった、バランス型のチャートです。</p>`),false);
+ h+=acc("a-pt",`全体のパターン${pt.length?`（${pt.length}）`:""}`,`<h3>エレメント</h3>${EL4.map(e=>bar(e,n.ec[e]||0,ECOL[e])).join("")}<h3>クオリティ（モダリティ）</h3>${["活動","固定","柔軟"].map(m=>bar(m+(m==="固定"?"（不動）":""),n.mc[m]||0,"var(--ac)")).join("")}<div class="it"><div>いちばん多いのは<b class="in">${n.te}</b>（${EDESC[n.te]}）と<b class="in">${n.tm}</b>（${MDESC[n.tm]}）。${EL4.some(e=>!n.ec[e])?`${EL4.filter(e=>!n.ec[e]).join("・")}のエレメントには天体がありません。意識して補うと、バランスがとれます。`:""}</div></div><h3>主要な形</h3>`+(pt.length?pt.map((p,i)=>`<div class="it tap" id="pt${i}" onclick="hl('${p.ids.join(",")}','${p.n}','pt${i}')"><b>${p.n}</b><small>${p.t}</small><div>${p.b}</div></div>`).join(""):`<p class="lg">グランドトラインのような目立つ形は見つかりませんでした。天体がほどよく散らばった、バランス型のホロスコープです。</p>`),false);
  h+=stageAcc(c);
  return h+memo(lv===0?[["<b>太陽星座</b>は「生き方」、<b>月星座</b>は「素の心」、<b>ASC</b>は「第一印象」。この3つを組み合わせて読むのが基本です。",0],["慣れてきたら、上の「中級」を選ぶと、ハウスやアスペクトの説明が詳しくなります。",5]]:lv===1?[["<b>エレメント</b>：火・地・風・水。多いエレメントは、自然に使える力を表します。",1],["<b>モダリティ</b>：活動・固定・柔軟。物事への取り組み方を表します。",2],[c.known?"<b>ハウス</b>：天体が「人生のどの場面」で働くかを表します。":"出生時間がわかると、ハウスも読めるようになります。",6],["<b>アスペクト</b>：天体どうしの角度。",7]]:[["<b>支配星</b>：ハウスの支配星をたどると、人生の分野どうしのつながりが読めます。",4],["<b>ASC・MC・ノード</b>などの用語のおさらい。",8],["計算：天体はJPLの軌道要素、月はMeeusの式、ノードは平均ノード、ハウスはプラシーダス方式。プロ用の天文計算と比べた誤差は1°未満です。",-1]]);
 }

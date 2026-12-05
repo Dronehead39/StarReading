@@ -7,7 +7,7 @@ try{S=Object.assign(S,{v:1},JSON.parse(localStorage.getItem("hoshi2")||"{}"))}ca
 const LID1=["sign-glyph","element","modality","opposite","ruler","planet","house","aspect","term","my-chart","synastry"];// v1 の並び順
 // 問題の文言を変えたとき、弱点（weak）と復習（srs）の記録を新しい文言へ引き継ぐ（記録は「問題文＋記号＋正解」で見分けているため）
 // RENAME の各組 [古い言葉, 新しい言葉] を、記録のキーの中で置きかえる。S.rn に済んだ数を覚え、2回目以降は何もしない
-const RENAME=[["暁光","幸運の羽"]];
+const RENAME=[["暁光","幸運の羽"],["チャートルーラー","\u0001"],["ネイタルチャート","\u0002"],["チャート","ホロスコープ"],["\u0001","チャートルーラー"],["\u0002","ネイタルチャート"]];// 「チャート」→「ホロスコープ」（専門用語のチャートルーラー・ネイタルチャートは残す）
 function renameKeys(){
  const n=S.rn||0;if(n>=RENAME.length)return;
  for(const f of ["weak","srs"]){const o=S[f]||{},r={};for(const k in o){let nk=k;for(const[a,b]of RENAME.slice(n))nk=nk.split(a).join(b);r[nk]=o[k]}S[f]=r}
@@ -188,7 +188,7 @@ const SHARE=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 
 // ===== 共通パーツ =====
 const head=(t,s)=>`<header><div><b>${t}</b><small>${s}</small></div><div class="stats"><span>連続 ${streakNow()}日</span><button class="skyb" onclick="starSky()" aria-label="あなたの星空：灯った星 ${litN()}">✦ ${litN()}</button></div></header>`;
-const tabs=n=>`<nav class="tabs">${[["✦","学ぶ","home()"],["◎","チャート","chartV()"],["☾","占い","fort()"]].map((x,i)=>`<button class="${i===n?"on":""}" onclick="${x[2]}" ${i===n?'aria-current="page"':""}><span>${x[0]}</span>${x[1]}</button>`).join("")}</nav>`;
+const tabs=n=>`<nav class="tabs">${[["✦","学ぶ","home()"],["◎","ホロスコープ","chartV()"],["☾","占い","fort()"]].map((x,i)=>`<button class="${i===n?"on":""}" onclick="${x[2]}" ${i===n?'aria-current="page"':""}><span>${x[0]}</span>${x[1]}</button>`).join("")}</nav>`;
 const seg=(opts,on,fn)=>`<div class="seg">${opts.map(([k,t])=>`<button class="${k===on?"on":""}" onclick="hold();${fn}(${JSON.stringify(k).replace(/"/g,"'")})">${t}</button>`).join("")}</div>`;
 const lvSel=()=>`<p class="lvl">説明のレベル</p>`+seg([[0,"初心者"],[1,"中級"],[2,"上級"]],S.lv,"setLv");
 function setLv(n){S.lv=n;save();redo()}

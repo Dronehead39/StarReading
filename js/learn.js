@@ -7,7 +7,7 @@ function home(){
  show(`<header><div><b>星読みレッスン</b><small>${dn}/${L.length} レッスン完了</small></div><div class="stats"><span>連続 ${streakNow()}日</span><button class="skyb" onclick="starSky()" aria-label="あなたの星空：灯った星 ${litN()}">✦ ${litN()}</button></div></header>
  ${hint?`<div class="card hint" role="note"><h2>ホーム画面に追加しよう</h2><p>アプリのように全画面で使えます。</p><ol><li>画面下（または上）の ${SHARE} 共有ボタンを押す</li><li>「ホーム画面に追加」を選ぶ</li><li>右上の「追加」を押す</li></ol><button class="btn" onclick="hideHint()">わかった</button></div>`:""}
  ${moonCard()}${goalCard()}${skyCard()}
- <div class="tools"><div class="igw"><button class="tool wide ig" onclick="igHome()">インテグラル理論コース<small>4象限と発達段階で、自分の星を深く読む</small></button><button class="qbtn" onclick="igAbout()" aria-label="インテグラル理論とは？">？</button></div><button class="tool" onclick="kigo(0)">記号のなりたち<small>○☾＋で読み解く</small></button><button class="tool" onclick="cards()">記号カード<small>めくって覚える</small></button>${S.me?`<button class="tool wide" onclick="myQuiz('home')">マイチャートで学ぶ<small>自分の星の配置をクイズで覚えよう</small></button>`:`<button class="tool wide" onclick="chartV()">自分のチャートを作る<small>生まれた日の星の配置から学べます</small></button>`}<button class="tool wide prc" onclick="practice()">練習<small>${wk?`今日の復習 ${wk}問・`:""}弱点・チェックしたカード・ランダム復習</small></button></div>
+ <div class="tools"><div class="igw"><button class="tool wide ig" onclick="igHome()">インテグラル理論コース<small>4象限と発達段階で、自分の星を深く読む</small></button><button class="qbtn" onclick="igAbout()" aria-label="インテグラル理論とは？">？</button></div><button class="tool" onclick="kigo(0)">記号のなりたち<small>○☾＋で読み解く</small></button><button class="tool" onclick="cards()">記号カード<small>めくって覚える</small></button>${S.me?`<button class="tool wide" onclick="myQuiz('home')">マイホロスコープで学ぶ<small>自分の星の配置をクイズで覚えよう</small></button>`:`<button class="tool wide" onclick="chartV()">自分のホロスコープを作る<small>生まれた日の星の配置から学べます</small></button>`}<button class="tool wide prc" onclick="practice()">練習<small>${wk?`今日の復習 ${wk}問・`:""}弱点・チェックしたカード・ランダム復習</small></button></div>
  <div class="mapbar"><button class="btn ghost" onclick="courseMap()">コース全体を見る</button></div>
  ${pathMap()}<button class="nowb" onclick="goNow()" aria-label="いまのレッスンの場所へ移動">いまの場所へ</button>
  <div class="set"><button onclick="openSet()">設定（効果音・振動・演出・テーマ）</button><button id="rs" onclick="reset()">進捗をリセット</button></div>`+tabs(0));
@@ -17,16 +17,16 @@ function home(){
 // ----- 学ぶタブの道（Duolingo 風）：セクション → ユニット → レッスンを1本の道に並べる -----
 const SCOL={s1:"#7A4FC4",s2:"#C98A12",s3:"#C4457A",s4:"#2E86AB",s5:"#16806B",s6:"#3B4CCA",s7:"#E07E99",s8:"#2A8F88",s9:"#8A3B54"};
 // 道に並ぶもの：レッスン（k:"l"）、ユニットの最後の復習（k:"rv"、id は "rv:ユニットid"）、セクションの最後のチェックポイント（k:"cp"、id は "cp:セクションid"）
-// 5ユニットごとに、自分のチャートで答える特別レッスン（k:"my"、id は "my:ユニットid"）をユニットの復習のあとに置く
+// 5ユニットごとに、自分のホロスコープで答える特別レッスン（k:"my"、id は "my:ユニットid"）をユニットの復習のあとに置く
 const steps=()=>{let n=0;return COURSE.flatMap(sc=>[...sc.units.flatMap(u=>[...u.ls.map(id=>({sc,u,id,k:"l"})),{sc,u,id:"rv:"+u.id,k:"rv"},...(++n%5===0?[{sc,u,id:"my:"+u.id,k:"my"}]:[])]),{sc,id:"cp:"+sc.id,k:"cp"}])};
 const FLAG='<svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V4"/><path d="M6 4h11l-2.5 4L17 12H6"/></svg>';
 const RVG='<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg>';
-// 復習・チェックポイントの問題：範囲のレッスンの問題を混ぜる（自分のチャートのレッスンは、出生データがあるときだけ）
+// 復習・チェックポイントの問題：範囲のレッスンの問題を混ぜる（自分のホロスコープのレッスンは、出生データがあるときだけ）
 const nodeLs=x=>(x.k==="rv"?x.u.ls:x.sc.units.flatMap(u=>u.ls)).map(id=>L[LX(id)]).filter(l=>(!l.my||S.me)&&l.qs.length);
-// 特別レッスンの問題：自分のチャートの問題のうち、ここまでの道で習ったレッスンの分だけ
+// 特別レッスンの問題：自分のホロスコープの問題のうち、ここまでの道で習ったレッスンの分だけ
 const learnedTo=id=>{const st=steps(),k=st.findIndex(y=>y.id===id);return new Set(st.slice(0,k).filter(y=>y.k==="l").map(y=>y.id))};
 const nodeQs=x=>x.k==="my"?(S.me?myQs(myChart()).filter(q=>learnedTo(x.id).has(q.tp)):[]):nodeLs(x).flatMap(l=>l.qs);
-const NODE={rv:{n:10,hp:5,t:"ユニットの復習"},cp:{n:15,hp:3,t:"チェックポイント"},my:{n:10,hp:5,t:"自分のチャートで答える"}};
+const NODE={rv:{n:10,hp:5,t:"ユニットの復習"},cp:{n:15,hp:3,t:"チェックポイント"},my:{n:10,hp:5,t:"自分のホロスコープで答える"}};
 const MYG='<svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M3 12h4.5M16.5 12H21M12 3v4.5M12 16.5V21"/></svg>';
 const findStep=id=>steps().find(x=>x.id===id);
 function nodeIntro(id){
@@ -34,11 +34,11 @@ function nodeIntro(id){
  const what=x.k==="rv"?`ユニット「${x.u.t}」`:`セクション${x.sc.id.slice(1)}「${x.sc.t}」`;
  show(`<div class="card"><h2>${x.k==="cp"&&!op?"飛び級試験":N.t}</h2><p>${what}のレッスンから、${N.n}問が混ざって出ます。${x.k==="cp"?`<br>ミスが${N.hp-1}回までなら合格。${op?"合格すると次のセクションへ進めます。":"<b>合格すると、ここまでのレッスンがすべて開きます。</b>"}`:`<br>このユニットで学んだことを、まとめて確かめましょう。`}</p>
  ${ls.map(l=>`<div class="row"><span>${l.t}</span><span>${S.done[l.id]?"★".repeat(S.done[l.id]):"まだ"}</span></div>`).join("")}</div>
- ${ls.length?`<button class="btn" style="background:${c}" onclick="nodeQuiz('${id}')">${x.k==="cp"&&!op?"飛び級試験を受ける":"始める"}</button>`:x.sc.id==="s8"&&!IG?`<p>インテグラル理論の文章を読み込めませんでした。インターネットにつないで開き直してください。</p>`:`<p>このユニットは、あなたのチャートから問題を作ります。まず出生データを入力しましょう。</p><button class="btn" onclick="entry('me')">出生データを入力する</button>`}<button class="btn ghost" onclick="home()">戻る</button>`);
+ ${ls.length?`<button class="btn" style="background:${c}" onclick="nodeQuiz('${id}')">${x.k==="cp"&&!op?"飛び級試験を受ける":"始める"}</button>`:x.sc.id==="s8"&&!IG?`<p>インテグラル理論の文章を読み込めませんでした。インターネットにつないで開き直してください。</p>`:`<p>このユニットは、あなたのホロスコープから問題を作ります。まず出生データを入力しましょう。</p><button class="btn" onclick="entry('me')">出生データを入力する</button>`}<button class="btn ghost" onclick="home()">戻る</button>`);
 }
 function myIntro(id){
  const x=findStep(id),n=COURSE.flatMap(sc=>sc.units).indexOf(x.u)+1,qs=nodeQs(x);
- show(`<div class="card"><h2>自分のチャートで答える</h2><p>ユニット${n}まで、おつかれさまでした。ここまで学んだことを、<b>あなた自身のチャート</b>で確かめます。答えが、そのままあなたの星の話です。</p>
+ show(`<div class="card"><h2>自分のホロスコープで答える</h2><p>ユニット${n}まで、おつかれさまでした。ここまで学んだことを、<b>あなた自身のホロスコープ</b>で確かめます。答えが、そのままあなたの星の話です。</p>
  ${S.me?`<p class="mute">いまの範囲で作れる問題：${qs.length}問${S.me.t?"":"（出生時間がわからないので、ハウスとASCの問題は出ません）"}</p>`:"<p>このレッスンには、出生データが必要です。入力しなくても、先のレッスンには進めます。</p>"}</div>
  ${S.me?`<button class="btn" style="background:#7A4FC4" onclick="nodeQuiz('${id}')" ${qs.length?"":"disabled"}>始める</button>`:`<button class="btn" onclick="entry('me')">出生データを入力する</button>`}<button class="btn ghost" onclick="home()">戻る</button>`);
 }
@@ -120,7 +120,7 @@ function goUnit(id){closeSet();if(SCR!=="home")home();const e=document.getElemen
 function goNow(){const e=document.getElementById("now");if(e&&e.scrollIntoView)e.scrollIntoView({behavior:calm()?"auto":"smooth",block:"center"});else toast("すべてのレッスンを終えています")}
 function lockMsg(){haptic("tap");toast("前のレッスンを終えると開きます")}
 function toast(t,ms){let e=document.getElementById("toast");if(!e){document.body.insertAdjacentHTML("beforeend",'<div id="toast" role="status" aria-live="polite"></div>');e=document.getElementById("toast")}e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),ms||1800)}
-function reset(){if(!rs){rs=1;document.getElementById("rs").textContent="もう一度押すと全て消えます（チャートは残ります）";return}S=Object.assign(S,{v:2,done:{},xp:0,streak:0,last:"",dxp:{d:"",x:0},weak:{},srs:{},igDone:{}});rs=0;save();home()}
+function reset(){if(!rs){rs=1;document.getElementById("rs").textContent="もう一度押すと全て消えます（ホロスコープは残ります）";return}S=Object.assign(S,{v:2,done:{},xp:0,streak:0,last:"",dxp:{d:"",x:0},weak:{},srs:{},igDone:{}});rs=0;save();home()}
 // ユニットの最初の読み物（learn/reads.json）。http(s) で開いたときだけ読み込み、読めなければ出さない
 let RD=null;const RDP=fetch("learn/reads.json").then(r=>r.ok?r.json():null).then(j=>{RD=j&&j.units}).catch(()=>{RD=null});
 // そのレッスンがユニットの最初なら、ユニットの読み物を返す
@@ -129,7 +129,7 @@ const readCard=r=>r?`<div class="card read"><small>${r.k}</small><h3>${r.t}</h3>
 function intro(i){
  idle(()=>intro(i));const l=L[i],rd=readCard(readFor(l.id));
  if(l.ig&&!IG){show(rd+`<div class="card"><h2>${l.t}</h2><p>インテグラル理論の文章を読み込めませんでした。インターネットにつないで開き直してください。</p></div><button class="btn ghost" onclick="home()">戻る</button>`);return}
- if(l.my&&!S.me){show(rd+`<div class="card"><h2>${l.t}</h2><p>この単元は、あなたのチャートから問題を作ります。まず出生データを入力しましょう。</p></div><button class="btn" onclick="entry('me')">出生データを入力する</button><button class="btn ghost" onclick="home()">戻る</button>`);return}
+ if(l.my&&!S.me){show(rd+`<div class="card"><h2>${l.t}</h2><p>この単元は、あなたのホロスコープから問題を作ります。まず出生データを入力しましょう。</p></div><button class="btn" onclick="entry('me')">出生データを入力する</button><button class="btn ghost" onclick="home()">戻る</button>`);return}
  show(rd+`<div class="card"><h2>${l.t}</h2><p>まず目を通してから、クイズに挑戦しましょう。</p>${l.cards.map(c=>`<div class="row"><span>${c[0]}</span><span>${c[1]}</span></div>`).join("")}</div><button class="btn" style="background:${l.c}" onclick="start(${i})">クイズを始める</button><button class="btn ghost" onclick="home()">戻る</button>`);
 }
 

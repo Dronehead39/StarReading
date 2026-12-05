@@ -19,7 +19,7 @@ const stgLine=g=>IG?`<div class="stgl"><b>段階で変わる表れ方</b>${IG.ps
 function stageAcc(c){
  if(!IG)return"";
  const k=S.igp||0,ps=IG.ps,x=sgn(c.lon[k]);
- return acc("a-ig","発達段階で読む（インテグラル）",`<p class="lg">チャートは「どんな性質を持って生まれたか」＝タイプ（横軸）。インテグラル理論の段階は「その性質をどう使うか」（縦軸）。同じ配置でも、段階によって表れ方が変わります。</p><div class="pchips">${[...Array(10).keys()].map(j=>`<button class="${j===k?"on":""}" onclick="setIgp(${j})">${BG[j]}${BN[j]}</button>`).join("")}</div><h3>${BG[k]}${BN[k]}（${x[1]}）　ホームの象限：${QN[IG.pq.planets[k].home]}</h3>${ps.stages.map((s,j)=>`<div class="stg"><span class="sc" style="background:${s.c}">${s.n}</span><div>${ps.planets[k][j]}<small>${s.kw}</small></div></div>`).join("")}<p class="lg">${x[1]}の${BN[k]}なら、どの段階でも「${x[5]}」のスタイルが土台になります。いまの自分に近い言葉と、次に試したい言葉を探してみましょう。上の段階は下の段階を「含んで超える」もので、優劣ではありません。</p><p class="warn">${ps.disclaimer}</p><button class="btn ghost" onclick="igHome()">インテグラル理論コースへ</button>`,false);
+ return acc("a-ig","発達段階で読む（インテグラル）",`<p class="lg">ホロスコープは「どんな性質を持って生まれたか」＝タイプ（横軸）。インテグラル理論の段階は「その性質をどう使うか」（縦軸）。同じ配置でも、段階によって表れ方が変わります。</p><div class="pchips">${[...Array(10).keys()].map(j=>`<button class="${j===k?"on":""}" onclick="setIgp(${j})">${BG[j]}${BN[j]}</button>`).join("")}</div><h3>${BG[k]}${BN[k]}（${x[1]}）　ホームの象限：${QN[IG.pq.planets[k].home]}</h3>${ps.stages.map((s,j)=>`<div class="stg"><span class="sc" style="background:${s.c}">${s.n}</span><div>${ps.planets[k][j]}<small>${s.kw}</small></div></div>`).join("")}<p class="lg">${x[1]}の${BN[k]}なら、どの段階でも「${x[5]}」のスタイルが土台になります。いまの自分に近い言葉と、次に試したい言葉を探してみましょう。上の段階は下の段階を「含んで超える」もので、優劣ではありません。</p><p class="warn">${ps.disclaimer}</p><button class="btn ghost" onclick="igHome()">インテグラル理論コースへ</button>`,false);
 }
 function setIgp(k){S.igp=k;ACC["a-ig"]=true;save();redo()}
 
