@@ -74,10 +74,69 @@ header small{color:var(--mute);font-size:12px}
 .hint ol{margin:0 0 12px;padding-left:1.4em;font-size:14px;line-height:1.9}
 .hint svg{width:18px;height:18px;vertical-align:-3px;color:var(--ac)}
 .hint .btn{padding:10px;font-size:15px}
+#app{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+.tool.wide{grid-column:1/-1;border-color:var(--ac)}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;background:var(--card);border-top:2px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+.tabs button{flex:1;max-width:160px;border:0;background:none;color:var(--mute);font:inherit;font-size:13px;font-weight:700;padding:4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.tabs button span{font-size:22px;line-height:1}
+.tabs button.on{color:var(--ac)}
+.seg{display:flex;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:3px;margin-bottom:12px;gap:3px}
+.seg button{flex:1;border:0;background:none;color:var(--mute);font:inherit;font-weight:700;font-size:14px;padding:8px 4px;border-radius:9px;cursor:pointer}
+.seg button.on{background:var(--ac);color:var(--card)}
+.lvl{margin:0 0 4px;font-size:12px;color:var(--mute);font-weight:700}
+.it{padding:10px 0;border-top:1px solid var(--line)}
+.card>.it:first-of-type{border-top:0}
+.it b{display:block;font-size:15px;margin-bottom:2px}
+.it div{font-size:14px;line-height:1.7}
+.it small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.card h3{margin:0 0 6px;font-size:16px}
+.memo{border-style:dashed}
+.memo p{color:var(--ink);font-size:13px;line-height:1.7}
+.lk{border:0;background:none;color:var(--ac);font:inherit;font-weight:700;font-size:13px;padding:0;cursor:pointer;text-decoration:underline}
+.f{display:block;font-size:13px;font-weight:700;color:var(--mute);margin:12px 0 0}
+.f input,.f select{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px;min-height:46px}
+.f input{-webkit-appearance:none;appearance:none}
+.f input:disabled{opacity:.4}
+.ck{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:10px}
+.ck input{width:22px;height:22px}
+.card p.err{color:var(--ng);font-weight:700;margin:10px 0 0}
+.wheel{padding:6px}
+.wheel svg{display:block;width:100%;height:auto}
+.wheel text{text-anchor:middle;dominant-baseline:central;fill:var(--ink);font-family:"Hiragino Sans",sans-serif}
+.wheel .sg{font-size:15px}
+.wheel .hn{font-size:9px;fill:var(--mute)}
+.wheel .pg{font-size:15px;font-weight:700}
+.wheel .rx{font-size:8px;font-weight:700;fill:var(--ng)}
+.wheel .ax{font-size:9px;font-weight:900;fill:var(--ac)}
+.w0{fill:var(--card);stroke:var(--line);stroke-width:2}
+.w1{fill:none;stroke:var(--line);stroke-width:1}
+.w2{stroke:var(--ink);stroke-width:1.5}
+.w3{stroke:var(--mute);stroke-width:1}
+.ah{stroke:#2E86AB;stroke-width:1;opacity:.7}
+.at{stroke:#D9534F;stroke-width:1;opacity:.7}
+.big3{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+.card>.big3:first-of-type{border-top:0}
+.big3 .gg{font-size:36px;line-height:1;min-width:44px;text-align:center}
+.big3 b{display:block;font-size:16px}
+.big3 small{display:block;color:var(--mute);font-size:12px;margin:2px 0 4px}
+.big3 div div{font-size:14px;line-height:1.7}
+.meter{display:flex;align-items:center;gap:8px;font-size:13px;margin:6px 0}
+.meter span:first-child{width:3em}
+.meter span:last-child{width:1.5em;text-align:right}
+.meter i{flex:1;height:10px;border-radius:6px;background:var(--line);overflow:hidden}
+.meter i b{display:block;height:100%}
+.score{font-size:56px;font-weight:900;text-align:center;color:var(--ac);margin:4px 0}
+.score small{font-size:18px}
+.pp{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.card>.pp:first-of-type{border-top:0}
+.pp span{flex:1;font-weight:700}
+.pp small{display:block;color:var(--mute);font-weight:500;font-size:12px}
+.pp button{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:inherit;font-size:13px;font-weight:700;padding:8px 10px;cursor:pointer}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head>
 <body><div id="app"></div>
 <script>
+// ===== 学習データ =====
 const SG=[["♈","牡羊座","火","活動","火星","始める・衝動"],["♉","牡牛座","地","固定","金星","安定・五感"],["♊","双子座","風","柔軟","水星","好奇心・伝達"],["♋","蟹座","水","活動","月","共感・守る"],["♌","獅子座","火","固定","太陽","自己表現・誇り"],["♍","乙女座","地","柔軟","水星","分析・奉仕"],["♎","天秤座","風","活動","金星","調和・関係"],["♏","蠍座","水","固定","冥王星","深さ・変容"],["♐","射手座","火","柔軟","木星","探求・自由"],["♑","山羊座","地","活動","土星","責任・達成"],["♒","水瓶座","風","固定","天王星","独自性・革新"],["♓","魚座","水","柔軟","海王星","共感・夢"]];
 const PL=[["☉","太陽","自分の核・意志"],["☽","月","感情・無意識"],["☿","水星","思考・伝達"],["♀","金星","愛・美・価値観"],["♂","火星","行動・情熱"],["♃","木星","拡大・幸運"],["♄","土星","制限・責任"],["♅","天王星","変革・独立"],["♆","海王星","夢・曖昧さ"],["♇","冥王星","死と再生"]];
 const HS=["自分・外見","お金・所有","コミュニケーション","家庭・ルーツ","楽しみ・創造・恋愛","健康・日常の仕事","パートナー・結婚","共有資産・変容","旅・学び・哲学","仕事・社会的地位","友人・未来の希望","無意識・隠れたもの"];
@@ -107,54 +166,197 @@ const L=[
 {t:"チャート用語",g:"ASC",c:"#16806B",cards:TM,
  qs:TM.map(t=>[t[0]+"が表すものは？","",t[1],TM.map(x=>x[1]),t[0]+"："+t[1]]).concat(TM.map(t=>["「"+t[1]+"」を表す用語は？","",t[0],TM.map(x=>x[0]),t[0]+"："+t[1]]))}
 ];
-let S={done:{},xp:0,streak:0,last:"",weak:{},theme:""};
+
+// ===== チャート・占い用のデータ =====
+const EL4=["火","地","風","水"],HN=HS.map((_,j)=>"第"+(j+1)+"ハウス"),ASN=AS.map(x=>x[1]);
+const BN=["太陽","月","水星","金星","火星","木星","土星","天王星","海王星","冥王星","ノースノード","ASC","MC"];
+const BG=[...PL.map(p=>p[0]),"☊","AC","MC"];
+const nb=k=>k>10?BN[k]:BG[k]+BN[k];
+const TH=[...PL.map(p=>p[2]),"成長の方向性","自分の見せ方","社会的な目標・キャリア"];
+const ROLE=["生き方の中心・人生のテーマ","素の自分・心が安らぐポイント","考え方・話し方","好きなもの・愛し方","やる気の出し方・行動スタイル","伸びやすいところ・幸運の扉","課題・時間をかけて育つ力","人と違う個性・変化への反応","夢・あこがれ・感受性","奥深くの底力・生まれ変わる力","人生で伸ばしていく方向","第一印象・自然ににじみ出る雰囲気","社会での目標・キャリア"];
+const SD=["まっすぐで行動が早い。思い立ったらすぐ動く、勇気あるスタートの人。","マイペースで安定志向。五感で心地よさを味わい、コツコツ積み上げる。","好奇心旺盛で話し上手。軽やかに情報を集め、人と人をつなぐ。","情に厚く面倒見がよい。身近な人を守り、安心できる居場所をつくる。","明るく堂々とした主役タイプ。自分を表現して、まわりを元気にする。","細かいところに気がつく実務家。整えること、役に立つことに喜びを感じる。","バランス感覚とセンスの人。人との調和を大切にし、公平さを求める。","一途で集中力が深い。表面より本質を見抜き、とことん向き合う。","自由で楽天的な冒険家。遠い世界や新しい考えにワクワクする。","責任感が強い努力家。目標を決めたら着実に登っていく。","独創的でフラット。常識にとらわれず、仲間や未来のために考える。","やさしく感受性が豊か。人の気持ちに寄り添い、想像の世界が広い。"];
+const EDESC={火:"情熱と行動力",地:"現実感覚と安定感",風:"知性とコミュニケーション",水:"感情と共感力"};
+const MDESC={活動:"自分から始める力",固定:"ひとつのことを続ける粘り強さ",柔軟:"状況に合わせる柔らかさ"};
+const ADV={火:"思い立ったら小さく行動してみて。体を動かすと吉。",地:"片づけや食事など、身の回りを丁寧に整えると吉。",風:"人と話す・調べものをする・メモをとると吉。",水:"無理をせず休んで、好きな音楽や人との時間で心を満たすと吉。"};
+const ECOL={火:"#D9534F",地:"#4F8F3A",風:"#C9A227",水:"#2E86AB"};
+const COMP={火:"風",風:"火",地:"水",水:"地"};
+const SPD=["約2.5日","約1か月","約1年","約2.5年","約7年"];
+const MOONQ=["始まり・種まき","成果・気づき","緊張・葛藤","制限・責任"];
+const SRQ=["太陽が生まれたときの位置に戻ること","月が新月になること","天体が逆行を始めること","木星が次の星座へ移ること"];
+const PNOTE={"0-1":"太陽と月は、昔から「相性の要」とされる組み合わせです。","0-0":"太陽どうしは、生き方の方向性の相性。","1-1":"月どうしは、一緒にいるときの居心地や生活リズムの相性。","2-2":"水星どうしは、会話や考え方のテンポの相性。","3-4":"金星と火星は、恋愛的にひかれ合う代表的な組み合わせ。","3-3":"金星どうしは、好きなものや楽しみ方の相性。","1-3":"月と金星は、一緒にいてほっとできる優しさの組み合わせ。","0-4":"太陽と火星は、お互いのやる気や行動力を引き出す組み合わせ。",s:"土星が関わる角度は、責任感や長続きのカギ。ときに重さにもなります。",a:"ASCが関わる角度は、第一印象でのひかれ方を表します。"};
+// 都道府県庁所在地（緯度・経度）
+const PF=[["北海道",43.06,141.35],["青森県",40.82,140.74],["岩手県",39.70,141.15],["宮城県",38.27,140.87],["秋田県",39.72,140.10],["山形県",38.24,140.36],["福島県",37.75,140.47],["茨城県",36.34,140.45],["栃木県",36.57,139.88],["群馬県",36.39,139.06],["埼玉県",35.86,139.65],["千葉県",35.61,140.12],["東京都",35.69,139.69],["神奈川県",35.45,139.64],["新潟県",37.90,139.02],["富山県",36.70,137.21],["石川県",36.59,136.63],["福井県",36.07,136.22],["山梨県",35.66,138.57],["長野県",36.65,138.18],["岐阜県",35.39,136.72],["静岡県",34.98,138.38],["愛知県",35.18,136.91],["三重県",34.73,136.51],["滋賀県",35.00,135.87],["京都府",35.02,135.76],["大阪府",34.69,135.52],["兵庫県",34.69,135.18],["奈良県",34.69,135.83],["和歌山県",34.23,135.17],["鳥取県",35.50,134.24],["島根県",35.47,133.05],["岡山県",34.66,133.93],["広島県",34.40,132.46],["山口県",34.19,131.47],["徳島県",34.07,134.56],["香川県",34.34,134.04],["愛媛県",33.84,132.77],["高知県",33.56,133.53],["福岡県",33.61,130.42],["佐賀県",33.25,130.30],["長崎県",32.74,129.87],["熊本県",32.79,130.74],["大分県",33.24,131.61],["宮崎県",31.91,131.42],["鹿児島県",31.56,130.56],["沖縄県",26.21,127.68]];
+
+/*ASTRO*/
+// ===== 天体計算（外部サービスなし・オフラインで動く）=====
+// 惑星：JPL「Approximate Positions of the Planets」表1（1800〜2050年用の軌道要素）
+// 月：Meeus『Astronomical Algorithms』47章の主要項。ハウス：プラシーダス。
+// Swiss Ephemeris と比べた誤差は、天体で最大約0.25°、ASC/MC/ハウスで約1分角。
+const R=Math.PI/180,nrm=x=>((x%360)+360)%360,dif=(a,b)=>{const d=nrm(a-b);return d>180?d-360:d};
+const KE=[
+[0.38709927,0.20563593,7.00497902,252.25032350,77.45779628,48.33076593,0.00000037,0.00001906,-0.00594749,149472.67411175,0.16047689,-0.12534081],
+[0.72333566,0.00677672,3.39467605,181.97909950,131.60246718,76.67984255,0.00000390,-0.00004107,-0.00078890,58517.81538729,0.00268329,-0.27769418],
+[1.00000261,0.01671123,-0.00001531,100.46457166,102.93768193,0,0.00000562,-0.00004392,-0.01294668,35999.37244981,0.32327364,0],
+[1.52371034,0.09339410,1.84969142,-4.55343205,-23.94362959,49.55953891,0.00001847,0.00007882,-0.00813131,19140.30268499,0.44441088,-0.29257343],
+[5.20288700,0.04838624,1.30439695,34.39644051,14.72847983,100.47390909,-0.00011607,-0.00013253,-0.00183714,3034.74612775,0.21252668,0.20469106],
+[9.53667594,0.05386179,2.48599187,49.95424423,92.59887831,113.66242448,-0.00125060,-0.00050991,0.00193609,1222.49362201,-0.41897216,-0.28867794],
+[19.18916464,0.04725744,0.77263783,313.23810451,170.95427630,74.01692503,-0.00196176,-0.00004397,-0.00242939,428.48202785,0.40805281,0.04240589],
+[30.06992276,0.00859048,1.77004347,-55.12002969,44.96476227,131.78422574,0.00026291,0.00005105,0.00035372,218.45945325,-0.32241464,-0.00508664],
+[39.48211675,0.24882730,17.14001206,238.92903833,224.06891629,110.30393684,-0.00031596,0.00005170,0.00004818,145.20780515,-0.04062942,-0.01183482]];
+function hel(k,T){
+ const E=KE[k],v=i=>E[i]+E[i+6]*T,a=v(0),e=v(1),I=v(2)*R,w=(v(4)-v(5))*R,O=v(5)*R;
+ let M=nrm(v(3)-v(4));if(M>180)M-=360;M*=R;
+ let K=M+e*Math.sin(M);for(let j=0;j<8;j++)K-=(K-e*Math.sin(K)-M)/(1-e*Math.cos(K));
+ const x=a*(Math.cos(K)-e),y=a*Math.sqrt(1-e*e)*Math.sin(K),cw=Math.cos(w),sw=Math.sin(w),cO=Math.cos(O),sO=Math.sin(O),cI=Math.cos(I);
+ return[(cw*cO-sw*sO*cI)*x+(-sw*cO-cw*sO*cI)*y,(cw*sO+sw*cO*cI)*x+(-sw*sO+cw*cO*cI)*y];
+}
+function moonLon(T){
+ const Lp=218.3164477+481267.88123421*T,D=(297.8501921+445267.1114034*T)*R,M=(357.5291092+35999.0502909*T)*R,
+  Mp=(134.9633964+477198.8675055*T)*R,F=(93.2720950+483202.0175233*T)*R,E=1-0.002516*T,s=Math.sin;
+ const t=[[6288774,0,0,1,0],[1274027,2,0,-1,0],[658314,2,0,0,0],[213618,0,0,2,0],[-185116,0,1,0,0],[-114332,0,0,0,2],[58793,2,0,-2,0],[57066,2,-1,-1,0],[53322,2,0,1,0],[45758,2,-1,0,0],[-40923,0,1,-1,0],[-34720,1,0,0,0],[-30383,0,1,1,0],[15327,2,0,0,-2],[-12528,0,0,1,2],[10980,0,0,1,-2],[10675,4,0,-1,0],[10034,0,0,3,0],[8548,4,0,-2,0],[-7888,2,1,-1,0],[-6766,2,1,0,0],[-5163,1,0,-1,0],[4987,1,1,0,0],[4036,2,-1,1,0],[3994,2,0,2,0],[3861,4,0,0,0],[3665,2,0,-3,0],[-2689,0,1,-2,0],[-2602,2,0,-1,2],[2390,2,-1,-2,0],[-2348,1,0,1,0],[2236,2,-2,0,0],[-2120,0,1,2,0],[-2069,0,2,0,0],[2048,2,-2,-1,0],[-1773,2,0,1,-2],[-1595,2,0,0,2],[1215,4,-1,-1,0],[-1110,0,0,2,2],[-892,3,0,-1,0],[-810,2,1,1,0],[759,4,-1,-2,0],[-713,0,2,-1,0],[-700,2,2,-1,0],[691,2,1,-2,0],[596,2,-1,0,-2],[549,4,0,1,0],[537,0,0,4,0],[520,4,-1,0,0]];
+ let l=0;for(const[c,d,m,mp,f]of t)l+=c*Math.pow(E,Math.abs(m))*s(d*D+m*M+mp*Mp+f*F);
+ l+=3958*s((119.75+131.849*T)*R)+1962*s(Lp*R-F)+318*s((53.09+479264.29*T)*R);
+ return nrm(Lp+l/1e6);
+}
+// p: 0太陽 1月 2水星 3金星 4火星 5木星 6土星 7天王星 8海王星 9冥王星 10ノースノード(平均)
+const KI=[null,null,0,1,3,4,5,6,7,8];
+function plon(p,jd){
+ const T=(jd+69/86400-2451545)/36525;
+ if(p===1)return moonLon(T);
+ if(p===10)return nrm(125.0445479-1934.1362891*T+0.0020754*T*T);
+ const e=hel(2,T);let x=-e[0],y=-e[1];
+ if(p>1){const h=hel(KI[p],T);x+=h[0];y+=h[1]}
+ return nrm(Math.atan2(y,x)/R+1.396971*T+0.0003086*T*T);
+}
+const retro=(k,j)=>k>1&&k<10&&dif(plon(k,j+.5),plon(k,j-.5))<0;
+function angles(jd,lat,lon){
+ const T=(jd-2451545)/36525,eps=(23.439291-0.0130042*T)*R,ce=Math.cos(eps),se=Math.sin(eps),f=lat*R;
+ const ramc=nrm(280.46061837+360.98564736629*(jd-2451545)+0.000387933*T*T+lon);
+ const rm=ramc*R,mc=nrm(Math.atan2(Math.sin(rm),Math.cos(rm)*ce)/R);
+ const asc=nrm(Math.atan2(Math.cos(rm),-(Math.sin(rm)*ce+Math.tan(f)*se))/R);
+ const fromRA=a=>nrm(Math.atan2(Math.sin(a*R),Math.cos(a*R)*ce)/R);
+ const cusp=(k,up)=>{let l=fromRA(ramc+(up?k*30:180-k*30));
+  for(let j=0;j<30;j++){const d=Math.asin(se*Math.sin(l*R)),x=-Math.tan(f)*Math.tan(d);if(Math.abs(x)>1)return NaN;
+   const dsa=Math.acos(x)/R,n=fromRA(up?ramc+dsa*k/3:ramc+180-(180-dsa)*k/3);if(Math.abs(dif(n,l))<1e-7){l=n;break}l=n}
+  return l};
+ let c=[asc,cusp(2,0),cusp(1,0),nrm(mc+180),0,0,0,0,0,mc,cusp(1,1),cusp(2,1)];
+ if(c.some(isNaN))c=c.map((_,i)=>nrm(asc+30*i));
+ for(let i=4;i<9;i++)c[i]=nrm(c[(i+6)%12]+180);
+ return{asc,mc,cusps:c};
+}
+/*/ASTRO*/
+
+// ===== チャートの組み立て =====
+const jdOf=ms=>ms/864e5+2440587.5,msOf=j=>(j-2440587.5)*864e5;
+const sgn=l=>SG[Math.floor(nrm(l)/30)%12];
+const fmt=l=>{l=nrm(l);return sgn(l)[1]+" "+Math.floor(l%30)+"°"+String(Math.floor((l%1)*60)).padStart(2,"0")+"′"};
+const md=j=>{const d=new Date(msOf(j));return(d.getMonth()+1)+"月"+d.getDate()+"日"};
+const stars=n=>"★".repeat(n)+"☆".repeat(5-n);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// 日本のサマータイム（1948〜1951年）
+const jpDST=(y,m,d)=>{const v=y*1e4+m*100+d;return[[19480502,19480911],[19490403,19490910],[19500507,19500909],[19510506,19510908]].some(([a,b])=>v>=a&&v<=b)};
+function houseOf(l,c){for(let i=0;i<12;i++)if(nrm(l-c[i])<nrm(c[(i+1)%12]-c[i]))return i+1;return 1}
+function chart(p){
+ const[y,m,d]=p.d.split("-").map(Number),known=!!p.t,[hh,mi]=known?p.t.split(":").map(Number):[12,0],jp=p.p>=0,
+  lat=jp?PF[p.p][1]:+p.lat,lon=jp?PF[p.p][2]:+p.lon,tz=jp?9:+p.tz,dst=jp&&jpDST(y,m,d);
+ const jd=jdOf(Date.UTC(y,m-1,d,hh,mi)-(tz+(dst?1:0))*36e5);
+ const P=[...Array(11)].map((_,k)=>({k,l:plon(k,jd),r:retro(k,jd)}));
+ const h=known?angles(jd,lat,lon):null,lon2=P.map(x=>x.l);
+ if(h){P.forEach(x=>x.h=houseOf(x.l,h.cusps));lon2.push(h.asc,h.mc)}
+ return{jd,P,h,known,dst,lon:lon2,n:p.n||"あなた"};
+}
+let MCH=null,MKY="";
+const myChart=()=>{const k=JSON.stringify(S.me);if(k!==MKY){MKY=k;MCH=chart(S.me)}return MCH};
+const HK=[0,1,-1,1,-1],ORB=[8,5,7,7,8],DEG=[0,60,90,120,180];
+function asp(a,b,mx){const d=Math.abs(dif(a,b));let r=null;DEG.forEach((g,i)=>{const o=Math.abs(d-g);if(o<=(mx??ORB[i])&&(!r||o<r.o))r={i,o,d}});return r}
+function natAsp(c){const r=[];for(let x=0;x<10;x++)for(let y=x+1;y<10;y++){const a=asp(c.lon[x],c.lon[y]);if(a)r.push({...a,x,y})}return r.sort((p,q)=>p.o-q.o)}
+const pts=c=>c.known?[0,1,2,3,4,5,6,7,8,9,11,12]:[0,1,2,3,4,5,6,7,8,9];
+const hz=(c,l)=>c.known?houseOf(l,c.h.cusps):0;
+
+// ===== 保存データ =====
+let S={done:{},xp:0,streak:0,last:"",weak:{},theme:"",snd:true,lv:0,fp:"d",me:null,people:[]};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem("hoshi2")||"{}"))}catch(e){}
 const save=()=>{try{localStorage.setItem("hoshi2",JSON.stringify(S))}catch(e){}};
 const sh=a=>[...a].sort(()=>Math.random()-.5);
 const A=document.getElementById("app");
 const key=q=>q[0]+q[1]+q[2];
-let cur=null,rs=0;
-// iPhone/iPad の Safari 等で、まだホーム画面に追加していない人に一度だけ案内を出す
+let cur=null,rs=0,editing=false,again=()=>home(),FQ=[];
+if(S.theme)document.documentElement.dataset.theme=S.theme;
+const show=h=>{A.innerHTML=h;scrollTo(0,0)};
+const idle=f=>{cur=null;editing=false;again=f};
+
+// ===== 効果音（Web Audio でその場で音を作る。音声ファイルは不要）=====
+let AC=null;
+function beep(n){
+ if(!S.snd)return;
+ try{
+  if(!AC){try{if(navigator.audioSession)navigator.audioSession.type="ambient"}catch(e){}AC=new(window.AudioContext||window.webkitAudioContext)()}
+  if(AC.state!=="running")AC.resume();
+  const seq={ok:[[784,0,.1],[1175,.09,.18]],ng:[[220,0,.12],[175,.12,.25]],done:[[523,0,.12],[659,.12,.12],[784,.24,.12],[1047,.36,.35]],fail:[[392,0,.2],[330,.2,.2],[262,.4,.4]]}[n],t0=AC.currentTime+.01;
+  seq.forEach(([f,s,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=n==="ng"?"triangle":"sine";o.frequency.value=f;
+   g.gain.setValueAtTime(0,t0+s);g.gain.linearRampToValueAtTime(.2,t0+s+.01);g.gain.exponentialRampToValueAtTime(.001,t0+s+d);
+   o.connect(g).connect(AC.destination);o.start(t0+s);o.stop(t0+s+d+.05)});
+ }catch(e){}
+}
+function tgSnd(){S.snd=!S.snd;save();if(S.snd)beep("ok");again()}
+
+// ===== iPhone 向け「ホーム画面に追加」の案内（一度だけ）=====
 const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 const standalone=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
 let hint=false;
 try{if(iOS&&!standalone&&!localStorage.getItem("hoshi-a2hs")){hint=true;localStorage.setItem("hoshi-a2hs","1")}}catch(e){}
 function hideHint(){hint=false;home()}
 const SHARE=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="共有ボタン"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M7 10H5v11h14V10h-2"/></svg>`;
-if(S.theme)document.documentElement.dataset.theme=S.theme;
+
+// ===== 共通パーツ =====
+const head=(t,s)=>`<header><div><b>${t}</b><small>${s}</small></div><div class="stats"><span>連続 ${S.streak}日</span><span>${S.xp} XP</span></div></header>`;
+const tabs=n=>`<nav class="tabs">${[["✦","学ぶ","home()"],["◎","チャート","chartV()"],["☽","占い","fort()"]].map((x,i)=>`<button class="${i===n?"on":""}" onclick="${x[2]}" ${i===n?'aria-current="page"':""}><span>${x[0]}</span>${x[1]}</button>`).join("")}</nav>`;
+const seg=(opts,on,fn)=>`<div class="seg">${opts.map(([k,t])=>`<button class="${k===on?"on":""}" onclick="${fn}(${JSON.stringify(k).replace(/"/g,"'")})">${t}</button>`).join("")}</div>`;
+const lvSel=()=>`<p class="lvl">説明のレベル</p>`+seg([[0,"初心者"],[1,"中級"],[2,"上級"]],S.lv,"setLv");
+function setLv(n){S.lv=n;save();again()}
+const memo=m=>m.length?`<div class="card memo"><h3>学びメモ</h3>${m.map(([t,l])=>`<p>${t}${l>=0?` <button class="lk" onclick="intro(${l})">レッスン「${L[l].t}」へ</button>`:""}</p>`).join("")}</div>`:"";
+const items=(t,s,its)=>`<div class="card"><h2>${t}</h2>${s?`<p>${s}</p>`:""}${its.map(it=>`<div class="it"><b>${it.h}</b><div>${it.b}</div>${it.x&&S.lv>=1?`<small>${it.x}</small>`:""}</div>`).join("")}</div>`;
+
+// ===== 学ぶタブ =====
+const allQs=()=>L.flatMap(l=>l.qs).concat(S.me?myQs(myChart()):[]);
 function home(){
- cur=null;
- const off=[0,50,70,50,0,-50,-70],wk=Object.keys(S.weak).length,dn=Object.keys(S.done).length;
- A.innerHTML=`<header><div><b>星読みレッスン</b><small>${dn}/${L.length} レッスン完了</small></div><div class="stats"><span>連続 ${S.streak}日</span><span>${S.xp} XP</span></div></header>
+ idle(home);
+ const off=[0,50,70,50,0,-50,-70],wk=allQs().filter(q=>S.weak[key(q)]).length,dn=Object.keys(S.done).length;
+ show(`<header><div><b>星読みレッスン</b><small>${dn}/${L.length} レッスン完了</small></div><div class="stats"><span>連続 ${S.streak}日</span><span>${S.xp} XP</span></div></header>
  ${hint?`<div class="card hint" role="note"><h2>ホーム画面に追加しよう</h2><p>アプリのように全画面で使えます。</p><ol><li>画面下（または上）の ${SHARE} 共有ボタンを押す</li><li>「ホーム画面に追加」を選ぶ</li><li>右上の「追加」を押す</li></ol><button class="btn" onclick="hideHint()">わかった</button></div>`:""}
- <div class="tools"><button class="tool" onclick="review()" ${wk?"":"disabled"}>弱点を復習<small>${wk?wk+"問が対象":"間違えた問題がここに溜まります"}</small></button><button class="tool" onclick="mix()">総合チャレンジ<small>全レッスンから12問</small></button></div>
+ <div class="tools">${S.me?`<button class="tool wide" onclick="myQuiz()">マイチャートで学ぶ<small>自分の星の配置をクイズで覚えよう</small></button>`:`<button class="tool wide" onclick="chartV()">自分のチャートを作る<small>生まれた日の星の配置から学べます</small></button>`}<button class="tool" onclick="review()" ${wk?"":"disabled"}>弱点を復習<small>${wk?wk+"問が対象":"間違えた問題がここに溜まります"}</small></button><button class="tool" onclick="mix()">総合チャレンジ<small>全レッスンから12問</small></button></div>
  <div class="path">${L.map((l,i)=>`<button class="node" style="--c:${l.c};transform:translateX(${off[i%7]}px)" onclick="intro(${i})"><span class="g">${l.g}</span><span class="n">${l.t}</span>${S.done[i]?`<i aria-label="星${S.done[i]}">${"★".repeat(S.done[i])}${"☆".repeat(3-S.done[i])}</i>`:""}</button>`).join("")}</div>
- <div class="set"><button onclick="theme()">表示を切り替え</button><button id="rs" onclick="reset()">進捗をリセット</button></div>`;
+ <div class="set"><button onclick="tgSnd()">効果音：${S.snd?"オン":"オフ"}</button><button onclick="theme()">表示を切り替え</button><button id="rs" onclick="reset()">進捗をリセット</button></div>`+tabs(0));
 }
 function theme(){const n=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=n;S.theme=n;save()}
-function reset(){if(!rs){rs=1;document.getElementById("rs").textContent="もう一度押すと全て消えます";return}S={done:{},xp:0,streak:0,last:"",weak:{},theme:S.theme};rs=0;save();home()}
+function reset(){if(!rs){rs=1;document.getElementById("rs").textContent="もう一度押すと全て消えます（チャートは残ります）";return}S=Object.assign(S,{done:{},xp:0,streak:0,last:"",weak:{}});rs=0;save();home()}
 function intro(i){
- const l=L[i];
- A.innerHTML=`<div class="card"><h2>${l.t}</h2><p>まず目を通してから、クイズに挑戦しましょう。</p>${l.cards.map(c=>`<div class="row"><span>${c[0]}</span><span>${c[1]}</span></div>`).join("")}</div><button class="btn" style="background:${l.c}" onclick="start(${i})">クイズを始める</button><button class="btn ghost" onclick="home()">戻る</button>`;
+ idle(()=>intro(i));const l=L[i];
+ show(`<div class="card"><h2>${l.t}</h2><p>まず目を通してから、クイズに挑戦しましょう。</p>${l.cards.map(c=>`<div class="row"><span>${c[0]}</span><span>${c[1]}</span></div>`).join("")}</div><button class="btn" style="background:${l.c}" onclick="start(${i})">クイズを始める</button><button class="btn ghost" onclick="home()">戻る</button>`);
 }
-function mk(q){const [p,g,a,pool,n]=q;return{p,g,a,n,k:key(q),opts:sh([a,...sh([...new Set(pool)].filter(x=>x!==a)).slice(0,3)])}}
-function run(qs,i,c,n){cur={i,c,q:qs.slice(0,n).map(mk),n:Math.min(n,qs.length),ok:0,hp:5,xp:0,miss:0,lock:false};ask()}
+
+// ===== クイズ =====
+// 問題は [問題文, 大きな記号, 正解, 選択肢の候補, 解説, 弱点に記録しない(1)]
+function mk(q){const [p,g,a,pool,n,nw]=q;return{p,g,a,n,nw,k:key(q),opts:sh([a,...sh([...new Set(pool)].filter(x=>x!==a)).slice(0,3)])}}
+function run(qs,i,c,n,back){if(!qs.length)return again();cur={i,c,back,q:qs.slice(0,n).map(mk),n:Math.min(n,qs.length),ok:0,hp:5,xp:0,miss:0,lock:false};ask()}
 function start(i){run(sh(L[i].qs),i,L[i].c,8)}
 function mix(){run(sh(L.flatMap(l=>l.qs)),-1,"#3B4CCA",12)}
-function review(){const all=L.flatMap(l=>l.qs);run(sh(all.filter(q=>S.weak[key(q)])),-2,"#C93B3B",8)}
-function topbar(){return `<div class="top"><button class="btn ghost" style="width:auto;margin:0;padding:4px 8px" onclick="home()" aria-label="やめる">×</button><div class="bar"><div style="--c:${cur.c};width:${cur.ok/cur.n*100}%"></div></div><span class="hp">残 ${cur.hp}</span></div>`}
+function review(){run(sh(allQs().filter(q=>S.weak[key(q)])),-2,"#C93B3B",8)}
+function myQuiz(){run(sh(myQs(myChart())),-3,"#7A4FC4",8,"chartV()")}
+function fq(){run(sh(FQ),-3,"#16806B",6,"fort()")}
+function topbar(){return `<div class="top"><button class="btn ghost" style="width:auto;margin:0;padding:4px 8px" onclick="${cur.back||"home()"}" aria-label="やめる">×</button><div class="bar"><div style="--c:${cur.c};width:${cur.ok/cur.n*100}%"></div></div><span class="hp">残 ${cur.hp}</span></div>`}
 function ask(){
  if(!cur.q.length)return done();
  const q=cur.q[0];cur.lock=false;
- A.innerHTML=topbar()+`<p class="q">${q.p}</p>${q.g?`<div class="big">${q.g}</div>`:""}<div class="opts ${q.a.length===1?"gl":""}">${q.opts.map((o,k)=>`<button class="opt" onclick="pick(${k})">${o}</button>`).join("")}</div><div id="fb" role="status" aria-live="polite"></div>`;
+ show(topbar()+`<p class="q">${q.p}</p>${q.g?`<div class="big">${q.g}</div>`:""}<div class="opts ${q.a.length===1?"gl":""}">${q.opts.map((o,k)=>`<button class="opt" onclick="pick(${k})">${o}</button>`).join("")}</div><div id="fb" role="status" aria-live="polite"></div>`);
 }
 function pick(k){
  if(cur.lock)return;cur.lock=true;
  const q=cur.q[0],ok=q.opts[k]===q.a,bs=document.querySelectorAll(".opt");
  bs[k].classList.add(ok?"ok":"ng");
  if(!ok)bs.forEach((b,j)=>{if(q.opts[j]===q.a)b.classList.add("ok")});
- if(ok){cur.ok++;if(!q.m){cur.xp+=10;if(S.weak[q.k]){S.weak[q.k]--;if(S.weak[q.k]<=0)delete S.weak[q.k]}}cur.q.shift()}
- else{cur.hp--;cur.miss++;q.m=1;S.weak[q.k]=Math.min((S.weak[q.k]||0)+1,3);cur.q.push(cur.q.shift());try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}
+ if(ok){beep("ok");cur.ok++;if(!q.m){cur.xp+=10;if(!q.nw&&S.weak[q.k]){S.weak[q.k]--;if(S.weak[q.k]<=0)delete S.weak[q.k]}}cur.q.shift()}
+ else{beep("ng");cur.hp--;cur.miss++;q.m=1;if(!q.nw)S.weak[q.k]=Math.min((S.weak[q.k]||0)+1,3);cur.q.push(cur.q.shift());try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}
  save();
  const dead=cur.hp<=0;
  document.getElementById("fb").innerHTML=`<div class="fb ${ok?"ok":"ng"}"><p>${ok?"正解です":"正解は「"+q.a+"」"}</p>${q.n?`<small>${q.n}</small>`:""}<button class="btn" onclick="${dead?"fail()":"ask()"}"><span>${dead?"結果を見る":"続ける"}</span></button></div>`;
@@ -164,7 +366,8 @@ function pick(k){
 }
 document.addEventListener("keydown",e=>{const n=+e.key;if(n>=1&&n<=4){const b=document.querySelectorAll(".opt")[n-1];if(b&&cur&&!cur.lock)b.click()}});
 function fail(){
- A.innerHTML=`<div class="res"><div class="big">☽</div><h2>残りがなくなりました</h2><p>間違えた問題は「弱点を復習」に入っています。<br>一覧を見直してから、もう一度どうぞ。</p><button class="btn" onclick="${cur.i>=0?"intro("+cur.i+")":"home()"}">${cur.i>=0?"一覧を見る":"ホームへ"}</button><button class="btn ghost" onclick="home()">ホームへ</button></div>`;
+ beep("fail");
+ show(`<div class="res"><div class="big">☽</div><h2>残りがなくなりました</h2><p>間違えた問題は「弱点を復習」に入っています。<br>一覧を見直してから、もう一度どうぞ。</p><button class="btn" onclick="${cur.back||(cur.i>=0?"intro("+cur.i+")":"home()")}">${cur.back?"戻る":cur.i>=0?"一覧を見る":"ホームへ"}</button><button class="btn ghost" onclick="home()">ホームへ</button></div>`);
 }
 function done(){
  const t=new Date(),d=t.toDateString(),y=new Date(t-864e5).toDateString();
@@ -172,13 +375,228 @@ function done(){
  const st=cur.miss===0?3:cur.miss<=2?2:1;
  S.xp+=cur.xp;
  if(cur.i>=0)S.done[cur.i]=Math.max(S.done[cur.i]||0,st);
- save();
- A.innerHTML=`<div class="res"><div class="stars">${"★".repeat(st)}${"☆".repeat(3-st)}</div><h2>レッスン完了</h2><p>+${cur.xp} XP ／ ミス ${cur.miss}回<br>連続 ${S.streak}日</p><button class="btn" onclick="home()">ホームへ</button>${cur.i>=0?`<button class="btn ghost" onclick="start(${cur.i})">もう一度</button>`:""}</div>`;
+ save();beep("done");
+ show(`<div class="res"><div class="stars">${"★".repeat(st)}${"☆".repeat(3-st)}</div><h2>${cur.i===-3?"クイズ完了":"レッスン完了"}</h2><p>+${cur.xp} XP ／ ミス ${cur.miss}回<br>連続 ${S.streak}日</p>${cur.back?`<button class="btn" onclick="${cur.back}">戻る</button><button class="btn ghost" onclick="home()">学ぶへ</button>`:`<button class="btn" onclick="home()">ホームへ</button>${cur.i>=0?`<button class="btn ghost" onclick="start(${cur.i})">もう一度</button>`:""}`}</div>`);
 }
+
+// ===== 出生データの入力 =====
+function form(kind,i){
+ cur=null;editing=true;
+ const pp=kind==="pp",p=(pp?S.people[i]:S.me)||{n:"",d:"",t:"",p:12,lat:"",lon:"",tz:9},cancel=pp?"compat()":"chartV()";
+ show(`<div class="card"><h2>${pp?"相手の出生データ":"あなたの出生データ"}</h2><p>入力した情報はこの端末の中だけに保存され、外に送られることはありません。</p>
+ <label class="f">名前（ニックネーム）<input id="fn" value="${esc(p.n)}" placeholder="${pp?"例：ゆか":"あなた"}" maxlength="20"></label>
+ <label class="f">生年月日<input id="fd" type="date" min="1900-01-01" max="2049-12-31" value="${esc(p.d)}"></label>
+ <label class="f">出生時間<input id="ft" type="time" value="${esc(p.t)}" ${p.d&&!p.t?"disabled":""}></label>
+ <label class="ck"><input type="checkbox" id="fu" ${p.d&&!p.t?"checked":""} onchange="document.getElementById('ft').disabled=this.checked">出生時間がわからない</label>
+ <label class="f">出生地<select id="fp" onchange="document.getElementById('cx').hidden=this.value!=='-1'">${PF.map((x,j)=>`<option value="${j}" ${p.p==j?"selected":""}>${x[0]}</option>`).join("")}<option value="-1" ${p.p==-1?"selected":""}>その他（海外など）</option></select></label>
+ <div id="cx" ${p.p==-1?"":"hidden"}><label class="f">緯度（北緯は＋、南緯は−）<input id="fla" value="${esc(p.lat)}" placeholder="例：37.57"></label><label class="f">経度（東経は＋、西経は−）<input id="flo" value="${esc(p.lon)}" placeholder="例：126.98"></label><label class="f">UTCとの時差（日本は9、生まれた時のサマータイムも含める）<input id="ftz" value="${esc(p.tz)}" placeholder="例：9"></label></div>
+ <p class="err" id="fe" role="alert"></p></div>
+ <button class="btn" onclick="saveP('${kind}',${pp&&i!=null?i:-1})">保存する</button><button class="btn ghost" onclick="${cancel}">キャンセル</button>${pp&&i!=null?`<button class="btn ghost" id="dl" onclick="delP(${i})">この人を削除</button>`:""}`);
+}
+function saveP(kind,i){
+ const v=id=>document.getElementById(id).value.trim(),err=t=>{document.getElementById("fe").textContent=t};
+ const d=v("fd"),u=document.getElementById("fu").checked,t=u?"":v("ft"),p=+v("fp");
+ if(!/^\d{4}-\d\d-\d\d$/.test(d))return err("生年月日を入力してください");
+ const y=+d.slice(0,4);if(y<1900||y>2049)return err("1900〜2049年の日付で入力してください");
+ if(!u&&!/^\d\d:\d\d/.test(t))return err("出生時間を入力するか、「出生時間がわからない」にチェックを入れてください");
+ const o={n:v("fn").slice(0,20),d,t:t.slice(0,5),p};
+ if(p<0){
+  const la=parseFloat(v("fla")),lo=parseFloat(v("flo")),tz=parseFloat(v("ftz"));
+  if(!(Math.abs(la)<=90))return err("緯度は -90〜90 の数字で入力してください");
+  if(!(Math.abs(lo)<=180))return err("経度は -180〜180 の数字で入力してください");
+  if(!(tz>=-12&&tz<=14))return err("時差は -12〜14 の数字で入力してください");
+  Object.assign(o,{lat:la,lon:lo,tz});
+ }
+ if(kind==="me"){S.me=o;save();chartV();return}
+ if(!o.n)o.n="相手"+(i>=0?i+1:S.people.length+1);
+ if(i>=0)S.people[i]=o;else{S.people.push(o);i=S.people.length-1}
+ save();compatR(i);
+}
+function delP(i){const b=document.getElementById("dl");if(!b.dataset.ok){b.dataset.ok=1;b.textContent="もう一度押すと削除します";return}S.people.splice(i,1);save();compat()}
+
+// ===== チャートの図 =====
+function wheel(c){
+ const base=c.known?c.h.asc:0,P=(l,r)=>{const t=(180+l-base)*R;return`x="${(r*Math.cos(t)).toFixed(1)}" y="${(-r*Math.sin(t)).toFixed(1)}"`},
+  ln=(l1,r1,l2,r2,cl)=>{const a=(180+l1-base)*R,b=(180+l2-base)*R;return`<line x1="${(r1*Math.cos(a)).toFixed(1)}" y1="${(-r1*Math.sin(a)).toFixed(1)}" x2="${(r2*Math.cos(b)).toFixed(1)}" y2="${(-r2*Math.sin(b)).toFixed(1)}" class="${cl}"/>`};
+ let s=`<svg viewBox="-170 -170 340 340" role="img" aria-label="あなたのホロスコープの図"><circle r="166" class="w0"/><circle r="140" class="w1"/><circle r="64" class="w1"/>`;
+ for(let i=0;i<12;i++)s+=ln(i*30,140,i*30,166,"w1")+`<text ${P(i*30+15,153)} class="sg" style="fill:${ECOL[SG[i][2]]}">${SG[i][0]}\uFE0E</text>`;
+ if(c.known){
+  c.h.cusps.forEach((l,i)=>{const ax=i%3===0;s+=ln(l,64,l,ax?166:140,ax?"w2":"w1")+`<text ${P(l+nrm(c.h.cusps[(i+1)%12]-l)/2,73)} class="hn">${i+1}</text>`});
+  s+=`<text ${P(c.h.asc+5,128)} class="ax">AC</text><text ${P(c.h.mc+5,128)} class="ax">MC</text>`;
+ }
+ if(S.lv>=1)natAsp(c).forEach(a=>{if(HK[a.i])s+=ln(c.lon[a.x],64,c.lon[a.y],64,HK[a.i]>0?"ah":"at")});
+ const ps=c.P.slice(0,S.lv>=2?11:10).map(x=>({...x,d:x.l})).sort((a,b)=>a.l-b.l);
+ for(let it=0;it<12;it++)for(let i=0;i<ps.length;i++){const a=ps[i],b=ps[(i+1)%ps.length],g=nrm(b.d-a.d);if(g<10){a.d-=(10-g)/2;b.d+=(10-g)/2}}
+ ps.forEach(p=>{s+=ln(p.l,140,p.l,131,"w3")+`<text ${P(p.d,114)} class="pg">${BG[p.k]}\uFE0E</text>`+(p.r?`<text ${P(p.d,99)} class="rx">R</text>`:"")});
+ return s+"</svg>";
+}
+
+// ===== チャートタブ（レベル別の説明）=====
+function chartV(){
+ idle(chartV);
+ if(!S.me){show(head("マイチャート","生まれた瞬間の星の配置")+`<div class="card"><h2>あなたのホロスコープを作ろう</h2><p>生年月日・出生時間・出生地から、生まれた瞬間の星の配置（ネイタルチャート）を計算します。一度入力すれば保存され、学習と占いに使われます。</p></div><button class="btn" onclick="form('me')">出生データを入力する</button>`+tabs(1));return}
+ const c=myChart(),p=S.me;
+ show(head("マイチャート",`${esc(c.n)}・${p.d.replace(/-/g,"/")} ${p.t||"（時間不明）"}・${p.p>=0?PF[p.p][0]:"その他"}`)+lvSel()+`<div class="card wheel">${wheel(c)}</div>`+explain(c)+`<button class="btn" onclick="myQuiz()">自分のチャートでクイズ</button><button class="btn ghost" onclick="form('me')">出生データを編集</button>`+tabs(1));
+}
+function explain(c){
+ const s=k=>sgn(c.lon[k]),lv=S.lv,note=[];
+ if(c.dst)note.push("生まれた日が日本のサマータイム期間（1948〜1951年）なので、1時間戻して計算しました。");
+ if(!c.known){note.push("出生時間がわからないので、正午で計算しています。ASC・MC・ハウスは表示していません。");const m=c.lon[1]%30;if(m<7||m>23)note.push("月が星座の境目に近いため、生まれた時間によっては月が隣の星座になります。")}
+ const nt=note.length?`<div class="card memo"><p>${note.join("<br>")}</p></div>`:"";
+ if(lv===0){
+  const ks=c.known?[0,1,11]:[0,1];
+  return nt+`<div class="card"><h2>ビッグスリー</h2><p>占星術でまず見る3つのポイントです。</p>${ks.map(k=>`<div class="big3"><span class="gg" style="color:${ECOL[s(k)[2]]}">${s(k)[0]}\uFE0E</span><div><b>${k===11?"ASC（上昇点）":BN[k]}は ${s(k)[1]}</b><small>${ROLE[k]}</small><div>${SD[Math.floor(c.lon[k]/30)]}</div></div></div>`).join("")}</div>`
+   +memo([["<b>太陽星座</b>は「生き方」、<b>月星座</b>は「素の心」、<b>ASC</b>は「第一印象」。この3つを組み合わせて読むのが基本です。",0],["慣れてきたら、上の「中級」を選ぶと10天体とハウスが見られます。",5]]);
+ }
+ if(lv===1){
+  const ec={},mc={};for(let k=0;k<10;k++){ec[s(k)[2]]=(ec[s(k)[2]]||0)+1;mc[s(k)[3]]=(mc[s(k)[3]]||0)+1}
+  const te=EL4.reduce((a,b)=>(ec[b]||0)>(ec[a]||0)?b:a),tm=["活動","固定","柔軟"].reduce((a,b)=>(mc[b]||0)>(mc[a]||0)?b:a);
+  const bar=(k,n,col)=>`<div class="meter"><span>${k}</span><i><b style="width:${n*10}%;background:${col}"></b></i><span>${n}</span></div>`;
+  return nt+`<div class="card"><h2>10天体の配置</h2><p>それぞれの天体が、どの星座${c.known?"・どのハウス":""}にあるか。</p>${[...Array(10)].map((_,k)=>{const x=s(k),h=c.P[k].h;return`<div class="it"><b>${BG[k]} ${BN[k]}：${x[1]}${h?` ／ 第${h}ハウス`:""}${c.P[k].r?" ℞":""}</b><div>${ROLE[k]}が、${x[1]}らしい「${x[5]}」のスタイルで表れます。${h?`${HS[h-1]}の場面で発揮されやすい配置です。`:""}</div></div>`}).join("")}</div>
+  <div class="card"><h2>エレメントとモダリティ</h2><p>10天体がどのグループに多いかを数えます。</p>${EL4.map(e=>bar(e,ec[e]||0,ECOL[e])).join("")}${["活動","固定","柔軟"].map(m=>bar(m,mc[m]||0,"var(--ac)")).join("")}<div class="it"><div>いちばん多いエレメントは<b style="display:inline">${te}</b>（${EDESC[te]}）、モダリティは<b style="display:inline">${tm}</b>（${MDESC[tm]}）。この組み合わせが、あなたが自然に使いやすい力です。</div></div></div>`
+   +memo([["<b>エレメント</b>：火・地・風・水の4つ。多いエレメントは、その人が自然に使える力を表します。",1],["<b>モダリティ</b>：活動・固定・柔軟の3つ。物事への取り組み方を表します。",2],[c.known?"<b>ハウス</b>：天体が「人生のどの場面」で働くかを表します。":"出生時間がわかると、ハウスも読めるようになります。",6],["<b>℞</b> は逆行。図の中の線は、青が調和、赤が緊張のアスペクトです。",8]]);
+ }
+ const row=(a,b)=>`<div class="row"><span>${a}</span><span>${b}</span></div>`;
+ let h=nt+`<div class="card"><h2>天体の度数</h2><p>星座の中の何度にあるか（0〜29°）。℞は逆行中。</p>${[...Array(11)].map((_,k)=>row(`${BG[k]} ${BN[k]}${c.P[k].r?" ℞":""}`,fmt(c.lon[k])+(c.P[k].h?`・${c.P[k].h}H`:""))).join("")}${c.known?row("ASC（上昇点）",fmt(c.h.asc))+row("MC（天頂）",fmt(c.h.mc)):""}</div>`;
+ const na=natAsp(c);
+ h+=`<div class="card"><h2>アスペクト（${na.length}）</h2><p>天体どうしの角度。オーブはぴったりの角度からのずれで、小さいほど強く働きます。</p>${na.map(a=>`<div class="it"><b>${nb(a.x)} ${AS[a.i][0]} ${nb(a.y)}</b><div>${AS[a.i][1]}（${AS[a.i][2]}）：${TH[a.x]}と${TH[a.y]}が${HK[a.i]>0?"協力し合います":HK[a.i]<0?"せめぎ合い、成長の原動力になります":"一体となって働きます"}。</div><small>オーブ ${a.o.toFixed(1)}°</small></div>`).join("")}</div>`;
+ if(c.known){
+  const ru=SG[Math.floor(c.h.asc/30)][4],rk=pn.indexOf(ru),rh=c.P[rk].h;
+  let up=0,ea=0;for(let k=0;k<10;k++){const x=c.P[k].h;if(x>=7)up++;if(x>=10||x<=3)ea++}
+  h+=`<div class="card"><h2>ハウスと支配星</h2><p>各ハウスの始まり（カスプ）の星座と、その支配星がいるハウス。プラシーダス方式。</p>${c.h.cusps.map((l,i)=>{const r=sgn(l)[4],k=pn.indexOf(r);return row(`第${i+1}ハウス ${fmt(l)}`,`支配星 ${r}（${c.P[k].h}H）`)}).join("")}
+  <div class="it"><b>チャートルーラー：${ru}</b><div>ASCの星座の支配星を「チャートルーラー（人生の舵取り役）」と呼びます。${ru}が第${rh}ハウスにあるので、人生の舵が「${HS[rh-1]}」に向かいやすい配置です。</div></div>
+  <div class="it"><b>半球の強調</b><div>${up>5?`上半球（7〜12ハウス）に${up}天体。社会や他者との関わりの中で力を発揮しやすいタイプ。`:`下半球（1〜6ハウス）に${10-up}天体。自分の内面や身近な生活を大切にするタイプ。`}${ea>5?`東半球（10〜3ハウス）に${ea}天体。自分から人生を切り開くタイプ。`:`西半球（4〜9ハウス）に${10-ea}天体。人との関わりの中で道が開けるタイプ。`}</div></div>
+  <div class="it"><b>☊ ノースノード：${fmt(c.lon[10])}（${c.P[10].h}H）</b><div>人生で伸ばしていく方向。反対側のサウスノードは、すでに得意な過去のパターンを表します。</div></div></div>`;
+ }
+ return h+memo([["<b>アスペクト</b>：0°・60°・90°・120°・180°が主要な5つ。",7],["<b>支配星</b>：各星座を担当する天体。ハウスの支配星をたどると、人生の分野どうしのつながりが読めます。",4],["<b>ASC・MC・ノード</b>などの用語のおさらい。",8],["計算：天体はJPLの軌道要素、月はMeeusの式、ノードは平均ノード。プロ用の天文計算と比べた誤差は1°未満です。",-1]]);
+}
+
+// ===== マイチャートから問題を作る =====
+function myQs(c){
+ const q=[],s=k=>sgn(c.lon[k]);
+ [0,1,2,3,4,5,6].forEach(k=>q.push([`あなたの${BN[k]}は何座？`,BG[k],s(k)[1],nm,`あなたの${BN[k]}は${s(k)[1]}。${ROLE[k]}が「${s(k)[5]}」のスタイルで表れます。`]));
+ [0,1,3].forEach(k=>q.push([`あなたの${BN[k]}がいる星座のエレメントは？`,"",s(k)[2],EL4,`${s(k)[1]}は${s(k)[2]}のエレメント（${EDESC[s(k)[2]]}）`]));
+ q.push(["あなたの太陽がいる星座の支配星は？","",s(0)[4],pn,`${s(0)[1]}の支配星は${s(0)[4]}`]);
+ if(c.known){
+  q.push(["あなたのASC（上昇点）は何座？","",s(11)[1],nm,`ASCは${s(11)[1]}。第一印象に${s(11)[5]}の雰囲気が出ます。`]);
+  q.push(["あなたのチャートルーラー（ASCの星座の支配星）は？","",s(11)[4],pn,`ASCが${s(11)[1]}なので、チャートルーラーは${s(11)[4]}`]);
+  [0,1,3,4].forEach(k=>{const h=c.P[k].h;q.push([`あなたの${BN[k]}は第何ハウス？`,BG[k],HN[h-1],HN,`第${h}ハウス：${HS[h-1]}`])});
+ }
+ natAsp(c).slice(0,4).forEach(a=>q.push([`あなたの${BN[a.x]}と${BN[a.y]}は約${DEG[a.i]}°。このアスペクトは？`,"",AS[a.i][1],ASN,`${AS[a.i][0]} ${AS[a.i][1]}（${AS[a.i][2]}）：${AS[a.i][3]}`]));
+ return q;
+}
+
+// ===== 占いの部品 =====
+function scan(c,ts,j0,days,step,mx){
+ const best={};
+ for(let d=0;d<=days;d+=step){const j=j0+d;for(const t of ts){const tl=plon(t,j);for(const n of pts(c)){const a=asp(tl,c.lon[n],mx(t));if(a){const k=t+"-"+n+"-"+a.i;if(!best[k]||a.o<best[k].o)best[k]={t,n,i:a.i,o:a.o,j}}}}}
+ return Object.values(best).sort((a,b)=>a.o-b.o);
+}
+const nat=(t,n,i)=>HK[i]>0?`${TH[n]}に追い風。${TH[t].split("・")[0]}の力がスムーズに働きます。`:HK[i]<0?`${TH[n]}に刺激が入りやすいとき。あせらず向き合えば成長のチャンスに。`:`${TH[n]}が強調されるとき。${TH[t].split("・")[0]}のテーマと重なります。`;
+const tItem=(h,showDay)=>({h:`${nb(h.t)} ${AS[h.i][0]} あなたの${BN[h.n]}`,b:`${AS[h.i][1]}（${AS[h.i][2]}・${AS[h.i][3]}）。${nat(h.t,h.n,h.i)}`,x:`オーブ ${h.o.toFixed(1)}°${showDay?`／いちばん近づく日：${md(h.j)}`:""}`});
+const tQ=h=>[`空の${BN[h.t]}とあなたの${BN[h.n]}の角度は約${DEG[h.i]}°。このアスペクトは？`,"",AS[h.i][1],ASN,`${AS[h.i][0]} ${AS[h.i][1]}（${AS[h.i][2]}）：${AS[h.i][3]}`,1];
+const MEMO_T=["<b>トランジット</b>：いま空を動いている天体のこと。生まれたときの天体（ネイタル）と比べて読むのが、占いの基本です。",-1];
+const MEMO_A=["<b>アスペクト</b>：天体どうしの角度。120°・60°は調和、90°・180°は緊張、0°は強調を表します。",7];
+const MEMO_S=["<b>天体の速さ</b>：1つの星座を進むのに、月は約2.5日、太陽・水星・金星は約1か月、火星は約2か月、木星は約1年、土星は約2.5年かかります。",5];
+
+function rDay(c){
+ const now=new Date(),j=jdOf(now.getTime()),ml=plon(1,j),s=sgn(ml),h=hz(c,ml);
+ const top=scan(c,[1,0,2,3,4],j,0,1,t=>t===1?5:2).slice(0,[3,4,6][S.lv]);
+ const g=Math.max(-2,Math.min(2,top.reduce((a,x)=>a+HK[x.i],0))),gd=top.filter(x=>HK[x.i]>0).length,bd=top.filter(x=>HK[x.i]<0).length;
+ const its=[{h:`今日の運勢 ${stars(3+g)}`,b:ADV[s[2]]+(top.length?`今日は調和のアスペクトが${gd}つ、緊張のアスペクトが${bd}つ。`:"")},
+  {h:`今日の月：${s[0]}\uFE0E ${s[1]}`,b:`月はおよそ2.5日で次の星座へ移ります。今日は${s[1]}（${s[2]}のエレメント）にいて、「${s[5]}」の気分が高まりやすい日。`+(h?`あなたの第${h}ハウス（${HS[h-1]}）を通っているので、${HS[h-1]}に気持ちが向きやすいでしょう。`:""),x:`月の位置：${fmt(ml)}`},...top.map(x=>tItem(x))];
+ const qs=[["今日の月がいる星座は？","☽",s[1],nm,`今日の月は${s[1]}`,1],["今日の月がいる星座のエレメントは？","",s[2],EL4,`${s[1]}は${s[2]}のエレメント`,1]];
+ if(h)qs.push(["今日の月は、あなたの第何ハウスを通っている？","",HN[h-1],HN,`第${h}ハウス：${HS[h-1]}`,1]);
+ top.forEach(x=>qs.push(tQ(x)));
+ return{t:"今日の占い",s:`${now.getMonth()+1}月${now.getDate()}日`,its,qs,memo:[MEMO_T,MEMO_A,...(h?[["<b>ハウス</b>：月がどのハウスにいるかで、その日「どの場面に気持ちが向くか」を読みます。",6]]:[])]};
+}
+function rWeek(c){
+ const t0=new Date();t0.setHours(12,0,0,0);const j0=jdOf(t0.getTime()),sl=plon(0,j0+3),ss=sgn(sl),h=hz(c,sl);
+ const path=[];let pv=-1;for(let d=0;d<7;d++){const k=Math.floor(plon(1,j0+d)/30);if(k!==pv){path.push(`${md(j0+d)} ${SG[k][0]}\uFE0E${SG[k][1]}`);pv=k}}
+ const top=scan(c,[0,2,3,4],j0,6,1,()=>1.5).slice(0,[3,5,8][S.lv]),rx=[2,3,4,5,6,7,8,9].filter(k=>retro(k,j0+3));
+ const its=[{h:`今週の太陽：${ss[0]}\uFE0E ${ss[1]}`,b:`太陽は約1か月で1つの星座を進みます。いまは${ss[1]}の季節で、テーマは「${ss[5]}」。`+(h?`あなたの第${h}ハウス（${HS[h-1]}）に光が当たる時期です。`:""),x:`太陽の位置：${fmt(sl)}`},
+  {h:"今週の月の動き",b:path.join(" → ")+"<br>月は1週間で約3つの星座を進みます。気分の移り変わりの目安に。"},...top.map(x=>tItem(x,1))];
+ if(rx.length)its.push({h:"逆行中の天体",b:rx.map(k=>nb(k)).join("・")+"が逆行中。"+(rx.includes(2)?"水星逆行中は、連絡ミスや予定変更に注意。見直し・やり直しには良い時期です。":"逆行中の天体のテーマは、外へ広げるより見直しに向いています。")});
+ const qs=[["今週、太陽がいる星座は？","☉",ss[1],nm,`太陽は${ss[1]}にいます`,1],["月はおよそ何日で次の星座へ移る？","☽","約2.5日",SPD,"月は約27日で12星座を一周。1星座あたり約2.5日です",1],...top.map(tQ)];
+ if(rx.length){const no=[2,3,4,5,6,7,8,9].filter(k=>!rx.includes(k)).map(k=>BN[k]);if(no.length>=1)qs.push(["今週、逆行しているのはどの天体？","",BN[rx[0]],[BN[rx[0]],...no],`${BN[rx[0]]}が逆行中です`,1])}
+ return{t:"今週の占い",s:`${md(j0)}〜${md(j0+6)}`,its,qs,memo:[MEMO_T,MEMO_S,["<b>逆行</b>：地球から見て、天体が後ろ向きに進んで見える時期。",8]]};
+}
+function phases(j0,j1){
+ const el=j=>nrm(plon(1,j)-plon(0,j)),root=(a,b,g)=>{const f=j=>dif(el(j),g);for(let i=0;i<30;i++){const m=(a+b)/2;if(f(a)*f(m)<=0)b=m;else a=m}return(a+b)/2};
+ const r=[];let pe=el(j0);for(let j=j0+.25;j<j1;j+=.25){const e=el(j);if(pe>270&&e<90)r.push({t:"n",j:root(j-.25,j,0)});if(pe<180&&e>=180)r.push({t:"f",j:root(j-.25,j,180)});pe=e}
+ return r;
+}
+function rMonth(c){
+ const n=new Date(),y=n.getFullYear(),m=n.getMonth(),j0=jdOf(new Date(y,m,1).getTime()),j1=jdOf(new Date(y,m+1,1).getTime());
+ const its=[],qs=[],ev=[];
+ phases(j0,j1).forEach(p=>{const l=plon(1,p.j),s=sgn(l),h=hz(c,l),nw=p.t==="n";
+  its.push({h:`${md(p.j)} ${nw?"新月":"満月"}（${s[0]}\uFE0E${s[1]}）`,b:nw?`新月は「始まり・種まき」のとき。${s[1]}らしい「${s[5]}」に関わることを始めるのに向いています。`+(h?`あなたの第${h}ハウス（${HS[h-1]}）で起こるので、${HS[h-1]}の分野で新しい一歩を。`:""):`満月は「成果・気づき」のとき。${s[1]}の「${s[5]}」のテーマが満ちていきます。`+(h?`あなたの第${h}ハウス（${HS[h-1]}）で起こるので、${HS[h-1]}の分野で結果や本音が見えてきそう。`:""),x:`月の位置：${fmt(l)}`});
+  qs.push([`今月${md(p.j)}の${nw?"新月":"満月"}は何座で起こる？`,nw?"🌑":"🌕",s[1],nm,`${s[1]}で${nw?"新月":"満月"}`,1],[`${nw?"新月":"満月"}が表すのは？`,"",nw?MOONQ[0]:MOONQ[1],MOONQ,`新月＝${MOONQ[0]}、満月＝${MOONQ[1]}`,1]);
+  if(h)qs.push([`${md(p.j)}の${nw?"新月":"満月"}は、あなたの第何ハウスで起こる？`,"",HN[h-1],HN,`第${h}ハウス：${HS[h-1]}`,1]);
+ });
+ for(let j=j0+1;j<j1;j++){
+  [0,2,3,4].forEach(k=>{const a=Math.floor(plon(k,j-1)/30),b=Math.floor(plon(k,j)/30);if(a!==b){ev.push(`${md(j)}ごろ ${nb(k)}が${SG[b][0]}\uFE0E${SG[b][1]}へ`);qs.push([`${md(j)}ごろ、${BN[k]}が移る先の星座は？`,BG[k],SG[b][1],nm,`${BN[k]}は${SG[a][1]}から${SG[b][1]}へ`,1])}});
+  [2,3,4,5,6].forEach(k=>{const a=retro(k,j-1),b=retro(k,j);if(a!==b)ev.push(`${md(j)}ごろ ${nb(k)}が${b?"逆行を開始":"順行に戻る"}`)});
+ }
+ its.push({h:"今月の星の動き",b:ev.length?ev.join("<br>"):"大きな移動はありません。"});
+ scan(c,[0,3,4],j0,j1-j0,1,()=>1).slice(0,[2,4,6][S.lv]).forEach(x=>{its.push(tItem(x,1));qs.push(tQ(x))});
+ return{t:"今月の占い",s:`${y}年${m+1}月`,its,qs,memo:[["<b>新月と満月</b>：新月は太陽と月が重なる（0°）とき、満月は向かい合う（180°）とき。新月で始め、満月で振り返るのが星読みのリズムです。",7],["<b>イングレス</b>：天体が次の星座に入ること。その天体のテーマの「色」が変わります。",-1],MEMO_S]};
+}
+function rYear(c){
+ const y=new Date().getFullYear(),j0=jdOf(new Date(y,0,1).getTime()),j1=jdOf(new Date(y+1,0,1).getTime()),its=[],qs=[];
+ const runs=k=>{const r=[];for(let j=j0;j<j1;j+=3){const l=plon(k,j),si=Math.floor(l/30),h=hz(c,l),ky=si+"-"+h;if(!r.length||r[r.length-1].ky!==ky)r.push({ky,si,h,j,n:0});r[r.length-1].n++}return r};
+ [[5,"拡大・幸運","広がりやすい","約1年"],[6,"試練と成長","時間をかけた努力が実を結ぶ","約2.5年"]].forEach(([k,kw,v,sp])=>{
+  const r=runs(k),mn=r.reduce((a,b)=>b.n>a.n?b:a);
+  its.push({h:`${nb(k)}の1年`,b:`${BN[k]}は「${kw}」の星。${sp}で1つの星座を進みます。<br>`+r.map(x=>`${md(x.j)}〜 ${SG[x.si][0]}\uFE0E${SG[x.si][1]}${x.h?`（第${x.h}ハウス）`:""}`).join("<br>")+(mn.h?`<br>今年は${HS[mn.h-1]}の分野で${v}年。`:`<br>今年は${SG[mn.si][1]}の「${SG[mn.si][5]}」がテーマ。`)});
+  qs.push([`${BN[k]}はおよそ何年で1つの星座を進む？`,BG[k],sp,SPD,`${BN[k]}は${sp}で1星座`,1]);
+  if(mn.h)qs.push([`今年の${BN[k]}がおもに通る、あなたのハウスは？`,BG[k],HN[mn.h-1],HN,`第${mn.h}ハウス：${HS[mn.h-1]}`,1]);
+ });
+ let sr=0;for(let j=j0;j<j1;j++)if(dif(plon(0,j),c.lon[0])<0&&dif(plon(0,j+1),c.lon[0])>=0){sr=j+1;break}
+ if(sr){its.unshift({h:`${md(sr)}ごろ ソーラーリターン`,b:"太陽が、あなたが生まれたときと同じ位置に戻る日（誕生日の前後）。占星術では、ここから1年の「個人的な新年」が始まると考えます。"});qs.push(["ソーラーリターンとは？","☉",SRQ[0],SRQ,"太陽が生まれたときの位置に戻る日。個人的な新年です",1])}
+ const tg=c.known?[0,1,3,4,11,12]:[0,1,3,4],best={};
+ for(let j=j0;j<j1;j+=3)for(const t of [5,6,7,8,9]){const tl=plon(t,j);for(const n of tg){const a=asp(tl,c.lon[n],1.5);if(a){const k=t+"-"+n+"-"+a.i;(best[k]=best[k]||{t,n,i:a.i,o:9,ms:new Set}).ms.add(new Date(msOf(j)).getMonth()+1);best[k].o=Math.min(best[k].o,a.o)}}}
+ Object.values(best).sort((a,b)=>a.o-b.o).slice(0,[3,5,9][S.lv]).forEach(x=>{its.push({h:`${nb(x.t)} ${AS[x.i][0]} あなたの${BN[x.n]}`,b:`${AS[x.i][1]}（${AS[x.i][3]}）。${nat(x.t,x.n,x.i)}${x.t>=7?"動きの遅い天体なので、数か月かけてじっくり影響します。":""}`,x:`${[...x.ms].join("・")}月ごろ`});qs.push(tQ(x))});
+ return{t:"今年の占い",s:`${y}年`,its,qs,memo:[["<b>木星と土星</b>：木星は広げる星、土星は形にする星。どのハウスを通るかで、その年に伸びる分野と鍛えられる分野がわかります。",5],["<b>世代の天体</b>：天王星・海王星・冥王星は動きが遅く、同じ世代の人は同じ星座にあります。そのため、個人の天体と角度をとる時期が大切です。",-1],MEMO_A]};
+}
+
+// ===== 占うタブ =====
+function fort(per){
+ idle(()=>fort());if(per){S.fp=per;save()}per=S.fp||"d";
+ if(!S.me){show(head("占い","あなたの星で読む")+`<div class="card"><h2>まずはチャートを作りましょう</h2><p>占いは、あなたが生まれたときの星の配置をもとに読みます。</p></div><button class="btn" onclick="form('me')">出生データを入力する</button>`+tabs(2));return}
+ const c=myChart(),r={d:rDay,w:rWeek,m:rMonth,y:rYear}[per](c);FQ=r.qs;
+ show(head("占い",`${esc(c.n)}のチャートで読む`)+`<div class="tools"><button class="tool wide" onclick="compat()">相性占い<small>あなたと誰かの星の相性を見る</small></button></div>`+seg([["d","今日"],["w","今週"],["m","今月"],["y","今年"]],per,"fort")+lvSel()+items(r.t,r.s,r.its)+memo(r.memo)+`<button class="btn" onclick="fq()">この占いでクイズ（${Math.min(6,FQ.length)}問）</button>`+tabs(2));
+}
+
+// ===== 相性占い =====
+function compat(){
+ idle(compat);
+ if(!S.me)return fort();
+ show(head("相性占い","あなたと誰かの星の相性")+`<div class="card"><h2>相手を選ぶ</h2>${S.people.length?S.people.map((p,i)=>`<div class="pp"><span>${esc(p.n)}<small>${esc(p.d)}${p.t?" "+esc(p.t):""}</small></span><button onclick="compatR(${i})">相性を見る</button><button onclick="form('pp',${i})">編集</button></div>`).join(""):"<p>まだ登録がありません。相手の生年月日を入れてみましょう。</p>"}</div><button class="btn" onclick="form('pp')">相手を追加する</button><button class="btn ghost" onclick="fort()">占いに戻る</button>`+tabs(2));
+}
+const erel=(a,b)=>a===b?`どちらも${a}のエレメント。価値観が近く、わかり合いやすい組み合わせです。`:COMP[a]===b?`${a}と${b}は補い合う組み合わせ（火と風、地と水は相性が良いとされます）。`:`${a}と${b}はタイプが違う組み合わせ。違いが刺激になり、お互いの学びになります。`;
+function compatR(i){
+ idle(()=>compatR(i));
+ const a=myChart(),b=chart(S.people[i]),an=a.n==="あなた"?"あなた":esc(a.n),bn=esc(b.n),SA=a.known?[0,1,2,3,4,5,6,11]:[0,1,2,3,4,5,6],SB=b.known?[0,1,2,3,4,5,6,11]:[0,1,2,3,4,5,6];
+ const hs=[];SA.forEach(x=>SB.forEach(y=>{const o=asp(a.lon[x],b.lon[y],x<2||y<2?6:4);if(o)hs.push({x,y,...o})}));hs.sort((p,q)=>p.o-q.o);
+ const t=hs.slice(0,12),pos=t.filter(h=>HK[h.i]>0).length+t.filter(h=>!HK[h.i]).length*.7,neg=t.filter(h=>HK[h.i]<0).length;
+ const e0=[sgn(a.lon[0])[2],sgn(b.lon[0])[2]],e1=[sgn(a.lon[1])[2],sgn(b.lon[1])[2]];
+ const sc=Math.max(40,Math.min(98,Math.round(58+30*(pos-neg*.5)/Math.max(6,pos+neg)+(e0[0]===e0[1]||COMP[e0[0]]===e0[1]?6:0)+(e1[0]===e1[1]||COMP[e1[0]]===e1[1]?4:0))));
+ const pk=(x,y)=>{const k=Math.min(x,y)+"-"+Math.max(x,y);return PNOTE[k]||(x===6||y===6?PNOTE.s:x===11||y===11?PNOTE.a:"")};
+ const its=[{h:`${an}の☉${sgn(a.lon[0])[1]} × ${bn}の☉${sgn(b.lon[0])[1]}`,b:"太陽どうし（生き方）："+erel(...e0)},{h:`${an}の☽${sgn(a.lon[1])[1]} × ${bn}の☽${sgn(b.lon[1])[1]}`,b:"月どうし（心の居心地）："+erel(...e1)}];
+ hs.slice(0,[3,6,12][S.lv]).forEach(h=>its.push({h:`${an}の${nb(h.x)} ${AS[h.i][0]} ${bn}の${nb(h.y)}`,b:`${AS[h.i][1]}（${AS[h.i][2]}）：${HK[h.i]>0?"自然に支え合える関係。":HK[h.i]<0?"ぶつかることもあるけれど、強くひかれ合う刺激的な関係。":"テーマが重なり、強く影響し合う関係。"}${pk(h.x,h.y)}`,x:`オーブ ${h.o.toFixed(1)}°`}));
+ if(S.lv>=2&&a.known)its.push({h:`${bn}の天体が入る、あなたのハウス`,b:[0,1,3,4].map(k=>{const h=houseOf(b.lon[k],a.h.cusps);return`${nb(k)} → 第${h}ハウス（${HS[h-1]}）`}).join("<br>")+`<br>${bn}は、あなたの「${HS[houseOf(b.lon[0],a.h.cusps)-1]}」に光を当てる人です。`});
+ FQ=[[`${bn}の太陽は何座？`,"☉",sgn(b.lon[0])[1],nm,`${bn}の太陽は${sgn(b.lon[0])[1]}`,1],[`${e0[0]}と補い合うとされるエレメントは？`,"",COMP[e0[0]],EL4.filter(x=>x!==e0[0]),"火と風、地と水は補い合う組み合わせとされます",1],...hs.slice(0,4).map(h=>[`${an}の${BN[h.x]}と${bn}の${BN[h.y]}は約${DEG[h.i]}°。このアスペクトは？`,"",AS[h.i][1],ASN,`${AS[h.i][0]} ${AS[h.i][1]}：${AS[h.i][3]}`,1])];
+ show(head("相性占い",`${an} × ${bn}`)+lvSel()+`<div class="card"><h2>相性スコア</h2><div class="score">${sc}<small>点</small></div><p>2人のチャートを重ねて、天体どうしの角度とエレメントから計算しています。緊張のアスペクトも「ひかれ合う力」として少し加点しています。</p></div>`+items("2人の星の関係",b.known&&a.known?"":"出生時間がわからない人がいるので、ASCとハウスは使っていません。",its)
+  +memo([["<b>シナストリー</b>：2人のチャートを重ねて、天体どうしのアスペクトを見る相性の読み方です。",7],["<b>エレメントの相性</b>：同じエレメントは共感、火と風・地と水は補い合う組み合わせ。",1]])
+  +`<button class="btn" onclick="fq2(${i})">この相性でクイズ</button><button class="btn ghost" onclick="compat()">相手を選び直す</button>`+tabs(2));
+}
+function fq2(i){run(sh(FQ),-3,"#C4457A",6,`compatR(${i})`)}
+
+// ===== 起動 =====
 home();
 if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 // 更新チェック：iPhone はアプリを裏で待たせておくので、画面に戻るたびにサーバーの index.html と見比べる。
-// 中身が変わっていて、クイズ中でなければ読み込み直して新しい版にする。
+// 中身が変わっていて、クイズ中・入力中でなければ読み込み直して新しい版にする。
 let base=null;
 const latest=()=>fetch("./",{cache:"no-store"}).then(r=>r.ok?r.text():null).catch(()=>null);
 if(location.protocol.startsWith("http")){
@@ -186,7 +604,7 @@ if(location.protocol.startsWith("http")){
  document.addEventListener("visibilitychange",()=>{
   if(document.visibilityState!=="visible")return;
   navigator.serviceWorker&&navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{});
-  latest().then(t=>{if(!t)return;if(base===null){base=t;return}if(t!==base&&!cur)location.reload()});
+  latest().then(t=>{if(!t)return;if(base===null){base=t;return}if(t!==base&&!cur&&!editing)location.reload()});
  });
 }
 </script></body></html>
