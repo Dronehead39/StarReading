@@ -307,3 +307,8 @@ body{position:relative;z-index:0}
 #ubg i.on{opacity:.16}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) #ubg i.on{opacity:.3}}
 :root[data-theme="dark"] #ubg i.on{opacity:.3}
+/* トップの「今日の月」 */
+.moonc{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:var(--ink);cursor:pointer;padding:12px 14px}
+.moonc .moon{width:48px;height:48px;flex:none}
+.moonc span{flex:1;min-width:0}.moonc b{display:block;font-size:16px}.moonc small{display:block;color:var(--mute);font-size:12px;line-height:1.6}
+.moonc i{font-style:normal;color:var(--mute);font-size:22px}

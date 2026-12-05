@@ -6,7 +6,7 @@ function home(){
  const wk=dueQs().length,dn=L.filter(l=>S.done[l.id]).length;
  show(`<header><div><b>星読みレッスン</b><small>${dn}/${L.length} レッスン完了</small></div><div class="stats"><span>連続 ${streakNow()}日</span><span>${S.xp} XP</span></div></header>
  ${hint?`<div class="card hint" role="note"><h2>ホーム画面に追加しよう</h2><p>アプリのように全画面で使えます。</p><ol><li>画面下（または上）の ${SHARE} 共有ボタンを押す</li><li>「ホーム画面に追加」を選ぶ</li><li>右上の「追加」を押す</li></ol><button class="btn" onclick="hideHint()">わかった</button></div>`:""}
- ${goalCard()}
+ ${moonCard()}${goalCard()}
  <div class="tools"><button class="tool wide ig" onclick="igHome()">インテグラル理論コース<small>4象限と発達段階で、自分の星を深く読む</small></button><button class="tool" onclick="kigo(0)">記号のなりたち<small>○☾＋で読み解く</small></button><button class="tool" onclick="cards()">記号カード<small>めくって覚える</small></button>${S.me?`<button class="tool wide" onclick="myQuiz('home')">マイチャートで学ぶ<small>自分の星の配置をクイズで覚えよう</small></button>`:`<button class="tool wide" onclick="chartV()">自分のチャートを作る<small>生まれた日の星の配置から学べます</small></button>`}<button class="tool wide prc" onclick="practice()">練習<small>${wk?`今日の復習 ${wk}問・`:""}弱点・ランダム復習</small></button></div>
  ${pathMap()}
  <div class="set"><button onclick="tgSnd()">効果音：${S.snd?"オン":"オフ"}</button>${vibKind()?`<button onclick="tgVib()">振動：${S.vib?"オン":"オフ"}</button><button onclick="vibTest()">振動をテスト</button>`:`<button disabled>この端末では振動を使えません</button>`}${fxSel()}<button onclick="theme()">表示を切り替え</button><button id="rs" onclick="reset()">進捗をリセット</button></div>`+tabs(0));
@@ -78,6 +78,20 @@ function ugScroll(){
  let c="";const H=(typeof innerHeight==="number"?innerHeight:800)*.5;document.querySelectorAll("[data-ug]").forEach(e=>{try{if(e.getBoundingClientRect().top<H)c=e.dataset.ug}catch(x){}});
  const f=document.querySelector("[data-ug]");ugSet(c||f&&f.dataset&&f.dataset.ug||"");
 }
+// ----- トップの「今日の月」：月の形・月齢・月の星座・次の新月と満月（astronomy-engine。10分ごとに計算し直す）-----
+let MN=null;
+function moonNow(){
+ const now=Date.now();if(MN&&now-MN.t<6e5)return MN;
+ const j=jdOf(now),e=elong(j),last=lun(j-31,j,[0]).pop(),nw=lun(j,j+31,[0])[0],fl=lun(j,j+31,[4])[0];
+ return MN={t:now,e,age:last?j-last.j:e/360*29.53,sg:sgn(plon(1,j)),nw:nw&&nw.j,fl:fl&&fl.j};
+}
+function moonCard(){
+ let m;try{m=moonNow()}catch(e){return""}
+ const ph=PHN[Math.floor((m.e+22.5)/45)%8],dt=j=>j?hm(j):"—";
+ return`<button class="card moonc" onclick="moonGo()" aria-label="今日の月：月齢${m.age.toFixed(1)}、${ph}、月は${m.sg[1]}。くわしく見る">${moonImg(m.e/360)}<span><b>月齢 ${m.age.toFixed(1)}・${ph}</b><small>月は${m.sg[0]}︎${m.sg[1]}にいます</small><small>次の新月 ${dt(m.nw)}　満月 ${dt(m.fl)}</small></span><i aria-hidden="true">›</i></button>`;
+}
+// タップ：出生データがあれば占いタブの「月齢周期」、なければ「月の満ち欠け」のレッスンへ
+function moonGo(){if(S.me){S.ep="l";save();fort("e")}else intro(LX("moon-phase"))}
 function lockMsg(){haptic("tap");toast("前のレッスンを終えると開きます")}
 function toast(t,ms){let e=document.getElementById("toast");if(!e){document.body.insertAdjacentHTML("beforeend",'<div id="toast" role="status" aria-live="polite"></div>');e=document.getElementById("toast")}e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),ms||1800)}
 function theme(){const n=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=n;S.theme=n;save()}

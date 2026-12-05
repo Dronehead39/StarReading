@@ -13,7 +13,7 @@ global.navigator={userAgent:"iPhone",platform:"",maxTouchPoints:5};global.matchM
 global.Astronomy=require(path.join(root,"lib/astronomy.browser.min.js"));
 // fetch はディスク上のファイルを返す（integral/*.json の読み込み用）
 global.fetch=u=>{try{const t=fs.readFileSync(path.join(root,u),"utf8");return Promise.resolve({ok:true,json:()=>Promise.resolve(JSON.parse(t)),text:()=>Promise.resolve(t)})}catch(e){return Promise.resolve({ok:false})}};
-const make=()=>new Function(js+`;return{get S(){return S},set S(v){S=v},get IG(){return IG},IGP,home,chartV,fort,compat,compatR,entry,saveP,kigo,cards,flip,fcNext,glyphQuiz,myQs,myChart,myQuizGo,haptic,sparkle,celebrate,aurora,setLv,setQd,setIgp,sky3d,set3d,info3,V3,setEp,eraData,intro,start,dueQs,L:()=>L,migrate,COURSE:()=>COURSE,lockMsg,steps,nodeIntro,nodeQuiz,setGoal,todayXP,streakNow,practice,weakRev,randRev,weakQs,RDP,get RD(){return RD},igHome,igPlace,igUnit,igQuiz,igSet,run,pick,ask,cur:()=>cur,FQ:()=>FQ,fq,fq2,myQuiz,review,allQs,chart,explain,rDay,rWeek,rMonth,rYear,fail}`)();
+const make=()=>new Function(js+`;return{get S(){return S},set S(v){S=v},get IG(){return IG},IGP,home,chartV,fort,compat,compatR,entry,saveP,kigo,cards,flip,fcNext,glyphQuiz,myQs,myChart,myQuizGo,moonGo,haptic,sparkle,celebrate,aurora,setLv,setQd,setIgp,sky3d,set3d,info3,V3,setEp,eraData,intro,start,dueQs,L:()=>L,migrate,COURSE:()=>COURSE,lockMsg,steps,nodeIntro,nodeQuiz,setGoal,todayXP,streakNow,practice,weakRev,randRev,weakQs,RDP,get RD(){return RD},igHome,igPlace,igUnit,igQuiz,igSet,run,pick,ask,cur:()=>cur,FQ:()=>FQ,fq,fq2,myQuiz,review,allQs,chart,explain,rDay,rWeek,rMonth,rYear,fail}`)();
 
 const out=()=>APP.innerHTML;const bad=h=>/undefined|NaN|\[object|\{[AB]\}/.test(h)?h.match(/.{0,60}(undefined|NaN|\[object|\{[AB]\}).{0,40}/)[0]:null;
 // onclick="名前(...)" の名前が、ボタンや document に元からある名前（form など）と同じだと、
@@ -108,6 +108,9 @@ await run.RDP;{const R=run.RD;if(!R)ng("読み物（learn/reads.json）が読み
   if(FX.length)ng("視差効果を減らす設定なのに演出が出る",FX.join());run.home();if(!/しずかになっています/.test(out()))ng("端末の設定で しずか になっていることが表示されない");global.matchMedia=mm;
   run.sparkle({getBoundingClientRect:()=>({left:0,top:0,width:10,height:10})},3);if(!FX.length)ng("はなやかなのに正解の星が出ない");FX.length=0}
  {const css=fs.readFileSync(path.join(root,"css/app.css"),"utf8");if(!/\[data-calm="1"\] \*[^{]*\{animation:none!important;transition:none!important/.test(css))ng("しずかのとき、すべてのアニメーションを止める CSS がない")}
+ // トップの今日の月：月齢・月の星座・次の新月と満月。タップで月齢周期（出生データがなければ月の満ち欠けのレッスン）
+ {run.home();const o=out();if(!/月齢 \d+\.\d/.test(o)||!/次の新月 \d+月\d+日 \d\d:\d\d/.test(o)||!/満月 \d+月\d+日/.test(o)||!/月は.+にいます/.test(o))ng("トップに今日の月が出ない");
+  const keep=run.S.me;run.S.me=null;run.moonGo();if(!/月の満ち欠け/.test(out()))ng("出生データがないとき、月の満ち欠けのレッスンへ行かない");run.S.me=people[0];run.moonGo();if(!/月齢周期/.test(out()))ng("今日の月から月齢周期へ行かない");run.S.me=keep;run.S.fp="d"}
  run.home();chk("home-empty");run.chartV();chk("chart-empty");run.fort();chk("fort-empty");
  for(const me of people){run.S.me=me;run.S.people=people.filter(p=>p!==me);
   for(const lv of [0,1,2]){run.setLv(lv);run.chartV();chk(me.n+" chart lv"+lv);run.S.minor=!run.S.minor;run.chartV();chk(me.n+" chart minor lv"+lv);

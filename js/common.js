@@ -105,6 +105,9 @@ function vibTest(){
  toast(v==="native"||v==="vibrate"?"振動しましたか？ 感じない場合は、端末の設定で振動がオンになっているか確かめてください":v==="ios"?"振動しない場合：iOS 18 より前の iPhone か、設定 →「サウンドと触覚」→「システムの触覚」がオフの可能性があります":"この端末では振動を使えません",5000);
 }
 // 月の満ち欠け（連続学習日数で1段階ずつ進む。8段階）
+// いまの月の形（t：新月0 → 満月0.5 → 新月1。太陽と月の角度 ÷ 360）
+const moonPath=t=>{const c=Math.cos(t*6.283),rx=Math.abs(c)*20,s=t<=.5?1:-1;return`M30 10 A20 20 0 0 ${s>0?1:0} 30 50 A${rx.toFixed(2)} 20 0 0 ${(c<0?1:0)^(s>0?0:1)} 30 10Z`};
+const moonImg=t=>`<svg class="moon" viewBox="0 0 60 60" role="img" aria-label="いまの月の形"><circle cx="30" cy="30" r="20" fill="#2A2550"/><path fill="#FFF3C4" d="${moonPath(t)}"/></svg>`;
 function moonSvg(n,anim){
  const ph=k=>{const t=(k%8)/8,c=Math.cos(t*6.283);return{rx:Math.abs(c)*20,lit:t<=.5?1:-1,big:c<0}};
  const a=ph(n-1),b=ph(n),d=(p)=>{const s=p.lit;return`M30 10 A20 20 0 0 ${s>0?1:0} 30 50 A${p.rx.toFixed(2)} 20 0 0 ${(p.big?1:0)^(s>0?0:1)} 30 10Z`};
