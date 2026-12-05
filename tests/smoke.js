@@ -3,10 +3,10 @@
 const fs=require("fs");const html=fs.readFileSync(process.argv[2],"utf8");const js=html.split("<script>")[1].split("</script>")[0];
 const els={};const el=id=>els[id]||(els[id]={value:"",checked:false,textContent:"",dataset:{},classList:{add(){}},focus(){},style:{},innerHTML:""});
 const store={};
-global.document={getElementById:id=>id==="app"?APP:el(id),documentElement:{dataset:{}},addEventListener(){},querySelectorAll:()=>[{classList:{add(){}},click(){}},{classList:{add(){}}},{classList:{add(){}}},{classList:{add(){}}}],querySelector:()=>({style:{},focus(){},textContent:""}),visibilityState:"visible"};
+global.document={body:{insertAdjacentHTML(){}},getElementById:id=>id==="app"?APP:el(id),documentElement:{dataset:{}},addEventListener(){},querySelectorAll:()=>[{classList:{add(){}},click(){}},{classList:{add(){}}},{classList:{add(){}}},{classList:{add(){}}}],querySelector:()=>({style:{},focus(){},textContent:""}),visibilityState:"visible"};
 const APP={innerHTML:""};global.localStorage={getItem:k=>store[k]??null,setItem:(k,v)=>store[k]=v};
 global.navigator={userAgent:"iPhone",platform:"",maxTouchPoints:5};global.matchMedia=()=>({matches:false});global.scrollTo=()=>{};global.addEventListener=()=>{};global.location={protocol:"file:"};
-const run=new Function(js+`;return{get S(){return S},set S(v){S=v},home,chartV,fort,compat,compatR,entry,saveP,myQs,myChart,setLv,run,pick,ask,cur:()=>cur,FQ:()=>FQ,fq,fq2,myQuiz,review,chart,explain,rDay,rWeek,rMonth,rYear}`)();
+const run=new Function(js+`;return{get S(){return S},set S(v){S=v},home,chartV,fort,compat,compatR,entry,saveP,kigo,cards,flip,fcNext,glyphQuiz,myQs,myChart,setLv,run,pick,ask,cur:()=>cur,FQ:()=>FQ,fq,fq2,myQuiz,review,chart,explain,rDay,rWeek,rMonth,rYear}`)();
 const out=()=>APP.innerHTML;const bad=h=>/undefined|NaN|\[object/.test(h)?h.match(/.{0,60}(undefined|NaN|\[object).{0,40}/)[0]:null;
 // onclick="名前(...)" の名前が、ボタンや document に元からある名前（form など）と同じだと、
 // ブラウザはそちらを先に見つけてしまい、押しても関数が呼ばれない。tests/builtin-names.txt は Chrome から取った一覧。
@@ -29,6 +29,7 @@ for(const me of people){run.S.me=me;run.S.people=people.filter(p=>p!==me);
  if(!/クイズ完了/.test(out())){fails++;console.log("NG quiz did not finish")}
  run.fort("d");run.fq();chk("fq");
 }
+for(let i=0;i<11;i++){run.kigo(i);chk("kigo"+i)}run.cards();chk("cards");for(let i=0;i<30;i++){run.flip();chk("flip");run.fcNext(i%5?1:0);chk("fcNext")}if(!/記号カード完了/.test(out())){fails++;console.log("NG cards did not finish")}run.glyphQuiz();chk("glyphQuiz");
 run.entry("me");chk("entry");run.entry("pp");chk("entry-pp");
 console.log("onclick で使う関数:",[...seen].sort().join(" "));
 console.log("checked; fails =",fails);
