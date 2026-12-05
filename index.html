@@ -132,6 +132,50 @@ header small{color:var(--mute);font-size:12px}
 .pp span{flex:1;font-weight:700}
 .pp small{display:block;color:var(--mute);font-weight:500;font-size:12px}
 .pp button{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:inherit;font-size:13px;font-weight:700;padding:8px 10px;cursor:pointer}
+.acc{background:var(--card);border:2px solid var(--line);border-radius:18px;margin-bottom:12px;overflow:hidden}
+.acc summary{list-style:none;cursor:pointer;padding:14px 16px;font-weight:900;font-size:17px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary::after{content:"＋";color:var(--mute);font-weight:700}
+.acc[open] summary::after{content:"−"}
+.accb{padding:0 16px 14px}
+.accb h3{margin:14px 0 4px;font-size:15px}
+.accb>.it:first-child{border-top:0}
+.sum p{color:var(--ink);font-size:14px;line-height:1.75;margin:0 0 8px;padding-left:1.2em;text-indent:-1.2em}
+.sum p::before{content:"✦ ";color:var(--ac)}
+.tap{cursor:pointer;border-radius:8px}
+.tap:active{background:var(--bg)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.st{font-size:11px;border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-left:4px;color:var(--mute);font-weight:700;white-space:nowrap}
+.in{display:inline!important;font-size:inherit!important}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}
+.chips span{font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;color:#fff}
+.mxw{overflow-x:auto;margin:8px 0}
+.mx{border-collapse:collapse;font-size:13px}
+.mx th{font-weight:700;color:var(--mute);min-width:26px;height:26px;text-align:center;font-family:"Hiragino Sans",sans-serif}
+.mx td{min-width:26px;height:26px;border:1px solid var(--line);text-align:center;padding:0}
+.mx button{width:100%;height:26px;border:0;background:none;font-size:15px;font-weight:900;cursor:pointer;padding:0;font-family:"Hiragino Sans",sans-serif}
+.band{border-left:6px solid var(--b);padding:6px 0 6px 10px;margin:12px 0}
+.band>b{display:block}
+.band>small{display:block;color:var(--mute);font-size:12px;margin-bottom:4px}
+.hrow{display:flex;justify-content:space-between;gap:8px;padding:5px 0 5px 8px;font-size:14px;border-left:3px solid var(--ink);margin:3px 0}
+.hrow.suc{border-left:2px solid var(--mute)}
+.hrow.cad{border-left:1px dashed var(--mute)}
+.hrow em{font-style:normal;color:var(--mute);font-size:12px}
+.hrow.empty{opacity:.45}
+.hemi{display:flex;gap:12px;align-items:center;margin:6px 0 10px;font-size:14px}
+.hemi svg{width:120px;height:120px;flex:none}
+.hemi small{display:block;color:var(--mute);font-size:12px;margin-top:4px}
+.hemi .hq{font-size:16px;font-weight:900;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.hemi .hl2{font-size:9px;font-weight:700;fill:var(--mute);text-anchor:middle;dominant-baseline:central}
+.card p.lg,.accb p.lg{font-size:12px;color:var(--mute);line-height:1.7;margin:4px 0 8px}
+.hlc{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:700;padding:4px 6px 6px}
+.hlc[hidden]{display:none}
+.hlc button{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:inherit;font-size:12px;padding:4px 8px;cursor:pointer;flex:none}
+.al{stroke-linecap:round;opacity:.8;transition:opacity .2s}
+.al.hm{stroke:#4A90D9}.al.tn{stroke:#D9534F}.al.fu{stroke:#D4A017}.al.mn{stroke:#8A93A6;stroke-dasharray:3 3}
+svg.dim .al{opacity:.08}
+svg.dim .al.hi{opacity:1;stroke-width:3.4px}
+.ca{stroke:var(--ink);stroke-width:2.2}.cs{stroke:var(--mute);stroke-width:1.2}.cc{stroke:var(--mute);stroke-width:.8;stroke-dasharray:3 3}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head>
 <body><div id="app"></div>
@@ -274,7 +318,7 @@ const pts=c=>c.known?[0,1,2,3,4,5,6,7,8,9,11,12]:[0,1,2,3,4,5,6,7,8,9];
 const hz=(c,l)=>c.known?houseOf(l,c.h.cusps):0;
 
 // ===== 保存データ =====
-let S={done:{},xp:0,streak:0,last:"",weak:{},theme:"",snd:true,lv:0,fp:"d",me:null,people:[]};
+let S={done:{},xp:0,streak:0,last:"",weak:{},theme:"",snd:true,lv:0,fp:"d",me:null,people:[],minor:false};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem("hoshi2")||"{}"))}catch(e){}
 const save=()=>{try{localStorage.setItem("hoshi2",JSON.stringify(S))}catch(e){}};
 const sh=a=>[...a].sort(()=>Math.random()-.5);
@@ -414,61 +458,149 @@ function saveP(kind,i){
 }
 function delP(i){const b=document.getElementById("dl");if(!b.dataset.ok){b.dataset.ok=1;b.textContent="もう一度押すと削除します";return}S.people.splice(i,1);save();compat()}
 
-// ===== チャートの図 =====
-function wheel(c){
- const base=c.known?c.h.asc:0,P=(l,r)=>{const t=(180+l-base)*R;return`x="${(r*Math.cos(t)).toFixed(1)}" y="${(-r*Math.sin(t)).toFixed(1)}"`},
-  ln=(l1,r1,l2,r2,cl)=>{const a=(180+l1-base)*R,b=(180+l2-base)*R;return`<line x1="${(r1*Math.cos(a)).toFixed(1)}" y1="${(-r1*Math.sin(a)).toFixed(1)}" x2="${(r2*Math.cos(b)).toFixed(1)}" y2="${(-r2*Math.sin(b)).toFixed(1)}" class="${cl}"/>`};
- let s=`<svg viewBox="-170 -170 340 340" role="img" aria-label="あなたのホロスコープの図"><circle r="166" class="w0"/><circle r="140" class="w1"/><circle r="64" class="w1"/>`;
- for(let i=0;i<12;i++)s+=ln(i*30,140,i*30,166,"w1")+`<text ${P(i*30+15,153)} class="sg" style="fill:${ECOL[SG[i][2]]}">${SG[i][0]}\uFE0E</text>`;
- if(c.known){
-  c.h.cusps.forEach((l,i)=>{const ax=i%3===0;s+=ln(l,64,l,ax?166:140,ax?"w2":"w1")+`<text ${P(l+nrm(c.h.cusps[(i+1)%12]-l)/2,73)} class="hn">${i+1}</text>`});
-  s+=`<text ${P(c.h.asc+5,128)} class="ax">AC</text><text ${P(c.h.mc+5,128)} class="ax">MC</text>`;
+// ===== アスペクトの分類（メジャー＋マイナー）=====
+// i: 0〜4 はメジャー（AS の順）、5〜8 はマイナー（MINA の順）
+const MINA=[["⚺","セミセクスタイル","30°","小さな調整",30,2],["∠","セミスクエア","45°","小さな摩擦",45,2],["⚼","セスキコードレート","135°","もどかしさ",135,2],["⚻","クインカンクス","150°","調整・ずれ",150,3]];
+const AX=i=>i<5?AS[i]:MINA[i-5];
+const GRP=i=>i>4?"mn":HK[i]>0?"hm":HK[i]<0?"tn":"fu";
+const GNAME={hm:"調和",tn:"緊張",fu:"融合",mn:"マイナー"},GCOL={hm:"#4A90D9",tn:"#D9534F",fu:"#D4A017",mn:"#8A93A6"};
+const GVERB={hm:"協力し合います",tn:"せめぎ合い、成長の原動力になります",fu:"一体となって働きます",mn:"小さく影響し合います"};
+const STR=o=>o<1?"強":o<3?"中":"弱";
+// ハウスの3つのテーマ帯（個人・他者・社会）
+const BAND=["#6CCFAE","#F29BB8","#AE9BEF"],BANDN=[["個人の領域","1〜4室：自分・お金・コミュニケーション・家庭"],["他者との領域","5〜8室：恋愛・日々の仕事・パートナー・共有"],["社会・普遍の領域","9〜12室：学び・社会・仲間・無意識"]];
+// 天体どうし（＋ASC・MC）のアスペクトを全部。オーブが小さい順。
+function allAsp(c){
+ const ks=pts(c),r=[];
+ for(let a=0;a<ks.length;a++)for(let b=a+1;b<ks.length;b++){
+  const x=ks[a],y=ks[b];if(x>=11&&y>=11)continue;
+  const d=Math.abs(dif(c.lon[x],c.lon[y]));let best=null;
+  DEG.forEach((g,i)=>{const o=Math.abs(d-g);if(o<=ORB[i]-(y>=11?3:0)&&(!best||o<best.o))best={i,o}});
+  if(!best)MINA.forEach((m,j)=>{const o=Math.abs(d-m[4]);if(o<=m[5]&&(!best||o<best.o))best={i:5+j,o}});
+  if(best)r.push({x,y,d,...best,id:x+"-"+y});
  }
- if(S.lv>=1)natAsp(c).forEach(a=>{if(HK[a.i])s+=ln(c.lon[a.x],64,c.lon[a.y],64,HK[a.i]>0?"ah":"at")});
- const ps=c.P.slice(0,S.lv>=2?11:10).map(x=>({...x,d:x.l})).sort((a,b)=>a.l-b.l);
- for(let it=0;it<12;it++)for(let i=0;i<ps.length;i++){const a=ps[i],b=ps[(i+1)%ps.length],g=nrm(b.d-a.d);if(g<10){a.d-=(10-g)/2;b.d+=(10-g)/2}}
- ps.forEach(p=>{s+=ln(p.l,140,p.l,131,"w3")+`<text ${P(p.d,114)} class="pg">${BG[p.k]}\uFE0E</text>`+(p.r?`<text ${P(p.d,99)} class="rx">R</text>`:"")});
- return s+"</svg>";
+ return r.sort((p,q)=>p.o-q.o);
+}
+// 主要な形（ステリウム・グランドトライン・Tスクエア・グランドクロス・ヨッド）
+function patterns(c){
+ const A=allAsp(c).filter(a=>a.y<10),has=(x,y,i)=>A.some(a=>a.x===Math.min(x,y)&&a.y===Math.max(x,y)&&a.i===i),id=(x,y)=>Math.min(x,y)+"-"+Math.max(x,y),r=[],seen=new Set;
+ const add=(k,p)=>{if(!seen.has(k)){seen.add(k);r.push(p)}},P=[...Array(10).keys()];
+ const pairIds=ks=>{const o=[];ks.forEach((x,i)=>ks.slice(i+1).forEach(y=>{if(A.some(a=>a.id===id(x,y)))o.push(id(x,y))}));return o};
+ const bySign={};P.forEach(k=>{const s=Math.floor(c.lon[k]/30);(bySign[s]=bySign[s]||[]).push(k)});
+ Object.entries(bySign).forEach(([s,ks])=>{if(ks.length>=3)add("st"+s,{n:"ステリウム",t:`${SG[s][1]}に ${ks.map(k=>BN[k]).join("・")}`,b:`3つ以上の天体が1つの星座に集まる形。${SG[s][1]}のテーマ「${SG[s][5]}」が人生の大きな柱になります。`,ids:pairIds(ks)})});
+ if(c.known){const byH={};P.forEach(k=>{(byH[c.P[k].h]=byH[c.P[k].h]||[]).push(k)});Object.entries(byH).forEach(([h,ks])=>{if(ks.length>=3)add("sh"+h,{n:"ハウスのステリウム",t:`第${h}ハウスに ${ks.map(k=>BN[k]).join("・")}`,b:`3つ以上の天体が同じハウスに集まる形。「${HS[h-1]}」の分野に、人生のエネルギーが集中しやすい配置です。`,ids:pairIds(ks)})})}
+ for(const a of P)for(const b of P)for(const d of P){
+  if(!(a<b&&b<d))continue;
+  if(has(a,b,3)&&has(b,d,3)&&has(a,d,3)){const e=sgn(c.lon[a])[2];add("gt"+[a,b,d],{n:"グランドトライン",t:`${BN[a]}・${BN[b]}・${BN[d]}（${e}）`,b:"3つの天体が120°ずつ正三角形を作る形。才能が自然に流れる一方、楽に流れすぎて努力を忘れやすい面も。",ids:[id(a,b),id(b,d),id(a,d)]})}
+ }
+ for(const a of P)for(const b of P){if(!(a<b)||!has(a,b,4))continue;
+  for(const t of P){if(t===a||t===b)continue;
+   if(has(a,t,2)&&has(b,t,2)){
+    const q=P.find(u=>u!==t&&has(u,t,4)&&has(a,u,2)&&has(b,u,2));
+    if(q!=null){const k=[a,b,t,q].sort().join();add("gc"+k,{n:"グランドクロス",t:[a,b,t,q].map(k=>BN[k]).join("・"),b:"2組のオポジションが十字を作る形。四方から引っぱられる強い緊張が、粘り強さと行動力を鍛えます。",ids:[id(a,b),id(t,q),id(a,t),id(b,t),id(a,q),id(b,q)]})}
+    else add("ts"+[a,b,t],{n:"Tスクエア",t:`${BN[a]}☍${BN[b]}、頂点は${BN[t]}`,b:`オポジションの2天体が、どちらも${BN[t]}と90°をとる形。頂点の${BN[t]}（${TH[t]}）が、エネルギーの出口であり課題になります。`,ids:[id(a,b),id(a,t),id(b,t)]});
+   }}}
+ for(const a of P)for(const b of P){if(!(a<b)||!has(a,b,1))continue;
+  for(const t of P)if(t!==a&&t!==b&&has(a,t,8)&&has(b,t,8))add("yd"+[a,b,t],{n:"ヨッド（神の指）",t:`${BN[a]}・${BN[b]}、頂点は${BN[t]}`,b:`セクスタイルの2天体が、どちらも${BN[t]}と150°をとる細長い三角形。頂点の${BN[t]}に「調整し続けることで見つかる特別な役割」があるとされます。（150°はマイナーアスペクトなので、線を見るにはマイナー表示をオンに）`,ids:[id(a,b),id(a,t),id(b,t)]})}
+ return r;
 }
 
-// ===== チャートタブ（レベル別の説明）=====
+// ===== チャートの図 =====
+function wheel(c){
+ const base=c.known?c.h.asc:0,ang=l=>(180+l-base)*R,X=(l,r)=>(r*Math.cos(ang(l))).toFixed(1),Y=(l,r)=>(-r*Math.sin(ang(l))).toFixed(1),P=(l,r)=>`x="${X(l,r)}" y="${Y(l,r)}"`,
+  ln=(l1,r1,l2,r2,cl,ex="")=>`<line x1="${X(l1,r1)}" y1="${Y(l1,r1)}" x2="${X(l2,r2)}" y2="${Y(l2,r2)}" class="${cl}" ${ex}/>`,
+  sec=(l1,l2,r1,r2)=>{const lg=nrm(l2-l1)>180?1:0;return`M${X(l1,r2)} ${Y(l1,r2)}A${r2} ${r2} 0 ${lg} 0 ${X(l2,r2)} ${Y(l2,r2)}L${X(l2,r1)} ${Y(l2,r1)}A${r1} ${r1} 0 ${lg} 1 ${X(l1,r1)} ${Y(l1,r1)}Z`};
+ let s=`<svg viewBox="-170 -170 340 340" role="img" aria-label="${esc(c.n)}のホロスコープの図"><circle r="166" class="w0"/>`;
+ if(c.known)c.h.cusps.forEach((l,i)=>{const occ=c.P.slice(0,10).some(p=>p.h===i+1);s+=`<path d="${sec(l,c.h.cusps[(i+1)%12],64,140)}" fill="${BAND[Math.floor(i/4)]}" fill-opacity="${occ?.32:.07}"/>`});
+ s+=`<circle r="140" class="w1"/><circle r="64" class="w1"/>`;
+ for(let i=0;i<12;i++)s+=ln(i*30,140,i*30,166,"w1")+`<text ${P(i*30+15,153)} class="sg" style="fill:${ECOL[SG[i][2]]}">${SG[i][0]}︎</text>`;
+ if(c.known){
+  c.h.cusps.forEach((l,i)=>{const t=i%3;s+=ln(l,64,l,t?140:166,["ca","cs","cc"][t])+`<text ${P(l+nrm(c.h.cusps[(i+1)%12]-l)/2,74)} class="hn">${i+1}</text>`});
+  s+=`<text ${P(c.h.asc+5,128)} class="ax">AC</text><text ${P(c.h.mc+5,128)} class="ax">MC</text>`;
+ }
+ allAsp(c).forEach(a=>{if(a.i>4&&!S.minor)return;const w=Math.max(.6,Math.min(2.6,2.6-a.o*.3)).toFixed(2);s+=ln(c.lon[a.x],64,c.lon[a.y],64,"al "+GRP(a.i),`id="al${a.id}" stroke-width="${w}"`)});
+ const ps=c.P.slice(0,S.lv>=2?11:10).map(x=>({...x,d:x.l})).sort((a,b)=>a.l-b.l);
+ for(let it=0;it<12;it++)for(let i=0;i<ps.length;i++){const a=ps[i],b=ps[(i+1)%ps.length],g=nrm(b.d-a.d);if(g<10){a.d-=(10-g)/2;b.d+=(10-g)/2}}
+ ps.forEach(p=>{s+=ln(p.l,140,p.l,131,"w3")+`<text ${P(p.d,114)} class="pg">${BG[p.k]}︎</text>`+(p.r?`<text ${P(p.d,99)} class="rx">R</text>`:"")});
+ return s+"</svg>";
+}
+// 図の線のハイライト（リストやマトリクスをタップしたとき）
+let HLBACK=null;
+function hl(ids,label,from){
+ const sv=document.querySelector(".wheel svg"),cap=document.getElementById("hlc");if(!sv||!cap)return;
+ sv.querySelectorAll(".al.hi").forEach(e=>e.classList.remove("hi"));
+ const list=ids?ids.split(","):[];list.forEach(i=>{const e=document.getElementById("al"+i);if(e)e.classList.add("hi")});
+ sv.classList.toggle("dim",list.length>0);cap.hidden=!list.length;
+ if(list.length){cap.querySelector("span").textContent="図で表示中："+label;HLBACK=from||null;document.querySelector(".wheel").scrollIntoView({behavior:"smooth",block:"start"})}
+}
+function hlBack(){const e=HLBACK&&document.getElementById(HLBACK);hl("");if(e)e.scrollIntoView({behavior:"smooth",block:"center"})}
+function tgMinor(){S.minor=!S.minor;save();ACC["a-as"]=true;again()}
+
+// ===== チャートタブ（要約 → 折りたたみの詳細。中身はレベルで変わる）=====
+const ACC={};
+function accT(e){ACC[e.id]=e.open}
+const acc=(id,title,body,open)=>`<details class="acc" id="${id}" ${(ACC[id]??open)?"open":""} ontoggle="accT(this)"><summary>${title}</summary><div class="accb">${body}</div></details>`;
 function chartV(){
  idle(chartV);
  if(!S.me){show(head("マイチャート","生まれた瞬間の星の配置")+`<div class="card"><h2>あなたのホロスコープを作ろう</h2><p>生年月日・出生時間・出生地から、生まれた瞬間の星の配置（ネイタルチャート）を計算します。一度入力すれば保存され、学習と占いに使われます。</p></div><button class="btn" onclick="entry('me')">出生データを入力する</button>`+tabs(1));return}
  const c=myChart(),p=S.me;
- show(head("マイチャート",`${esc(c.n)}・${p.d.replace(/-/g,"/")} ${p.t||"（時間不明）"}・${p.p>=0?PF[p.p][0]:"その他"}`)+lvSel()+`<div class="card wheel">${wheel(c)}</div>`+explain(c)+`<button class="btn" onclick="myQuiz()">自分のチャートでクイズ</button><button class="btn ghost" onclick="entry('me')">出生データを編集</button>`+tabs(1));
+ show(head("マイチャート",`${esc(c.n)}・${p.d.replace(/-/g,"/")} ${p.t||"（時間不明）"}・${p.p>=0?PF[p.p][0]:"その他"}`)+lvSel()+`<div class="card wheel"><div class="hlc" id="hlc" hidden><span></span><button onclick="hlBack()">解除して戻る</button></div>${wheel(c)}</div>`+explain(c)+`<button class="btn" onclick="myQuiz()">自分のチャートでクイズ</button><button class="btn ghost" onclick="entry('me')">出生データを編集</button>`+tabs(1));
+}
+function counts(c){
+ const ec={},mc={};for(let k=0;k<10;k++){const x=sgn(c.lon[k]);ec[x[2]]=(ec[x[2]]||0)+1;mc[x[3]]=(mc[x[3]]||0)+1}
+ const te=EL4.reduce((a,b)=>(ec[b]||0)>(ec[a]||0)?b:a),tm=["活動","固定","柔軟"].reduce((a,b)=>(mc[b]||0)>(mc[a]||0)?b:a);
+ let q=[0,0,0,0];if(c.known)for(let k=0;k<10;k++)q[Math.floor((c.P[k].h-1)/3)]++;
+ return{ec,mc,te,tm,q,N:q[0]+q[1],So:q[2]+q[3],E:q[0]+q[3],W:q[1]+q[2]};
+}
+// 最初に読む3〜5行の要約。どの配置から言えるのか（→ の左）を必ず書く。
+function summary(c){
+ const s=k=>sgn(c.lon[k]),n=counts(c),r=[];
+ r.push(`太陽が${s(0)[1]}、月が${s(1)[1]}${c.known?`、ASCが${s(11)[1]}`:""} → 生き方は「${s(0)[5]}」、心は「${s(1)[5]}」${c.known?`、第一印象は「${s(11)[5]}」`:""}がキーワード。`);
+ r.push(`${n.te}のエレメントに${n.ec[n.te]}天体、${n.tm}宮に${n.mc[n.tm]}天体 → ${EDESC[n.te]}を、${MDESC[n.tm]}で使うタイプ。`);
+ if(c.known){const ns=n.So-n.N,ew=n.E-n.W;
+  if(Math.max(Math.abs(ns),Math.abs(ew))>=4)r.push(Math.abs(ns)>=Math.abs(ew)?(ns>0?`天体が南半球（7〜12室）に${n.So}つ集中 → 人との関わりや社会の中で自分が育つタイプ。`:`天体が北半球（1〜6室）に${n.N}つ集中 → 自分の内面や身近な暮らしを土台に育つタイプ。`):(ew>0?`天体が東半球（ASC側）に${n.E}つ集中 → 自分の意志で道を切り開くタイプ。`:`天体が西半球（DSC側）に${n.W}つ集中 → 人との出会いが道を開くタイプ。`));
+ }
+ const a=allAsp(c).find(a=>a.i<5&&a.y<10);
+ if(a)r.push(`いちばん強いアスペクトは${BN[a.x]}${AX(a.i)[0]}${BN[a.y]}（${AX(a.i)[1]}・オーブ${a.o.toFixed(1)}°） → ${TH[a.x]}と${TH[a.y]}が${GVERB[GRP(a.i)]}。`);
+ const p=patterns(c)[0];if(p)r.push(`${p.n}（${p.t}）を持つチャート → 詳しくは「全体のパターン」へ。`);
+ return r.slice(0,5);
+}
+function hemi(c,n){
+ const q=n.q,f=v=>`fill-opacity="${(.08+v/10*.9).toFixed(2)}"`,pos=[[-30,22],[30,22],[30,-22],[-30,-22]];
+ return`<div class="hemi"><svg viewBox="-60 -60 120 120" role="img" aria-label="半球ごとの天体の数"><path d="M-50 0A50 50 0 0 0 0 50L0 0Z" fill="var(--ac)" ${f(q[0])}/><path d="M0 50A50 50 0 0 0 50 0L0 0Z" fill="var(--ac)" ${f(q[1])}/><path d="M50 0A50 50 0 0 0 0 -50L0 0Z" fill="var(--ac)" ${f(q[2])}/><path d="M0 -50A50 50 0 0 0 -50 0L0 0Z" fill="var(--ac)" ${f(q[3])}/><circle r="50" fill="none" class="w2"/><line x1="-56" y1="0" x2="56" y2="0" class="w2"/><line x1="0" y1="-56" x2="0" y2="56" class="w3"/>${q.map((v,i)=>`<text x="${pos[i][0]}" y="${pos[i][1]}" class="hq">${v}</text>`).join("")}<text x="0" y="-55" class="hl2">南</text><text x="0" y="57" class="hl2">北</text><text x="-57" y="-7" class="hl2">東</text><text x="57" y="-7" class="hl2">西</text></svg><div><b>南 ${n.So}・北 ${n.N}</b><br><b>東 ${n.E}・西 ${n.W}</b><small>南＝7〜12室（図の上半分）、東＝ASC側（図の左半分）。数字はそこにある天体の数。濃いところほど多い。</small></div></div>`;
 }
 function explain(c){
- const s=k=>sgn(c.lon[k]),lv=S.lv,note=[];
+ const s=k=>sgn(c.lon[k]),lv=S.lv,note=[],n=counts(c),row=(a,b)=>`<div class="row"><span>${a}</span><span>${b}</span></div>`;
  if(c.dst)note.push("生まれた日が日本のサマータイム期間（1948〜1951年）なので、1時間戻して計算しました。");
  if(!c.known){note.push("出生時間がわからないので、正午で計算しています。ASC・MC・ハウスは表示していません。");const m=c.lon[1]%30;if(m<7||m>23)note.push("月が星座の境目に近いため、生まれた時間によっては月が隣の星座になります。")}
- const nt=note.length?`<div class="card memo"><p>${note.join("<br>")}</p></div>`:"";
- if(lv===0){
-  const ks=c.known?[0,1,11]:[0,1];
-  return nt+`<div class="card"><h2>ビッグスリー</h2><p>占星術でまず見る3つのポイントです。</p>${ks.map(k=>`<div class="big3"><span class="gg" style="color:${ECOL[s(k)[2]]}">${s(k)[0]}\uFE0E</span><div><b>${k===11?"ASC（上昇点）":BN[k]}は ${s(k)[1]}</b><small>${ROLE[k]}</small><div>${SD[Math.floor(c.lon[k]/30)]}</div></div></div>`).join("")}</div>`
-   +memo([["<b>太陽星座</b>は「生き方」、<b>月星座</b>は「素の心」、<b>ASC</b>は「第一印象」。この3つを組み合わせて読むのが基本です。",0],["慣れてきたら、上の「中級」を選ぶと10天体とハウスが見られます。",5]]);
- }
- if(lv===1){
-  const ec={},mc={};for(let k=0;k<10;k++){ec[s(k)[2]]=(ec[s(k)[2]]||0)+1;mc[s(k)[3]]=(mc[s(k)[3]]||0)+1}
-  const te=EL4.reduce((a,b)=>(ec[b]||0)>(ec[a]||0)?b:a),tm=["活動","固定","柔軟"].reduce((a,b)=>(mc[b]||0)>(mc[a]||0)?b:a);
-  const bar=(k,n,col)=>`<div class="meter"><span>${k}</span><i><b style="width:${n*10}%;background:${col}"></b></i><span>${n}</span></div>`;
-  return nt+`<div class="card"><h2>10天体の配置</h2><p>それぞれの天体が、どの星座${c.known?"・どのハウス":""}にあるか。</p>${[...Array(10)].map((_,k)=>{const x=s(k),h=c.P[k].h;return`<div class="it"><b>${BG[k]} ${BN[k]}：${x[1]}${h?` ／ 第${h}ハウス`:""}${c.P[k].r?" ℞":""}</b><div>${ROLE[k]}が、${x[1]}らしい「${x[5]}」のスタイルで表れます。${h?`${HS[h-1]}の場面で発揮されやすい配置です。`:""}</div></div>`}).join("")}</div>
-  <div class="card"><h2>エレメントとモダリティ</h2><p>10天体がどのグループに多いかを数えます。</p>${EL4.map(e=>bar(e,ec[e]||0,ECOL[e])).join("")}${["活動","固定","柔軟"].map(m=>bar(m,mc[m]||0,"var(--ac)")).join("")}<div class="it"><div>いちばん多いエレメントは<b style="display:inline">${te}</b>（${EDESC[te]}）、モダリティは<b style="display:inline">${tm}</b>（${MDESC[tm]}）。この組み合わせが、あなたが自然に使いやすい力です。</div></div></div>`
-   +memo([["<b>エレメント</b>：火・地・風・水の4つ。多いエレメントは、その人が自然に使える力を表します。",1],["<b>モダリティ</b>：活動・固定・柔軟の3つ。物事への取り組み方を表します。",2],[c.known?"<b>ハウス</b>：天体が「人生のどの場面」で働くかを表します。":"出生時間がわかると、ハウスも読めるようになります。",6],["<b>℞</b> は逆行。図の中の線は、青が調和、赤が緊張のアスペクトです。",8]]);
- }
- const row=(a,b)=>`<div class="row"><span>${a}</span><span>${b}</span></div>`;
- let h=nt+`<div class="card"><h2>天体の度数</h2><p>星座の中の何度にあるか（0〜29°）。℞は逆行中。</p>${[...Array(11)].map((_,k)=>row(`${BG[k]} ${BN[k]}${c.P[k].r?" ℞":""}`,fmt(c.lon[k])+(c.P[k].h?`・${c.P[k].h}H`:""))).join("")}${c.known?row("ASC（上昇点）",fmt(c.h.asc))+row("MC（天頂）",fmt(c.h.mc)):""}</div>`;
- const na=natAsp(c);
- h+=`<div class="card"><h2>アスペクト（${na.length}）</h2><p>天体どうしの角度。オーブはぴったりの角度からのずれで、小さいほど強く働きます。</p>${na.map(a=>`<div class="it"><b>${nb(a.x)} ${AS[a.i][0]} ${nb(a.y)}</b><div>${AS[a.i][1]}（${AS[a.i][2]}）：${TH[a.x]}と${TH[a.y]}が${HK[a.i]>0?"協力し合います":HK[a.i]<0?"せめぎ合い、成長の原動力になります":"一体となって働きます"}。</div><small>オーブ ${a.o.toFixed(1)}°</small></div>`).join("")}</div>`;
+ let h=(note.length?`<div class="card memo"><p>${note.join("<br>")}</p></div>`:"")+`<div class="card sum"><h2>ひとことで言うと</h2>${summary(c).map(t=>`<p>${t}</p>`).join("")}</div>`;
+ // ビッグスリー
+ h+=acc("a-big","ビッグスリー",`<p class="lg">占星術でまず見る3つのポイントです。</p>`+(c.known?[0,1,11]:[0,1]).map(k=>`<div class="big3"><span class="gg" style="color:${ECOL[s(k)[2]]}">${s(k)[0]}︎</span><div><b>${k===11?"ASC（上昇点）":BN[k]}は ${s(k)[1]}</b><small>${ROLE[k]}</small><div>${SD[Math.floor(c.lon[k]/30)]}</div></div></div>`).join(""),lv===0);
+ // 天体
+ h+=acc("a-pl",`天体の配置（${lv>=2?11:10}）`,[...Array(lv>=2?11:10)].map((_,k)=>{const x=s(k),hh=c.P[k].h;return`<div class="it"><b>${BG[k]} ${BN[k]}：${x[1]}${lv>=1&&hh?` ／ 第${hh}ハウス`:""}${c.P[k].r?" ℞":""}${lv>=2?` <span class="st">${fmt(c.lon[k]).split(" ")[1]}</span>`:""}</b><div>${ROLE[k]}${lv>=1?`が、${x[1]}らしい「${x[5]}」のスタイルで表れます。${hh?`${HS[hh-1]}の場面で発揮されやすい配置です。`:""}`:"。"}</div></div>`}).join("")+(lv>=2&&c.known?row("ASC（上昇点）",fmt(c.h.asc))+row("MC（天頂）",fmt(c.h.mc)):""),false);
+ // ハウス
  if(c.known){
-  const ru=SG[Math.floor(c.h.asc/30)][4],rk=pn.indexOf(ru),rh=c.P[rk].h;
-  let up=0,ea=0;for(let k=0;k<10;k++){const x=c.P[k].h;if(x>=7)up++;if(x>=10||x<=3)ea++}
-  h+=`<div class="card"><h2>ハウスと支配星</h2><p>各ハウスの始まり（カスプ）の星座と、その支配星がいるハウス。プラシーダス方式。</p>${c.h.cusps.map((l,i)=>{const r=sgn(l)[4],k=pn.indexOf(r);return row(`第${i+1}ハウス ${fmt(l)}`,`支配星 ${r}（${c.P[k].h}H）`)}).join("")}
-  <div class="it"><b>チャートルーラー：${ru}</b><div>ASCの星座の支配星を「チャートルーラー（人生の舵取り役）」と呼びます。${ru}が第${rh}ハウスにあるので、人生の舵が「${HS[rh-1]}」に向かいやすい配置です。</div></div>
-  <div class="it"><b>半球の強調</b><div>${up>5?`上半球（7〜12ハウス）に${up}天体。社会や他者との関わりの中で力を発揮しやすいタイプ。`:`下半球（1〜6ハウス）に${10-up}天体。自分の内面や身近な生活を大切にするタイプ。`}${ea>5?`東半球（10〜3ハウス）に${ea}天体。自分から人生を切り開くタイプ。`:`西半球（4〜9ハウス）に${10-ea}天体。人との関わりの中で道が開けるタイプ。`}</div></div>
-  <div class="it"><b>☊ ノースノード：${fmt(c.lon[10])}（${c.P[10].h}H）</b><div>人生で伸ばしていく方向。反対側のサウスノードは、すでに得意な過去のパターンを表します。</div></div></div>`;
+  const occ=i=>[...Array(10).keys()].filter(k=>c.P[k].h===i+1);
+  let hb=hemi(c,n)+BANDN.map(([t,d],b)=>{const hs=[0,1,2,3].map(j=>b*4+j),cnt=hs.reduce((a,i)=>a+occ(i).length,0);return`<div class="band" style="--b:${BAND[b]}"><b>${t}（${cnt}天体）</b><small>${d}</small>${hs.map(i=>{const o=occ(i);return`<div class="hrow ${o.length?"":"empty"} ${["ang","suc","cad"][i%3]}"><span>第${i+1}ハウス <em>${HS[i]}</em></span><span>${o.map(k=>BG[k]).join(" ")||"—"}</span></div>`}).join("")}</div>`}).join("");
+  hb+=`<p class="lg">線の形の意味：<b>アンギュラー</b>（1・4・7・10室＝太い線）は力が表に出やすい場所。<b>サクシデント</b>（2・5・8・11室＝中くらいの線）は安定させる場所。<b>ケーダント</b>（3・6・9・12室＝点線）は調整し学ぶ場所。天体のいないハウスは薄く表示しています。</p>`;
+  if(lv>=2){const ru=SG[Math.floor(c.h.asc/30)][4],rh=c.P[pn.indexOf(ru)].h;
+   hb+=`<h3>カスプと支配星</h3>${c.h.cusps.map((l,i)=>{const r=sgn(l)[4];return row(`第${i+1}ハウス ${fmt(l)}`,`支配星 ${r}（${c.P[pn.indexOf(r)].h}H）`)}).join("")}<div class="it"><b>チャートルーラー：${ru}</b><div>ASCが${s(11)[1]}なので、その支配星の${ru}が「人生の舵取り役」。${ru}が第${rh}ハウスにあるので、人生の舵が「${HS[rh-1]}」に向かいやすい配置です。</div></div><div class="it"><b>☊ ノースノード：${fmt(c.lon[10])}（${c.P[10].h}H）</b><div>人生で伸ばしていく方向。反対側のサウスノードは、すでに得意な過去のパターンを表します。</div></div>`}
+  h+=acc("a-hs","ハウス（人生の12の場面）",hb,false);
  }
- return h+memo([["<b>アスペクト</b>：0°・60°・90°・120°・180°が主要な5つ。",7],["<b>支配星</b>：各星座を担当する天体。ハウスの支配星をたどると、人生の分野どうしのつながりが読めます。",4],["<b>ASC・MC・ノード</b>などの用語のおさらい。",8],["計算：天体はJPLの軌道要素、月はMeeusの式、ノードは平均ノード。プロ用の天文計算と比べた誤差は1°未満です。",-1]]);
+ // アスペクト
+ const AA=allAsp(c).filter(a=>a.i<5||S.minor),lab=a=>`${nb(a.x)}${AX(a.i)[0]}${nb(a.y)}`;
+ const item=(a,p)=>`<div class="it tap" id="${p}${a.id}" onclick="hl('${a.id}','${lab(a)}','${p}${a.id}')"><b><i class="dot" style="background:${GCOL[GRP(a.i)]}"></i>${nb(a.x)} ${AX(a.i)[0]} ${nb(a.y)} <span class="st">${STR(a.o)}</span></b><div>${AX(a.i)[1]}（${AX(a.i)[2]}・${GNAME[GRP(a.i)]}）：${TH[a.x]}と${TH[a.y]}が${GVERB[GRP(a.i)]}。</div><small>オーブ ${a.o.toFixed(1)}°</small></div>`;
+ let ab=`<div class="chips">${["hm","tn","fu"].concat(S.minor?["mn"]:[]).map(g=>`<span style="background:${GCOL[g]}">${GNAME[g]}</span>`).join("")}</div><p class="lg">調和＝トライン・セクスタイル、緊張＝スクエア・オポジション、融合＝コンジャンクション。オーブ（ぴったりの角度からのずれ）が小さいほど強く働き、図の線も太くなります。「強・中・弱」はオーブ1°未満・3°未満・それ以上。タップすると図の同じ線が光ります。</p><h3>このチャートで強いアスペクト TOP3</h3>`+AA.slice(0,3).map(a=>item(a,"t")).join("");
+ if(lv>=1){
+  ab+=["hm","tn","fu","mn"].map(g=>{const l=AA.filter(a=>GRP(a.i)===g);return l.length?`<h3><i class="dot" style="background:${GCOL[g]}"></i>${GNAME[g]}（${l.length}）</h3>`+l.map(a=>item(a,"g")).join(""):""}).join("");
+  const ks=pts(c),m={};AA.forEach(a=>m[a.id]=a);
+  ab+=`<h3>アスペクト・マトリクス</h3><p class="lg">縦と横の天体が交わるマスに、2つの角度を表示。タップすると図の線が光ります。</p><div class="mxw" id="mxw"><table class="mx"><tbody>`+ks.slice(1).map((y,r)=>`<tr><th>${BG[y]}</th>${ks.slice(0,r+1).map(x=>{const a=m[x+"-"+y];return`<td>${a?`<button style="color:${GCOL[GRP(a.i)]}" onclick="hl('${a.id}','${lab(a)}','mxw')" aria-label="${BN[a.x]}と${BN[a.y]}：${AX(a.i)[1]}">${AX(a.i)[0]}</button>`:""}</td>`}).join("")}</tr>`).join("")+`<tr><th></th>${ks.slice(0,-1).map(x=>`<th>${BG[x]}</th>`).join("")}</tr></tbody></table></div>`;
+ }
+ if(lv>=2)ab+=`<button class="btn ghost" onclick="tgMinor()">マイナーアスペクト（30°・45°・135°・150°）：${S.minor?"表示中":"非表示"}</button>`;
+ h+=acc("a-as",`アスペクト（${AA.length}）`,ab,false);
+ // 全体のパターン
+ const bar=(k,v,col)=>`<div class="meter"><span>${k}</span><i><b style="width:${v*10}%;background:${col}"></b></i><span>${v}</span></div>`,pt=patterns(c);
+ h+=acc("a-pt",`全体のパターン${pt.length?`（${pt.length}）`:""}`,`<h3>エレメント</h3>${EL4.map(e=>bar(e,n.ec[e]||0,ECOL[e])).join("")}<h3>クオリティ（モダリティ）</h3>${["活動","固定","柔軟"].map(m=>bar(m+(m==="固定"?"（不動）":""),n.mc[m]||0,"var(--ac)")).join("")}<div class="it"><div>いちばん多いのは<b class="in">${n.te}</b>（${EDESC[n.te]}）と<b class="in">${n.tm}</b>（${MDESC[n.tm]}）。${EL4.some(e=>!n.ec[e])?`${EL4.filter(e=>!n.ec[e]).join("・")}のエレメントには天体がありません。意識して補うと、バランスがとれます。`:""}</div></div><h3>主要な形</h3>`+(pt.length?pt.map((p,i)=>`<div class="it tap" id="pt${i}" onclick="hl('${p.ids.join(",")}','${p.n}','pt${i}')"><b>${p.n}</b><small>${p.t}</small><div>${p.b}</div></div>`).join(""):`<p class="lg">グランドトラインのような目立つ形は見つかりませんでした。天体がほどよく散らばった、バランス型のチャートです。</p>`),false);
+ return h+memo(lv===0?[["<b>太陽星座</b>は「生き方」、<b>月星座</b>は「素の心」、<b>ASC</b>は「第一印象」。この3つを組み合わせて読むのが基本です。",0],["慣れてきたら、上の「中級」を選ぶと、ハウスやアスペクトの説明が詳しくなります。",5]]:lv===1?[["<b>エレメント</b>：火・地・風・水。多いエレメントは、自然に使える力を表します。",1],["<b>モダリティ</b>：活動・固定・柔軟。物事への取り組み方を表します。",2],[c.known?"<b>ハウス</b>：天体が「人生のどの場面」で働くかを表します。":"出生時間がわかると、ハウスも読めるようになります。",6],["<b>アスペクト</b>：天体どうしの角度。",7]]:[["<b>支配星</b>：ハウスの支配星をたどると、人生の分野どうしのつながりが読めます。",4],["<b>ASC・MC・ノード</b>などの用語のおさらい。",8],["計算：天体はJPLの軌道要素、月はMeeusの式、ノードは平均ノード、ハウスはプラシーダス方式。プロ用の天文計算と比べた誤差は1°未満です。",-1]]);
 }
 
 // ===== マイチャートから問題を作る =====

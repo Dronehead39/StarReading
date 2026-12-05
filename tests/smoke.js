@@ -13,11 +13,11 @@ const out=()=>APP.innerHTML;const bad=h=>/undefined|NaN|\[object/.test(h)?h.matc
 const BUILTIN=new Set(fs.readFileSync(require("path").join(__dirname,"builtin-names.txt"),"utf8").split("\n").filter(Boolean));
 const seen=new Set();
 let fails=0;const chk=(name)=>{const b=bad(out());if(b){fails++;console.log("NG",name,"→",b)}
- for(const m of out().matchAll(/onclick="(\w+)\(/g)){seen.add(m[1]);if(BUILTIN.has(m[1])){fails++;console.log("NG",name,"→ onclick の関数名",m[1],"はブラウザ組み込みの名前とぶつかります")}}};
+ for(const m of out().matchAll(/on(?:click|toggle|change)="(\w+)\(/g)){seen.add(m[1]);if(BUILTIN.has(m[1])){fails++;console.log("NG",name,"→ onclick の関数名",m[1],"はブラウザ組み込みの名前とぶつかります")}}};
 const people=[{n:"テスト",d:"1990-05-12",t:"14:30",p:12},{n:"時間不明",d:"1985-12-01",t:"",p:26},{n:"ソウル",d:"2001-02-28",t:"03:05",p:-1,lat:37.57,lon:126.98,tz:9},{n:"NY",d:"1949-07-04",t:"23:59",p:-1,lat:40.7,lon:-74,tz:-4},{n:"DST",d:"1950-07-01",t:"10:00",p:0}];
 run.home();chk("home-empty");run.chartV();chk("chart-empty");run.fort();chk("fort-empty");
 for(const me of people){run.S.me=me;run.S.people=people.filter(p=>p!==me);
- for(const lv of [0,1,2]){run.setLv(lv);run.chartV();chk(me.n+" chart lv"+lv);
+ for(const lv of [0,1,2]){run.setLv(lv);run.chartV();chk(me.n+" chart lv"+lv);run.S.minor=!run.S.minor;run.chartV();chk(me.n+" chart minor lv"+lv);
   for(const p of ["d","w","m","y"]){run.fort(p);chk(me.n+" fort "+p+lv);
    for(const q of run.FQ()){if(!q[3].includes(q[2])){fails++;console.log("NG answer not in pool",q)} if(new Set(q[3]).size<2){fails++;console.log("NG pool small",q)}}}
   run.compat();chk("compat");for(let i=0;i<run.S.people.length;i++){run.compatR(i);chk(me.n+" compatR"+i+" lv"+lv);for(const q of run.FQ())if(!q[3].includes(q[2])){fails++;console.log("NG",q)}}
