@@ -247,6 +247,14 @@ body{position:relative;z-index:0}
 .mw+.res{padding-top:8px}
 [data-calm="1"] *,[data-calm="1"] #sky i{animation:none!important;transition:none!important}
 [data-calm="1"] .wheel.appear .pt{opacity:1}
+.sum{font-weight:700;line-height:1.7;background:var(--bg);border-radius:10px;padding:8px 10px}
+.cat{display:inline-block;font-size:11px;font-weight:700;color:#fff;border-radius:6px;padding:0 6px;margin-right:6px;vertical-align:1px}
+.it small.meta{display:block;color:var(--mute);font-size:12px;margin-top:4px;line-height:1.6}
+.tlw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px;padding-bottom:4px}
+.tl{display:block}.tl .tla{stroke:var(--line);stroke-width:2}.tl .tlg{stroke:var(--line);stroke-width:.6;stroke-dasharray:2 3}
+.tl .tlt{font-size:10px;fill:var(--mute)}.tl .tll{font-size:11px;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:3px;stroke-linejoin:round}.tl .tln{stroke:var(--ac);stroke-width:1.5}.tl .tlnt{fill:var(--ac);font-weight:700}
+.stgd{margin-top:8px;font-size:13px}.stgd summary{cursor:pointer;color:var(--ac);font-weight:700}
+.lunc{display:block;width:100%;max-width:300px;margin:0 auto}.lunt{font-size:10px;fill:var(--ink);font-weight:700}.lund{font-size:9px;fill:var(--mute)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head>
 <body><div id="app"></div>
@@ -1030,12 +1038,211 @@ function rYear(c){
  return{t:"今年の占い",s:`${y}年`,its,qs,memo:[["<b>木星と土星</b>：木星は広げる星、土星は形にする星。どのハウスを通るかで、その年に伸びる分野と鍛えられる分野がわかります。",5],["<b>世代の天体</b>：天王星・海王星・冥王星は動きが遅く、同じ世代の人は同じ星座にあります。そのため、個人の天体と角度をとる時期が大切です。",-1],MEMO_A]};
 }
 
+// ===== 時代のホロスコープ：イベント検出（plon の値を時間で追いかけ、ゼロになる点を二分法で探す）=====
+const ERA_END=2469807.5;// 2049-12-31。これより先は計算精度の範囲外なので扱わない
+function bis(f,a,b){let fa=f(a);for(let i=0;i<36;i++){const m=(a+b)/2,fm=f(m);if(fa*fm<=0)b=m;else{a=m;fa=fm}}return(a+b)/2}
+// f が符号を変える時刻をすべて返す（角度の 180°→-180° の飛びは除く）
+function zeros(f,j0,j1,st){const r=[];let a=j0,fa=f(a);for(let j=j0+st;j<j1+st;j+=st){const b=Math.min(j,j1),fb=f(b);if(fa*fb<=0&&fa!==fb&&Math.abs(fa-fb)<90)r.push(bis(f,a,b));a=b;fa=fb;if(b>=j1)break}return r}
+const STP=[1,.25,.5,.5,1,2,3,4,5,5,2];
+const spd=(k,j)=>dif(plon(k,j+.25),plon(k,j-.25))*2;
+// イングレス（星座を移る）
+function ingr(k,j0,j1){const r=[];let a=j0,sa=Math.floor(plon(k,a)/30);for(let j=j0+STP[k];j<j1+STP[k];j+=STP[k]){const b=Math.min(j,j1),sb=Math.floor(plon(k,b)/30);if(sb!==sa){const bd=(spd(k,b)>=0?sb:sa)*30;r.push({e:"in",k,j:bis(t=>dif(plon(k,t),bd),a,b),s:sb});sa=sb}a=b;if(b>=j1)break}return r}
+// 留（逆行の開始と終了）
+const stat=(k,j0,j1)=>zeros(j=>spd(k,j),j0,j1,k<5?1:3).map(j=>({e:spd(k,j+1)<0?"sr":"sd",k,j}));
+// 2つの天体のアスペクトが正確になる時刻
+const ASG=[[0,0],[1,60],[1,-60],[2,90],[2,-90],[3,120],[3,-120],[4,180]];
+const mutual=(a,b,j0,j1,st)=>ASG.flatMap(([i,g])=>zeros(j=>dif(dif(plon(a,j),plon(b,j)),g),j0,j1,st).map(j=>({e:"ax",a,b,i,j})));
+// 月の満ち欠け（8フェーズ：45°ごと）
+const elong=j=>nrm(plon(1,j)-plon(0,j));
+const lun=(j0,j1,ph,st=.25)=>(ph||[0,1,2,3,4,5,6,7]).flatMap(p=>zeros(j=>dif(elong(j),p*45),j0,j1,st).map(j=>({e:"ph",p,j}))).sort((a,b)=>a.j-b.j);
+// 日食・月食：新月・満月のときに月が黄道の近くにいるか（月の黄緯で判定）。
+// 2024〜2031年の実際の食と照合：日食は 1.45°未満、月食は うすい半影月食も含めて 1.55°未満
+// 結果は期間ごとに保存（だれのチャートでも同じなので、出生データが変わっても使い回す）
+const SKYM={},skm=(k,f)=>SKYM[k]||(SKYM[k]=f());
+const ecl=(j0,j1)=>skm("e"+j0+"-"+j1,()=>lun(j0,j1,[0,4],1).filter(x=>Math.abs(plat(1,x.j))<(x.p?1.55:1.45)).map(x=>({e:x.p?"le":"se",j:x.j,l:plon(1,x.j)})));
+// 季節の始まり（春分・夏至・秋分・冬至）
+const seasons=(j0,j1)=>[0,90,180,270].flatMap(g=>zeros(j=>dif(plon(0,j),g),j0,j1,2).map(j=>({e:"sn",g,j}))).sort((a,b)=>a.j-b.j);
+// 月のボイド：月がいまの星座で最後のアスペクトをとってから、次の星座に入るまで
+function voidOf(j){
+ const s=Math.floor(plon(1,j)/30),a=zeros(t=>dif(plon(1,t),s*30),j-3,j,.25).pop()??j-2.5,
+  b=zeros(t=>dif(plon(1,t),(s+1)*30),j,j+3,.25)[0];
+ const asp=[0,2,3,4,5,6,7,8,9].flatMap(k=>mutual(1,k,a,b,.1)).sort((x,y)=>x.j-y.j),last=asp.pop();
+ return{a:last?last.j:a,b,s,last};
+}
+
+// ===== 時代のホロスコープ（個人ではなく「いまの空」と、自分のチャートとの重なり）=====
+const EP=[["d","今日"],["w","今週"],["m","今月"],["l","月齢"],["q","季節"],["y","今年"],["x","10年"]];
+const CAT={tr:["試練","#A23B72"],dw:["暁光","#C9A227"],pf:["落とし穴","#5B7083"]},CATN=["試練","暁光","落とし穴"];
+const PHN=["新月","三日月","上弦の月","十三夜月","満月","寝待月","下弦の月","有明月"],
+ PHK=["始まり・種まき","芽生え・挑戦","行動・決断","調整・磨き上げ","成果・気づき","分かち合い","見直し・手放し","休息・次への準備"];
+const SNN={0:["春分","牡羊座"],90:["夏至","蟹座"],180:["秋分","天秤座"],270:["冬至","山羊座"]};
+const hm=j=>{const d=new Date(msOf(j));return md(j)+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
+let EY=false;// 10年表示のときは日付に年をつける
+const mdy=j=>(EY?yr(j)+"年":"")+md(j),rng=(a,b)=>b-a<1.5?`${hm(a)}〜${hm(b)}`:`${mdy(a)}〜${mdy(b)}`;
+const yr=j=>new Date(msOf(j)).getFullYear();
+const PERS=n=>n<5||n>10;
+// 試練・暁光・落とし穴の分類
+function cat(t,n,i){
+ if((t===6||t===9)&&PERS(n)&&(i===2||i===4||(t===6&&i===0)))return"tr";
+ if(t===6&&n===6&&i===0)return"tr";
+ if(t===5&&(i===0||i===1||i===3))return"dw";
+ if(t===8&&PERS(n)&&(i===0||i===2||i===4))return"pf";
+ return"";
+}
+// 期間（開始・終了のユリウス日）
+function eraWin(p){
+ const n=new Date(),y=n.getFullYear(),m=n.getMonth(),jt=jdOf(new Date(y,m,n.getDate()).getTime()),j=jdOf(n.getTime());
+ if(p==="d")return[jt,jt+1];
+ if(p==="w")return[jt,jt+7];
+ if(p==="m")return[jdOf(new Date(y,m,1).getTime()),jdOf(new Date(y,m+1,1).getTime())];
+ if(p==="l")return[lun(j-31,j,[0]).pop().j,lun(j,j+31,[0])[0].j];
+ if(p==="q")return[seasons(j-95,j).pop().j,seasons(j,j+95)[0].j];
+ const a=jdOf(new Date(y,0,1).getTime());
+ return p==="y"?[a,jdOf(new Date(y+1,0,1).getTime())]:[a,Math.min(jdOf(new Date(y+10,0,1).getTime()),ERA_END)];
+}
+// 時代の空の天体が、自分の天体・ASC・MC に角度をとる時期（トランジット）
+function hits(c,ts,j0,j1,st){
+ const r=new Map(),N=Math.ceil((j1-j0)/st),J=[];for(let s=0;s<=N;s++)J.push(Math.min(j0+s*st,j1));
+ for(const t of ts){
+  const L=J.map(j=>plon(t,j)),orb=t===1?4:t===5?2:1.5;
+  for(const n of pts(c)){
+   const ln=c.lon[n],D=L.map(l=>dif(l,ln));// 空の天体と自分の天体の角度（一度だけ計算して使い回す）
+   for(const[i,g]of ASG){
+    const k=t*1000+n*10+i;let x=r.get(k),pv=0;
+    for(let s=0;s<=N;s++){
+     let v=D[s]-g;if(v>180)v-=360;else if(v<-180)v+=360;const av=v<0?-v:v;
+     if(av<orb){if(!x){x={t,n,i,o:99,a:J[s],b:J[s],ex:[]};r.set(k,x)}if(J[s]<x.a)x.a=J[s];if(J[s]>x.b)x.b=J[s];if(av<x.o)x.o=av}
+     if(s&&x&&pv*v<=0&&pv!==v&&Math.abs(pv-v)<90){x.ex.push(bis(q=>dif(dif(plon(t,q),ln),g),J[s-1],J[s]));x.o=0}
+     pv=v}
+   }
+  }
+ }
+ return[...r.values()].map(x=>({...x,ex:x.ex.sort((p,q)=>p-q),o:x.ex.length?Math.min(x.o,.05):x.o})).sort((a,b)=>a.o-b.o);
+}
+// 項目の文章。試練には必ず「どう活かすか」をつける
+function hitItem(c,x){
+ const k=cat(x.t,x.n,x.i),sr=x.t===6&&x.n===6&&x.i===0,ig=IG&&x.t<10;
+ let b=k==="tr"?(sr?"土星が生まれたときの位置に戻る「土星回帰」（約29年ごと）。これまでの生き方を棚卸しして、次の土台を選び直すテーマになりやすい時期です。":`${TH[x.n]}に、${BN[x.t]}（${TH[x.t].split("・")[0]}）からの課題がやってきやすい時期。プレッシャーは、形を整え直すサインかもしれません。`)
+  :k==="dw"?`${TH[x.n]}に、木星の追い風が吹きやすい時期。学びや出会い、チャンスが広がる可能性があります。`
+  :k==="pf"?`${TH[x.n]}が、霧に包まれたように見えにくくなりやすい時期。期待しすぎや思い込みに気をつけて。`
+  :nat(x.t,x.n,x.i).replace("成長のチャンスに。","成長のチャンスになる可能性があります。");
+ if(k==="tr")b+=`<div class="tip"><b>どう活かすか</b>${x.t===6?"小さな約束を1つ決めて、毎日守ってみましょう。続けたことが、そのまま新しい土台になります。":"手放したいものを1つ書き出してみましょう。終わらせることで、次の力が入ってきます。"}</div>`;
+ if(k==="pf")b+=`<p class="lg">落とし穴は「シャドー」（自分では見落としやすい側面）が表に出やすいところ。人の言動に強く反応したら、それは自分の一部かもしれません。</p>`;
+ if(ig)b+=`<div class="ql"><span class="qchip">LL・LR 時代</span>${IG.pq.planets[x.t].LR}／${IG.pq.planets[x.t].LL}<br><span class="qchip">UL・UR あなた</span>${x.n<10?IG.pq.planets[x.n].UL+"／"+IG.pq.planets[x.n].UR:TH[x.n]}</div>`;
+ if(k==="tr"&&IG)b+=`<details class="stgd"><summary>同じ試練が、段階によってどう表れるか</summary>${IG.ps.stages.map((s,j)=>`<div class="stg"><span class="sc" style="background:${s.c}">${s.n}</span><div>${IG.ps.planets[x.t][j]}</div></div>`).join("")}</details>`;
+ return{c:k,j:x.ex[0]??x.a,a:x.a,b:x.b,h:`${nb(x.t)} ${AS[x.i][0]} あなたの${BN[x.n]}${sr?"（土星回帰）":""}`,body:b,
+  m:`時期：${rng(x.a,x.b)}${x.ex.length?`（正確になる日：${[...new Set(x.ex.map(mdy))].join("・")}）`:""}／強さ：${STR(x.o)}（オーブ ${x.o.toFixed(1)}°）／もと：空の${BN[x.t]}とあなたの${BN[x.n]}の${AS[x.i][1]}`,x};
+}
+// 期間ごとの材料を集める（重いので期間・出生データごとに1回だけ計算して保存）
+const EMC={};
+function eraData(c,p){
+ const[j0,j1]=eraWin(p),key=p+"|"+j0.toFixed(2)+"|"+MKY;
+ if(EMC[key])return EMC[key];
+ EY=p==="x";
+ const now=jdOf(Date.now()),sky=[],ev=[],qs=[],H=l=>hz(c,l),hs=l=>{const h=H(l);return h?`（あなたの第${h}ハウス：${HS[h-1]}）`:""};
+ const add=(o)=>sky.push(o);
+ // 月のフェーズ
+ const ph=p==="d"||p==="w"?lun(j0,j1,[0,2,4,6]):p==="m"?lun(j0,j1,[0,4]):p==="l"?lun(j0,j1+.01):[];
+ ph.forEach(x=>{const l=plon(1,x.j),s=sgn(l);add({j:x.j,h:`${p==="d"||p==="w"?hm(x.j):md(x.j)} ${PHN[x.p]}（${s[0]}︎${s[1]}）`,body:`${PHN[x.p]}は「${PHK[x.p]}」のとき。${s[1]}の「${s[5]}」がテーマになりやすいでしょう。${hs(l)}`,tl:PHN[x.p]});
+  qs.push([`${md(x.j)}の${PHN[x.p]}は何座で起こる？`,"",s[1],nm,`${s[1]}で${PHN[x.p]}`,1]);
+  if(x.p===0)for(const n of pts(c)){const o=Math.abs(dif(l,c.lon[n]));if(o<3)add({c:"dw",j:x.j,h:`新月が あなたの${BN[n]}に重なる`,body:`${TH[n]}に、新しい始まりの種がまかれやすい時期。${BN[n]}のテーマで、小さな一歩を始めてみましょう。`,m:`時期：${md(x.j)}ごろ／強さ：${STR(o)}（オーブ ${o.toFixed(1)}°）／もと：${s[1]}の新月とあなたの${BN[n]}の合`})}});
+ // 季節の始まり
+ if(p==="q"||p==="y")seasons(j0,j1+.01).forEach(x=>{const[n,sg]=SNN[x.g];add({j:x.j,h:`${md(x.j)} ${n}（太陽が${sg}へ）`,body:`${n}は季節の始まり。占星術では、この瞬間の空の図（イングレス図）で、その季節の「時代の空気」を読みます。`,tl:n});qs.push([`${n}は、太陽が何座に入るとき？`,"☉",sg,nm,`${n}＝太陽が${sg}に入るとき`,1])});
+ // イングレス（星座を移る）
+ const ik={d:[0,2,3,4],w:[0,2,3,4,5,6],m:[0,2,3,4,5,6],l:[0,2,3,4],q:[2,3,4,5,6,7,8,9],y:[4,5,6,7,8,9],x:[5,6,7,8,9]}[p];
+ ik.forEach(k=>ingr(k,j0,j1).forEach(x=>{if(p==="x"&&k===5)return;add({j:x.j,h:`${md(x.j)} ${nb(k)}が${SG[x.s][0]}︎${SG[x.s][1]}へ`,body:`${BN[k]}のテーマ（${TH[k].split("・")[0]}）が、${SG[x.s][1]}らしい「${SG[x.s][5]}」の色に変わります。${hs(x.s*30+1)}`,tl:BN[k]+"→"+SG[x.s][1]});
+  qs.push([`${md(x.j)}ごろ、${BN[k]}が移る先の星座は？`,BG[k],SG[x.s][1],nm,`${BN[k]}は${SG[x.s][1]}へ`,1])}));
+ // 逆行（水星逆行は落とし穴）
+ if(p!=="d"&&p!=="x"){const rk=p==="y"||p==="q"?[2,3,4,5,6,7,8,9]:[2,3,4];
+  rk.forEach(k=>{const s=stat(k,j0-(k===2?25:0),j1);let st=retro(k,j0)?j0:null;
+   s.forEach(x=>{if(x.e==="sr")st=x.j;else if(st!==null){if(x.j>j0)add({c:k===2?"pf":"",j:Math.max(st,j0),a:Math.max(st,j0),b:x.j,h:`${nb(k)}の逆行`,body:k===2?"水星逆行は、連絡ミスや予定変更、思い違いが起こりやすいとされる時期。新しく始めるより、見直し・やり直しに向いています。":`${BN[k]}のテーマ（${TH[k].split("・")[0]}）を、外へ広げるより内側で見直すのに向いた時期です。`,m:`時期：${mdy(st)}〜${mdy(x.j)}／強さ：止まって見える日（留）の前後がいちばん強い／もと：${BN[k]}の見かけの逆行`,tl:BN[k]+"逆行"});st=null}});
+   if(st!==null&&st<j1)add({c:k===2?"pf":"",j:Math.max(st,j0),a:Math.max(st,j0),b:j1,h:`${nb(k)}の逆行（${md(st)}〜）`,body:"期間の終わりまで逆行が続きます。見直しに向いた時期です。",m:`時期：${md(st)}〜／強さ：止まって見える日（留）の前後がいちばん強い／もと：${BN[k]}の見かけの逆行`,tl:BN[k]+"逆行"})});
+  if(sky.some(x=>x.c==="pf"))qs.push(["水星逆行は、3つの分類のどれ？","☿","落とし穴",CATN,"見落としや思い違いが起こりやすい＝落とし穴",1]);
+ }
+ // 日食・月食
+ if(p==="m"||p==="y"||p==="q"||p==="x"){const E=ecl(j0,j1);(p==="x"?E.slice(0,8):E).forEach(x=>{const s=sgn(x.l),n=x.e==="se"?"日食":"月食";add({j:x.j,h:`${md(x.j)}${p==="x"?`（${yr(x.j)}年）`:""} ${n}（${s[0]}︎${s[1]}）`,body:`${n}は、新月・満月の中でも特に強い節目。${s[1]}の「${s[5]}」に関わる、大きな始まり・区切りのテーマになりやすいとされます。${hs(x.l)}${x.e==="le"?"（うすい半影月食も含みます）":""}`,tl:n});
+  qs.push([`${md(x.j)}の${n}は何座で起こる？`,"",s[1],nm,`${s[1]}で${n}`,1])})}
+ // 空の天体どうしのアスペクト（今日は正確になる時刻、10年は外惑星の大きな会合）
+ if(p==="d")[0,2,3,4,5,6,7,8,9].forEach(k=>mutual(1,k,j0,j1,.05).forEach(x=>add({j:x.j,h:`${hm(x.j)} ☽月 ${AS[x.i][0]} ${nb(k)}`,body:`${AS[x.i][1]}（${AS[x.i][3]}）。空の月と${BN[k]}が角度をとる時刻。気分（月）に、${TH[k].split("・")[0]}のテーマが重なりやすいとき。`,tl:"月"+AS[x.i][0]+BN[k]})));
+ if(p==="x"){skm("m"+j0+"-"+j1,()=>{const r=[];for(let a=5;a<10;a++)for(let b=a+1;b<10;b++)r.push(...mutual(a,b,j0,j1,8));return r}).forEach(x=>{const{a,b}=x;if(x.i===1||x.i===3&&a>5)return;add({j:x.j,h:`${md(x.j)}（${yr(x.j)}年） ${nb(a)} ${AS[x.i][0]} ${nb(b)}`,body:`${AS[x.i][1]}。動きの遅い天体どうしの角度は、社会全体の大きな流れ（世代のテーマ）を表します。${BN[a]}（${TH[a].split("・")[0]}）と${BN[b]}（${TH[b].split("・")[0]}）のテーマが${HK[x.i]<0?"ぶつかり合い、時代の課題として表れやすい":HK[x.i]>0?"かみ合い、時代の追い風になりやすい":"重なり、新しい時代のサイクルが始まる"}とされます。`,tl:BN[a]+AS[x.i][0]+BN[b]})});
+  qs.push(["木星と土星の会合（グレート・コンジャンクション）は、約何年ごと？","","約20年",["約20年","約2.5年","約12年","約84年"],"木星と土星は約20年ごとに重なり、社会の流れの節目とされます",1]);}
+ // 月のボイド
+ if(p==="d"){const vs=[];let v=voidOf(j0+1e-4);for(let g=0;g<4&&v.b&&v.a<j1;g++){if(v.b>j0)vs.push(v);v=voidOf(v.b+.01)}if(!vs.length){v=voidOf(now);if(v.b)vs.push({...v,nx:1})}
+ vs.forEach((v,vi)=>{add({c:"pf",j:v.a,a:v.nx?v.a:Math.max(v.a,j0),b:v.nx?v.b:Math.min(v.b,j1),h:`${v.nx?"次の":""}月のボイド（${SG[v.s][1]}→${SG[(v.s+1)%12][1]}）`,body:"月が今の星座で最後のアスペクトをとってから、次の星座に入るまでの「空白の時間」。大事な決定や新しい契約は、この時間を避けるとよいとされます。",m:`時期：${rng(v.a,v.b)}／強さ：弱（数時間の短い時間）／もと：月が${v.last?BN[v.last.b]+"と"+AS[v.last.i][1]+"をとったあと":"アスペクトをとらないまま"}、${SG[(v.s+1)%12][1]}に入るまで`,tl:"ボイド"});
+  if(!vi)qs.push(["月のボイドとは？","☽","月が最後のアスペクトから次の星座に入るまで",["月が最後のアスペクトから次の星座に入るまで","新月から満月までの期間","月が逆行している時間","月が見えない夜"],"ボイド＝月が「空白」になる時間。決めごとは避けるのが目安です",1])})}
+ // 自分のチャートとの重なり
+ const ts={d:[1,0,2,3,4],w:[0,2,3,4],m:[0,2,3,4,5],l:[0,2,3,4],q:[4,5,6,7,8,9],y:[5,6,7,8,9],x:[6,7,8,9]}[p],
+  st={d:1/24,w:.25,m:.5,l:.5,q:1,y:2,x:5}[p];
+ const per=hits(c,ts,j0,j1,st).map(x=>hitItem(c,x));
+ per.forEach(x=>{if(x.c)qs.push([`「${x.h.replace(/<[^>]+>/g,"")}」は、3つの分類のどれ？`,"",CAT[x.c][0],CATN,`${CAT[x.c][0]}：${x.m.split("／もと：")[1]}`,1]);else qs.push(tQ(x.x))});
+ if(per.some(x=>x.c==="tr")&&IG){const t=per.find(x=>x.c==="tr").x.t;qs.push([`${BN[t]}の試練を「グリーン」の段階で受け止めると？`,BG[t],IG.ps.planets[t][3],IG.ps.planets[t],`グリーン（共感・多様性）：${IG.ps.planets[t][3]}`,1])}
+ // 時代のテーマが、自分のどのハウスに入ってくるか（1行）
+ const tk={d:1,w:0,m:0,l:-1,q:-2,y:5,x:9}[p],tl=tk===-1?plon(1,j0):tk===-2?plon(0,j0+.5):plon(tk,(j0+j1)/2),tn=tk===-1?"新月":tk===-2?"季節の太陽":BN[tk],ts2=sgn(tl);
+ const th=c.known?H(tl):(Math.floor(tl/30)-Math.floor(c.lon[0]/30)+12)%12+1;
+ const sum=`時代のテーマ：${tn}が${ts2[0]}︎${ts2[1]}（${ts2[5]}）→ あなたの第${th}ハウス（${HS[th-1]}）に入ってきます${c.known?"":"（出生時間が不明なので、太陽の星座を第1ハウスとして数えています）"}。この期間は、${HS[th-1]}の分野で時代の空気を感じやすいでしょう。`;
+ qs.push([`この期間の時代のテーマ（${tn}）は、あなたの第何ハウスに入ってくる？`,"",HN[th-1],HN,`第${th}ハウス：${HS[th-1]}`,1]);
+ // 二重円の外側：季節は季節の始まりの瞬間、そのほかは「いま」（期間の外なら真ん中）
+ const jw=p==="q"?j0:now>=j0&&now<=j1?now:(j0+j1)/2;
+ const o={n:p==="q"?`${SNN[[0,90,180,270].reduce((a,g)=>Math.abs(dif(plon(0,j0),g))<Math.abs(dif(plon(0,j0),a))?g:a)][0]}の空`:"時代の空",P:[...Array(10)].map((_,k)=>({k,l:plon(k,jw),r:retro(k,jw)}))};
+ const lines=[];o.P.forEach(a=>pts(c).forEach(n=>{const x=asp(a.l,c.lon[n],2);if(x&&x.i>0)lines.push({l1:c.lon[n],l2:a.l,g:GRP(x.i),id:"e"+a.k+"-"+n,o:x.o})}));
+ sky.sort((a,b)=>a.j-b.j);
+ return EMC[key]={p,j0,j1,jw,sky,per,qs,sum,o,lines};
+}
+// 横スクロールのタイムライン
+function tline(d,list){
+ const{j0,j1}=d,sp=j1-j0,W={d:640,w:720,m:900,l:760,q:960,y:1200,x:1500}[d.p],X=j=>16+(Math.max(j0,Math.min(j1,j))-j0)/sp*(W-32),rows=list.slice(0,16),Hh=34+rows.length*22;
+ let s=`<svg class="tl" width="${W}" height="${Hh}" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="タイムライン"><line x1="16" y1="22" x2="${W-16}" y2="22" class="tla"/>`;
+ // 目盛り
+ const tk=[];if(sp<=1.01)for(let h=0;h<=24;h+=3)tk.push([j0+h/24,h+"時"]);
+ else if(sp<=40){const n=sp<=8?1:sp<=32?5:5;for(let j=Math.ceil(j0);j<=j1;j+=n)tk.push([j,md(j).replace("月","/").replace("日","")])}
+ else if(sp<=400){const a=new Date(msOf(j0));for(let m=0;m<14;m++){const t=new Date(a.getFullYear(),a.getMonth()+m,1).getTime(),j=jdOf(t);if(j>=j0&&j<=j1)tk.push([j,(new Date(t).getMonth()+1)+"月"])}}
+ else{const y0=yr(j0);for(let y=y0;y<=y0+11;y++){const j=jdOf(new Date(y,0,1).getTime());if(j>=j0&&j<=j1)tk.push([j,y+"年"])}}
+ tk.forEach(([j,t])=>s+=`<line x1="${X(j)}" y1="18" x2="${X(j)}" y2="${Hh}" class="tlg"/><text x="${X(j)+2}" y="13" class="tlt">${t}</text>`);
+ const now=jdOf(Date.now());if(now>=j0&&now<=j1)s+=`<line x1="${X(now)}" y1="16" x2="${X(now)}" y2="${Hh}" class="tln"/><text x="${X(now)+3}" y="${Hh-4}" class="tlt tlnt">いま</text>`;
+ rows.forEach((e,i)=>{const y=40+i*22,col=e.c?CAT[e.c][1]:"var(--ac)",x=X(e.a??e.j),xb=e.b!=null?X(e.b):x,lab=esc((e.tl||e.h).replace(/<[^>]+>/g,"").replace(GRX,"").replace(/[☌⚹□△☍]/g,m=>" "+DEG[AS.findIndex(a=>a[0]===m)]+"° ").replace(/\s+/g," ").trim()),bar=e.b!=null&&xb-x>3,right=!bar&&x>W*.7;
+  s+=bar?`<rect x="${x}" y="${y-5}" width="${xb-x}" height="10" rx="5" fill="${col}" fill-opacity=".75"/>`:`<circle cx="${x}" cy="${y}" r="5" fill="${col}"/>`;
+  s+=`<text x="${bar?Math.max(x,16)+6:right?x-8:x+8}" y="${y+4}" class="tll" text-anchor="${right?"end":"start"}">${lab}</text>`});
+ return s+"</svg>";
+}
+function era(){
+ const p=S.ep||"d",c=myChart(),d=eraData(c,p),lv=S.lv,lim=[4,7,12][lv];
+ const per=d.per.filter(x=>x.c).concat(d.per.filter(x=>!x.c).slice(0,lim)),cats=[...d.sky.filter(x=>x.c),...per.filter(x=>x.c)].sort((a,b)=>a.j-b.j),plain=per.filter(x=>!x.c);
+ const sky=d.sky.filter(x=>!x.c).slice(0,[10,16,30][lv]);
+ const it=x=>`<div class="it">${x.c?`<span class="cat" style="background:${CAT[x.c][1]}">${CAT[x.c][0]}</span>`:""}<b>${x.h}</b><div>${x.body}</div>${x.m?`<small class="meta">${x.m}</small>`:""}</div>`;
+ FQ=d.qs;
+ const ttl={d:"今日の空",w:"今週の空",m:"今月の空",l:"月齢周期",q:"この季節の空",y:"今年の空",x:"これからの10年"}[p],sub=p==="d"?md(d.j0):p==="x"?`${yr(d.j0)}年〜${yr(d.j1-1)}年`:`${md(d.j0)}〜${md(d.j1-(p==="y"||p==="m"?1:0))}`;
+ const tlist=[...cats,...sky,...plain].sort((a,b)=>(a.a??a.j)-(b.a??b.j));
+ return seg(EP,p,"setEp")+`<div class="card"><h2>${ttl}</h2><p>${sub}${p==="x"&&d.j1>=ERA_END?"（計算できるのは2049年まで）":""}</p><p class="sum">${d.sum}</p><div class="chips">${Object.values(CAT).map(([n,c])=>`<span style="background:${c}">${n}</span>`).join("")}</div><p class="lg">言い方は「起こる」ではなく「テーマになりやすい」。星は出来事を決めるものではなく、ふり返りのきっかけとして使います。</p></div>`
+ +(p==="l"?`<div class="card">${lunar(d)}</div>`:"")
+ +`<div class="card wheel"><p class="lg">内側＝あなたのチャート（個の象限 UL・UR）、外側＝${d.o.n}（集合の象限 LL・LR）。線は、2つの重なり（2°以内）です。</p>${wheel(c,d.o,d.lines)}</div>`
+ +`<div class="card"><h2>タイムライン</h2><p class="lg">横にスクロールできます。帯は続く期間、丸はその日の出来事です。</p><div class="tlw">${tline(d,tlist)}</div></div>`
+ +`<div class="card"><h2>試練・暁光・落とし穴</h2>${cats.length?cats.map(it).join(""):`<p>この期間に目立つものはありません。おだやかに過ごせそうです。</p>`}</div>`
+ +`<div class="card"><h2>空の出来事</h2>${sky.length?sky.map(it).join(""):"<p>大きな動きはありません。</p>"}</div>`
+ +(plain.length?`<div class="card"><h2>あなたの星との角度</h2>${plain.map(it).join("")}</div>`:"")
+ +memo([["<b>時代のホロスコープ</b>：個人ではなく「いまの空」そのものを読む見方（マンデン占星術）。自分のチャートとの角度（トランジット）を見ると、時代のテーマが自分のどこに入ってくるかがわかります。",-1],
+  ["<b>3つの分類</b>：試練（土星・冥王星からの緊張）、暁光（木星からの調和、新月の重なり）、落とし穴（水星逆行・海王星の霧・月のボイド）。",-1],
+  ...(IG?[["<b>インテグラル</b>：時代の空は集合の象限（LL 文化・LR 社会の仕組み）、自分のチャートは個の象限（UL 内面・UR 行動）。トランジットは一時的な「ステート」です。",-1]]:[]),
+  ...(p==="l"?[["<b>月齢周期</b>：新月から次の新月まで約29.5日。太陽と月の角度が45°進むごとに、8つのフェーズに分けて読みます。",7]]:[]),MEMO_A]);
+}
+// 月齢周期：8フェーズを円のタイムラインで
+function lunar(d){
+ const now=jdOf(Date.now()),e=elong(Math.max(d.j0,Math.min(d.j1,now))),ph=d.sky.filter(x=>x.tl&&PHN.includes(x.tl));
+ let s=`<svg viewBox="-150 -138 300 280" class="lunc" role="img" aria-label="月齢周期の図"><circle r="92" class="w1"/>`;
+ PHN.forEach((n,p)=>{const a=(90-p*45)*R,x=Math.cos(a),y=-Math.sin(a),done=e>=p*45,f=ph.find(q=>q.tl===n);
+  s+=`<circle cx="${(x*92).toFixed(1)}" cy="${(y*92).toFixed(1)}" r="9" fill="${done?"#FFF3C4":"#2A2550"}" stroke="#B9A7F2"/><text x="${(x*116).toFixed(1)}" y="${(y*116+4).toFixed(1)}" text-anchor="middle" class="lunt">${n}</text>${f?`<text x="${(x*116).toFixed(1)}" y="${(y*116+16).toFixed(1)}" text-anchor="middle" class="lund">${md(f.j)}</text>`:""}`});
+ const a=(90-e)*R;
+ return s+`<line x1="0" y1="0" x2="${(Math.cos(a)*80).toFixed(1)}" y2="${(-Math.sin(a)*80).toFixed(1)}" stroke="var(--ac)" stroke-width="2.5" stroke-linecap="round"/><text y="26" text-anchor="middle" class="lunt">いま</text><text y="40" text-anchor="middle" class="lund">${PHN[Math.floor(e/45)%8]}</text></svg><p class="lg">いまは「${PHN[Math.floor(e/45)%8]}」（${PHK[Math.floor(e/45)%8]}）のフェーズ。</p>`;
+}
+function setEp(k){S.ep=k;save();fort("e")}
+
 // ===== 占うタブ =====
 function fort(per){
  idle(()=>fort());if(per){S.fp=per;save()}per=S.fp||"d";
  if(!S.me){show(head("占い","あなたの星で読む")+`<div class="card"><h2>まずはチャートを作りましょう</h2><p>占いは、あなたが生まれたときの星の配置をもとに読みます。</p></div><button class="btn" onclick="entry('me')">出生データを入力する</button>`+tabs(2));return}
- const c=myChart(),r={d:rDay,w:rWeek,m:rMonth,y:rYear}[per](c);FQ=r.qs;
- show(head("占い",`${esc(c.n)}のチャートで読む`)+`<div class="tools"><button class="tool wide" onclick="compat()">相性占い<small>あなたと誰かの星の相性を見る</small></button></div>`+seg([["d","今日"],["w","今週"],["m","今月"],["y","今年"]],per,"fort")+lvSel()+items(r.t,r.s,r.its)+memo([...r.memo,["<b>ステート</b>：インテグラル理論では、トランジット（いまの空）は一時的な「ステート（状態）」。生まれ持った性質（タイプ）や成長の段階とは別のものとして受け止めます。",-1]])+`<button class="btn" onclick="fq()">この占いでクイズ（${Math.min(6,FQ.length)}問）</button>`+tabs(2));
+ const c=myChart(),top=head("占い",`${esc(c.n)}のチャートで読む`)+`<div class="tools"><button class="tool wide" onclick="compat()">相性占い<small>あなたと誰かの星の相性を見る</small></button></div>`+seg([["d","今日"],["w","今週"],["m","今月"],["y","今年"],["e","時代"]],per,"fort");
+ if(per==="e"){const h=era();show(top+lvSel()+h+`<button class="btn" onclick="fq()">この空でクイズ（${Math.min(6,FQ.length)}問）</button>`+tabs(2));return}
+ const r={d:rDay,w:rWeek,m:rMonth,y:rYear}[per](c);FQ=r.qs;
+ show(top+lvSel()+items(r.t,r.s,r.its)+memo([...r.memo,["<b>ステート</b>：インテグラル理論では、トランジット（いまの空）は一時的な「ステート（状態）」。生まれ持った性質（タイプ）や成長の段階とは別のものとして受け止めます。",-1]])+`<button class="btn" onclick="fq()">この占いでクイズ（${Math.min(6,FQ.length)}問）</button>`+tabs(2));
 }
 
 // ===== 相性占い（シナストリー）=====

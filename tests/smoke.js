@@ -10,7 +10,7 @@ const APP={innerHTML:""};global.localStorage={getItem:k=>store[k]??null,setItem:
 global.navigator={userAgent:"iPhone",platform:"",maxTouchPoints:5};global.matchMedia=()=>({matches:false});global.scrollTo=()=>{};global.addEventListener=()=>{};global.location={protocol:"file:"};
 // fetch はディスク上のファイルを返す（integral/*.json の読み込み用）
 global.fetch=u=>{try{const t=fs.readFileSync(path.join(root,u),"utf8");return Promise.resolve({ok:true,json:()=>Promise.resolve(JSON.parse(t)),text:()=>Promise.resolve(t)})}catch(e){return Promise.resolve({ok:false})}};
-const run=new Function(js+`;return{get S(){return S},set S(v){S=v},get IG(){return IG},IGP,home,chartV,fort,compat,compatR,entry,saveP,kigo,cards,flip,fcNext,glyphQuiz,myQs,myChart,setLv,setQd,setIgp,sky3d,set3d,info3,V3,igHome,igPlace,igUnit,igQuiz,igSet,run,pick,ask,cur:()=>cur,FQ:()=>FQ,fq,fq2,myQuiz,review,allQs,chart,explain,rDay,rWeek,rMonth,rYear}`)();
+const run=new Function(js+`;return{get S(){return S},set S(v){S=v},get IG(){return IG},IGP,home,chartV,fort,compat,compatR,entry,saveP,kigo,cards,flip,fcNext,glyphQuiz,myQs,myChart,setLv,setQd,setIgp,sky3d,set3d,info3,V3,setEp,eraData,igHome,igPlace,igUnit,igQuiz,igSet,run,pick,ask,cur:()=>cur,FQ:()=>FQ,fq,fq2,myQuiz,review,allQs,chart,explain,rDay,rWeek,rMonth,rYear}`)();
 const out=()=>APP.innerHTML;const bad=h=>/undefined|NaN|\[object|\{[AB]\}/.test(h)?h.match(/.{0,60}(undefined|NaN|\[object|\{[AB]\}).{0,40}/)[0]:null;
 // onclick="名前(...)" の名前が、ボタンや document に元からある名前（form など）と同じだと、
 // ブラウザはそちらを先に見つけてしまい、押しても関数が呼ばれない。tests/builtin-names.txt は Chrome から取った一覧。
@@ -22,6 +22,7 @@ const chk=(name)=>{const b=bad(out());if(b)ng(name,"→",b);
 const pool=(qs,name)=>{for(const q of qs){if(!q[3].includes(q[2]))ng(name,"正解が選択肢に無い",q[0]);if(new Set(q[3]).size<2)ng(name,"選択肢が少ない",q[0])}};
 const playAll=(name,re)=>{let n=0;while(run.cur()&&run.cur().q.length&&n<80){const q=run.cur().q[0];run.pick(q.opts.indexOf(q.a));run.ask();n++}chk(name);if(!re.test(out()))ng(name,"クイズが最後まで進まない")};
 const people=[{n:"テスト",d:"1990-05-12",t:"14:30",p:12},{n:"時間不明",d:"1985-12-01",t:"",p:26},{n:"ソウル",d:"2001-02-28",t:"03:05",p:-1,lat:37.57,lon:126.98,tz:9},{n:"NY",d:"1949-07-04",t:"23:59",p:-1,lat:40.7,lon:-74,tz:-4},{n:"DST",d:"1950-07-01",t:"10:00",p:0}];
+const tm={};
 (async()=>{
  await run.IGP;if(!run.IG)ng("integral/*.json を読み込めない");
  run.home();chk("home-empty");run.chartV();chk("chart-empty");run.fort();chk("fort-empty");
@@ -29,6 +30,7 @@ const people=[{n:"テスト",d:"1990-05-12",t:"14:30",p:12},{n:"時間不明",d:
   for(const lv of [0,1,2]){run.setLv(lv);run.chartV();chk(me.n+" chart lv"+lv);run.S.minor=!run.S.minor;run.chartV();chk(me.n+" chart minor lv"+lv);
    for(const q of ["UL","UR","LL","LR","all"]){run.setQd(q);chk(me.n+" chart "+q+" lv"+lv)}
    for(const p of ["d","w","m","y"]){run.fort(p);chk(me.n+" fort "+p+lv);pool(run.FQ(),"fort "+p)}
+   for(const p of ["d","w","m","l","q","y","x"]){const t0=Date.now();run.setEp(p);chk(me.n+" era "+p+lv);pool(run.FQ(),"era "+p);if(run.FQ().length<3)ng("era quiz too few",p,run.FQ().length);if(lv===0)tm[p]=(tm[p]||0)+Date.now()-t0}
    run.compat();chk("compat");run.S.people.push({n:"けす",d:"1999-09-09",t:"",p:3});run.compat();
    for(let i=0;i<run.S.people.length;i++){run.compatR(i);chk(me.n+" compatR"+i+" lv"+lv);pool(run.FQ(),"compat")}
   }
@@ -48,6 +50,7 @@ const people=[{n:"テスト",d:"1990-05-12",t:"14:30",p:12},{n:"時間不明",d:
  for(let i=0;i<11;i++){run.kigo(i);chk("kigo"+i)}run.cards();chk("cards");for(let i=0;i<30;i++){run.flip();chk("flip");run.fcNext(i%5?1:0);chk("fcNext")}if(!/記号カード完了/.test(out()))ng("cards did not finish");run.glyphQuiz();chk("glyphQuiz");
  run.entry("me");chk("entry");run.entry("pp");chk("entry-pp");
  console.log("onclick で使う関数:",[...seen].sort().join(" "));
+ console.log("時代のホロスコープの計算時間（ms・初回ぶんの合計）:",JSON.stringify(tm));
  console.log("checked; fails =",fails);
  process.exitCode=fails?1:0;
 })();
