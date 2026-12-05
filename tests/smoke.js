@@ -5,12 +5,12 @@ const file=process.argv[2]||"index.html",root=path.dirname(path.resolve(file));
 const html=fs.readFileSync(file,"utf8");const js=html.split("<script>")[1].split("</script>")[0];
 const els={};const el=id=>els[id]||(els[id]={value:"",checked:false,textContent:"",dataset:{},classList:{add(){}},focus(){},style:{},innerHTML:""});
 const store={};
-global.document={body:{insertAdjacentHTML(){}},getElementById:id=>id==="app"?APP:el(id),documentElement:{dataset:{}},addEventListener(){},querySelectorAll:()=>[{classList:{add(){}},click(){}},{classList:{add(){}}},{classList:{add(){}}},{classList:{add(){}}}],querySelector:()=>({style:{},focus(){},textContent:""}),visibilityState:"visible"};
+global.document={body:{insertAdjacentHTML(){}},getElementById:id=>id==="app"?APP:el(id),documentElement:{dataset:{}},addEventListener(){},querySelectorAll:()=>[0,1,2,3].map(()=>({classList:{add(){},remove(){}},click(){}})),querySelector:()=>({style:{},focus(){},textContent:""}),visibilityState:"visible"};
 const APP={innerHTML:""};global.localStorage={getItem:k=>store[k]??null,setItem:(k,v)=>store[k]=v};
 global.navigator={userAgent:"iPhone",platform:"",maxTouchPoints:5};global.matchMedia=()=>({matches:false});global.scrollTo=()=>{};global.addEventListener=()=>{};global.location={protocol:"file:"};
 // fetch はディスク上のファイルを返す（integral/*.json の読み込み用）
 global.fetch=u=>{try{const t=fs.readFileSync(path.join(root,u),"utf8");return Promise.resolve({ok:true,json:()=>Promise.resolve(JSON.parse(t)),text:()=>Promise.resolve(t)})}catch(e){return Promise.resolve({ok:false})}};
-const run=new Function(js+`;return{get S(){return S},set S(v){S=v},get IG(){return IG},IGP,home,chartV,fort,compat,compatR,entry,saveP,kigo,cards,flip,fcNext,glyphQuiz,myQs,myChart,setLv,setQd,setIgp,sky3d,set3d,info3,V3,setEp,eraData,igHome,igPlace,igUnit,igQuiz,igSet,run,pick,ask,cur:()=>cur,FQ:()=>FQ,fq,fq2,myQuiz,review,allQs,chart,explain,rDay,rWeek,rMonth,rYear}`)();
+const run=new Function(js+`;return{get S(){return S},set S(v){S=v},get IG(){return IG},IGP,home,chartV,fort,compat,compatR,entry,saveP,kigo,cards,flip,fcNext,glyphQuiz,myQs,myChart,setLv,setQd,setIgp,sky3d,set3d,info3,V3,setEp,eraData,intro,start,dueQs,L:()=>L,igHome,igPlace,igUnit,igQuiz,igSet,run,pick,ask,cur:()=>cur,FQ:()=>FQ,fq,fq2,myQuiz,review,allQs,chart,explain,rDay,rWeek,rMonth,rYear}`)();
 const out=()=>APP.innerHTML;const bad=h=>/undefined|NaN|\[object|\{[AB]\}/.test(h)?h.match(/.{0,60}(undefined|NaN|\[object|\{[AB]\}).{0,40}/)[0]:null;
 // onclick="名前(...)" の名前が、ボタンや document に元からある名前（form など）と同じだと、
 // ブラウザはそちらを先に見つけてしまい、押しても関数が呼ばれない。tests/builtin-names.txt は Chrome から取った一覧。
@@ -41,6 +41,13 @@ const tm={};
   run.myQuiz();playAll("myquiz",/クイズ完了/);
   run.fort("d");run.fq();chk("fq");
  }
+ // 単元：全レッスンを開いて解く。1問わざと間違えて、復習（間隔をあけた反復）に入るか確かめる
+ for(let i=0;i<run.L().length;i++){run.intro(i);chk("intro"+i);pool(run.L()[i].qs,"lesson"+i);run.start(i);
+  if(run.cur()){const q=run.cur().q[0];run.pick(q.opts.findIndex(o=>o!==q.a));chk("wrong"+i);run.ask()}playAll("lesson"+i,/レッスン完了/)}
+ if(!Object.keys(run.S.srs).length)ng("復習の予定が記録されない");
+ const due=run.dueQs().length;if(!due)ng("間違えた問題が今日の復習に入らない");
+ run.review();playAll("review",/レッスン完了|クイズ完了/);
+ run.home();chk("home units");if(!/単元6/.test(out()))ng("単元の見出しが出ない");
  // インテグラル理論コース：レベル判定 → 単元 → クイズ
  run.igSet(null);run.igHome();chk("ig placement");for(let i=1;i<=3;i++){run.igPlace(i,i===3?2:1);chk("ig place"+i)}
  if(run.S.igc!=="B")ng("レベル判定で2問正解なのに中級にならない");

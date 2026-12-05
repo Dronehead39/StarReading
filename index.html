@@ -255,6 +255,8 @@ body{position:relative;z-index:0}
 .tl .tlt{font-size:10px;fill:var(--mute)}.tl .tll{font-size:11px;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:3px;stroke-linejoin:round}.tl .tln{stroke:var(--ac);stroke-width:1.5}.tl .tlnt{fill:var(--ac);font-weight:700}
 .stgd{margin-top:8px;font-size:13px}.stgd summary{cursor:pointer;color:var(--ac);font-weight:700}
 .lunc{display:block;width:100%;max-width:300px;margin:0 auto}.lunt{font-size:10px;fill:var(--ink);font-weight:700}.lund{font-size:9px;fill:var(--mute)}
+.unit{width:100%;text-align:center;font-size:13px;color:var(--mute);margin:18px 0 4px;letter-spacing:.05em}
+.why{display:inline-block;font-size:11px;color:#fff;background:var(--ac);border-radius:6px;padding:0 6px;margin-right:6px;vertical-align:1px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head>
 <body><div id="app"></div>
@@ -287,9 +289,23 @@ const L=[
 {t:"アスペクト",g:"△",c:"#1F2A4A",cards:AS.map(a=>[a[0]+" "+a[1]+"（"+a[2]+"）",a[3]]),
  qs:AS.map(a=>[a[1]+"の角度は？","",a[2],AS.map(x=>x[2]),a[0]+" "+a[1]+" "+a[2]+"："+a[3]]).concat(AS.map(a=>[a[1]+"の性質は？",a[0],a[3],AS.map(x=>x[3]),a[0]+" "+a[1]+" "+a[2]+"："+a[3]]))},
 {t:"チャート用語",g:"ASC",c:"#16806B",cards:TM,
- qs:TM.map(t=>[t[0]+"が表すものは？","",t[1],TM.map(x=>x[1]),t[0]+"："+t[1]]).concat(TM.map(t=>["「"+t[1]+"」を表す用語は？","",t[0],TM.map(x=>x[0]),t[0]+"："+t[1]]))}
+ qs:TM.map(t=>[t[0]+"が表すものは？","",t[1],TM.map(x=>x[1]),t[0]+"："+t[1]]).concat(TM.map(t=>["「"+t[1]+"」を表す用語は？","",t[0],TM.map(x=>x[0]),t[0]+"："+t[1]]))},
+{t:"自分のチャートを読む",g:"☉",c:"#7A4FC4",my:1,
+ get cards(){if(!S.me)return[];const c=myChart(),s=k=>sgn(c.lon[k]);return[0,1,...(c.known?[11]:[])].map(k=>[`${BN[k]}：${s(k)[1]}`,`${["生き方","素の心","第一印象"][k===11?2:k]}に「${s(k)[5]}」が表れる（${s(k)[1]}にあるから）`])},
+ get qs(){return S.me?myQs(myChart()):[]}},
+{t:"相性（シナストリー）",g:"♀",c:"#E07E99",cards:[["シナストリー","2人のチャートを重ねて、天体どうしの角度を見る読み方"],["同じエレメント","価値観が近く、わかり合いやすい"],["火と風・地と水","補い合う組み合わせとされる"],["月どうし","安心できるポイントや生活のリズム"],["金星と火星","恋愛の引き合い"],["水星どうし","会話のテンポや考え方"],["土星との角度","責任感・長続きする関係"],["調和と緊張","調和は自然に楽、緊張は成長の課題。点数より「どう活かすか」"]],
+ qs:[["2人のチャートを重ねて相性を見る読み方は？","","シナストリー",["シナストリー","トランジット","ソーラーリターン","プログレス"],"シナストリー＝2人の天体どうしの角度を見る"],
+  ["火のエレメントと補い合うとされるのは？","","風",["火","地","風","水"],"火と風、地と水が補い合う組み合わせ（風は火を燃え上がらせる）"],
+  ["地のエレメントと補い合うとされるのは？","","水",["火","地","風","水"],"地と水が補い合う組み合わせ（水が地をうるおす）"],
+  ["相性で「恋愛の引き合い」を見る天体の組み合わせは？","","金星と火星",["金星と火星","水星と木星","土星と天王星","月と冥王星"],"金星＝愛・好きなもの、火星＝行動・情熱。この2つの角度が恋愛の引き合い"],
+  ["相性で「安心できるか・生活のリズム」を見る天体は？","☽","月",["月","火星","天王星","木星"],"月は感情・素の自分。月どうしの角度で安心感を見る"],
+  ["相性で「会話のテンポ」を見る天体は？","☿","水星",["水星","土星","海王星","金星"],"水星は思考・伝達"],
+  ["相性で「長続き・責任」を見る天体は？","♄","土星",["土星","木星","水星","天王星"],"土星は制限・責任。土星との角度は関係を形にする力"],
+  ["相性の緊張のアスペクトの受け止め方は？","","成長の課題として活かす",["成長の課題として活かす","相性が悪い証拠","すぐに離れるべきサイン","気にしなくてよい"],"緊張は刺激と成長のきっかけ。どう活かすかが大切"]]}
 ];
 
+// 表示の順番（単元）。L の並びは保存データ（S.done）の番号なので変えず、見せる順番だけここで決める
+const UNITS=[["天体",[5]],["星座",[0,1,2,3,4]],["ハウス",[6,8]],["アスペクト",[7]],["自分のチャートを読む",[9]],["相性",[10]]];
 // ===== チャート・占い用のデータ =====
 const EL4=["火","地","風","水"],HN=HS.map((_,j)=>"第"+(j+1)+"ハウス"),ASN=AS.map(x=>x[1]);
 const BN=["太陽","月","水星","金星","火星","木星","土星","天王星","海王星","冥王星","ノースノード","ASC","MC"];
@@ -413,7 +429,7 @@ const pts=c=>c.known?[0,1,2,3,4,5,6,7,8,9,11,12]:[0,1,2,3,4,5,6,7,8,9];
 const hz=(c,l)=>c.known?houseOf(l,c.h.cusps):0;
 
 // ===== 保存データ =====
-let S={done:{},xp:0,streak:0,last:"",weak:{},theme:"",snd:true,mot:true,lv:0,fp:"d",me:null,people:[],minor:false,qd:"all",qseen:{},igp:0,igc:null,igDone:{}};
+let S={done:{},xp:0,streak:0,last:"",weak:{},srs:{},theme:"",snd:true,mot:true,lv:0,fp:"d",me:null,people:[],minor:false,qd:"all",qseen:{},igp:0,igc:null,igDone:{}};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem("hoshi2")||"{}"))}catch(e){}
 const save=()=>{try{localStorage.setItem("hoshi2",JSON.stringify(S))}catch(e){}};
 const sh=a=>[...a].sort(()=>Math.random()-.5);
@@ -498,7 +514,7 @@ const seg=(opts,on,fn)=>`<div class="seg">${opts.map(([k,t])=>`<button class="${
 const lvSel=()=>`<p class="lvl">説明のレベル</p>`+seg([[0,"初心者"],[1,"中級"],[2,"上級"]],S.lv,"setLv");
 function setLv(n){S.lv=n;save();again()}
 const memo=m=>m.length?`<div class="card memo"><h3>学びメモ</h3>${m.map(([t,l])=>`<p>${t}${l>=0?` <button class="lk" onclick="intro(${l})">レッスン「${L[l].t}」へ</button>`:""}</p>`).join("")}</div>`:"";
-const items=(t,s,its)=>`<div class="card"><h2>${t}</h2>${s?`<p>${s}</p>`:""}${its.map(it=>`<div class="it"><b>${it.h}</b><div>${it.b}</div>${it.x&&S.lv>=1?`<small>${it.x}</small>`:""}</div>`).join("")}</div>`;
+const items=(t,s,its)=>`<div class="card"><h2>${t}</h2>${s?`<p>${s}</p>`:""}${its.map(it=>`<div class="it"><b>${it.h}</b><div>${it.b}</div>${it.x?`<small><b class="why">根拠</b>${it.x}</small>`:""}</div>`).join("")}</div>`;
 
 // ===== 天体・星座の記号（SVG で自作。線の太さと色をそろえる）=====
 // 部品の種類：o＝円（霊・意識） c＝三日月（魂・感情） x＝十字（物質・現実） a＝矢印（方向・行動） d＝点（中心） z＝星座の形
@@ -593,7 +609,7 @@ function igHome(){
  if(!IG){show(head("インテグラル理論","")+`<div class="card"><h2>データを読み込めませんでした</h2><p>ネットにつながった状態で一度開くと、そのあとはオフラインでも使えます。</p></div><button class="btn" onclick="home()">戻る</button>`+tabs(0));return}
  if(!S.igc)return igPlace(0,0);
  const co=IG.co,us=co.units.filter(u=>u.course===S.igc),ot=S.igc==="A"?"B":"A";
- show(head("インテグラル理論",co.courses[S.igc].t)+`<div class="card"><h2>${co.courses[S.igc].t}</h2><p>${co.courses[S.igc].d}。単元ごとにカードを読んでからクイズに挑戦します。間違えた問題は「弱点を復習」に入ります。</p><p class="warn">${IG.ps.disclaimer}</p></div><div class="path">${us.map((u,j)=>`<button class="node" style="--c:${IG.ps.stages[j%6].c};transform:translateX(${[0,50,70,50,0,-50][j%6]}px)" onclick="igUnit('${u.id}')"><span class="g">${u.g}</span><span class="n">${j+1}. ${u.t}</span>${S.igDone[u.id]?`<i>${"★".repeat(S.igDone[u.id])}${"☆".repeat(3-S.igDone[u.id])}</i>`:""}</button>`).join("")}</div><button class="btn ghost" onclick="igSet('${ot}')">${co.courses[ot].t}に切り替える</button><button class="btn ghost" onclick="igSet(null)">レベル判定をやり直す</button>`+tabs(0));
+ show(head("インテグラル理論",co.courses[S.igc].t)+`<div class="card"><h2>${co.courses[S.igc].t}</h2><p>${co.courses[S.igc].d}。単元ごとにカードを読んでからクイズに挑戦します。間違えた問題は「今日の復習」に入ります。</p><p class="warn">${IG.ps.disclaimer}</p></div><div class="path">${us.map((u,j)=>`<button class="node" style="--c:${IG.ps.stages[j%6].c};transform:translateX(${[0,50,70,50,0,-50][j%6]}px)" onclick="igUnit('${u.id}')"><span class="g">${u.g}</span><span class="n">${j+1}. ${u.t}</span>${S.igDone[u.id]?`<i>${"★".repeat(S.igDone[u.id])}${"☆".repeat(3-S.igDone[u.id])}</i>`:""}</button>`).join("")}</div><button class="btn ghost" onclick="igSet('${ot}')">${co.courses[ot].t}に切り替える</button><button class="btn ghost" onclick="igSet(null)">レベル判定をやり直す</button>`+tabs(0));
 }
 function igSet(k){S.igc=k;save();igHome()}
 // レベル判定（3問）→ はじめてコース／少し知っているコース
@@ -613,20 +629,21 @@ function igUnit(id){
 function igQuiz(id){const u=IG.co.units.find(x=>x.id===id);run(sh(u.qs),-4,"#2A8F88",u.qs.length,"igHome()");if(cur)cur.unit=id}
 
 // ===== 学ぶタブ =====
-const allQs=()=>L.flatMap(l=>l.qs).concat(S.me?myQs(myChart()):[]).concat(IG?IG.co.units.flatMap(u=>u.qs):[]);
+const allQs=()=>L.flatMap(l=>l.qs).concat(IG?IG.co.units.flatMap(u=>u.qs):[]);
 function home(){
  idle(home);
- const off=[0,50,70,50,0,-50,-70],wk=allQs().filter(q=>S.weak[key(q)]).length,dn=Object.keys(S.done).length;
+ const off=[0,50,70,50,0,-50,-70],wk=dueQs().length,dn=Object.keys(S.done).length;
  show(`<header><div><b>星読みレッスン</b><small>${dn}/${L.length} レッスン完了</small></div><div class="stats"><span>連続 ${S.streak}日</span><span>${S.xp} XP</span></div></header>
  ${hint?`<div class="card hint" role="note"><h2>ホーム画面に追加しよう</h2><p>アプリのように全画面で使えます。</p><ol><li>画面下（または上）の ${SHARE} 共有ボタンを押す</li><li>「ホーム画面に追加」を選ぶ</li><li>右上の「追加」を押す</li></ol><button class="btn" onclick="hideHint()">わかった</button></div>`:""}
- <div class="tools"><button class="tool wide ig" onclick="igHome()">インテグラル理論コース<small>4象限と発達段階で、自分の星を深く読む</small></button><button class="tool" onclick="kigo(0)">記号のなりたち<small>○☾＋で読み解く</small></button><button class="tool" onclick="cards()">記号カード<small>めくって覚える</small></button>${S.me?`<button class="tool wide" onclick="myQuiz()">マイチャートで学ぶ<small>自分の星の配置をクイズで覚えよう</small></button>`:`<button class="tool wide" onclick="chartV()">自分のチャートを作る<small>生まれた日の星の配置から学べます</small></button>`}<button class="tool" onclick="review()" ${wk?"":"disabled"}>弱点を復習<small>${wk?wk+"問が対象":"間違えた問題がここに溜まります"}</small></button><button class="tool" onclick="mix()">総合チャレンジ<small>全レッスンから12問</small></button></div>
- <div class="path">${L.map((l,i)=>`<button class="node" style="--c:${l.c};transform:translateX(${off[i%7]}px)" onclick="intro(${i})"><span class="g">${l.g}</span><span class="n">${l.t}</span>${S.done[i]?`<i aria-label="星${S.done[i]}">${"★".repeat(S.done[i])}${"☆".repeat(3-S.done[i])}</i>`:""}</button>`).join("")}</div>
+ <div class="tools"><button class="tool wide ig" onclick="igHome()">インテグラル理論コース<small>4象限と発達段階で、自分の星を深く読む</small></button><button class="tool" onclick="kigo(0)">記号のなりたち<small>○☾＋で読み解く</small></button><button class="tool" onclick="cards()">記号カード<small>めくって覚える</small></button>${S.me?`<button class="tool wide" onclick="myQuiz()">マイチャートで学ぶ<small>自分の星の配置をクイズで覚えよう</small></button>`:`<button class="tool wide" onclick="chartV()">自分のチャートを作る<small>生まれた日の星の配置から学べます</small></button>`}<button class="tool" onclick="review()" ${wk?"":"disabled"}>今日の復習<small>${wk?wk+"問（間違えた問題と、復習の日が来た問題）":"解いた問題が、間隔をあけてここに戻ってきます"}</small></button><button class="tool" onclick="mix()">総合チャレンジ<small>全レッスンから12問</small></button></div>
+ <div class="path">${(()=>{let n=0;return UNITS.map(([u,ix],ui)=>`<h3 class="unit">単元${ui+1}　${u}</h3>`+ix.map(i=>{const l=L[i];return`<button class="node" style="--c:${l.c};transform:translateX(${off[n++%7]}px)" onclick="intro(${i})"><span class="g">${l.g}</span><span class="n">${l.t}</span>${S.done[i]?`<i aria-label="星${S.done[i]}">${"★".repeat(S.done[i])}${"☆".repeat(3-S.done[i])}</i>`:""}</button>`}).join("")).join("")})()}</div>
  <div class="set"><button onclick="tgSnd()">効果音・振動：${S.snd?"オン":"オフ"}</button><button onclick="tgMot()">動き：${calm()?(S.mot===false?"減らす":"減らす（端末の設定）"):"ふつう"}</button><button onclick="theme()">表示を切り替え</button><button id="rs" onclick="reset()">進捗をリセット</button></div>`+tabs(0));
 }
 function theme(){const n=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=n;S.theme=n;save()}
-function reset(){if(!rs){rs=1;document.getElementById("rs").textContent="もう一度押すと全て消えます（チャートは残ります）";return}S=Object.assign(S,{done:{},xp:0,streak:0,last:"",weak:{}});rs=0;save();home()}
+function reset(){if(!rs){rs=1;document.getElementById("rs").textContent="もう一度押すと全て消えます（チャートは残ります）";return}S=Object.assign(S,{done:{},xp:0,streak:0,last:"",weak:{},srs:{},igDone:{}});rs=0;save();home()}
 function intro(i){
  idle(()=>intro(i));const l=L[i];
+ if(l.my&&!S.me){show(`<div class="card"><h2>${l.t}</h2><p>この単元は、あなたのチャートから問題を作ります。まず出生データを入力しましょう。</p></div><button class="btn" onclick="entry('me')">出生データを入力する</button><button class="btn ghost" onclick="home()">戻る</button>`);return}
  show(`<div class="card"><h2>${l.t}</h2><p>まず目を通してから、クイズに挑戦しましょう。</p>${l.cards.map(c=>`<div class="row"><span>${c[0]}</span><span>${c[1]}</span></div>`).join("")}</div><button class="btn" style="background:${l.c}" onclick="start(${i})">クイズを始める</button><button class="btn ghost" onclick="home()">戻る</button>`);
 }
 
@@ -635,8 +652,12 @@ function intro(i){
 function mk(q){const [p,g,a,pool,n,nw]=q;return{p,g,a,n,nw,k:key(q),opts:sh([a,...sh([...new Set(pool)].filter(x=>x!==a)).slice(0,3)])}}
 function run(qs,i,c,n,back){if(!qs.length)return again();cur={i,c,back,q:qs.slice(0,n).map(mk),n:Math.min(n,qs.length),ok:0,hp:5,xp:0,miss:0,lock:false};ask()}
 function start(i){run(sh(L[i].qs),i,L[i].c,8)}
-function mix(){run(sh(L.flatMap(l=>l.qs)),-1,"#3B4CCA",12)}
-function review(){run(sh(allQs().filter(q=>S.weak[key(q)])),-2,"#C93B3B",8)}
+function mix(){run(sh(L.filter(l=>!l.my).flatMap(l=>l.qs)),-1,"#3B4CCA",12)}
+// 間隔をあけた反復：正解するたびに次の復習日を 1→3→7→14→30→60日後 にのばし、間違えたら翌日からやり直す
+const SRI=[1,1,3,7,14,30,60],today=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+const dueQs=()=>{const t=today();return allQs().filter(q=>{const k=key(q),r=S.srs[k];return S.weak[k]||r&&r.d<=t}).sort((a,b)=>(S.weak[key(b)]||0)-(S.weak[key(a)]||0)||(S.srs[key(a)]?.d??0)-(S.srs[key(b)]?.d??0))};
+function srs(q,ok){if(q.nw)return;const r=S.srs[q.k]||{b:0,d:0};if(ok){if(!q.m)r.b=Math.min(r.b+1,6)}else r.b=0;r.d=today()+(ok&&!q.m?SRI[r.b]:1);S.srs[q.k]=r}
+function review(){run(dueQs(),-2,"#7563C2",10)}
 function myQuiz(){run(sh(myQs(myChart())),-3,"#7A4FC4",8,"chartV()")}
 function fq(){run(sh(FQ),-3,"#16806B",6,"fort()")}
 function topbar(){return `<div class="top"><button class="btn ghost" style="width:auto;margin:0;padding:4px 8px" onclick="${cur.back||"home()"}" aria-label="やめる">×</button><div class="bar"><div style="--c:${cur.c};width:${cur.ok/cur.n*100}%"></div></div><span class="hp">残 ${cur.hp}</span></div>`}
@@ -650,11 +671,12 @@ function pick(k){
  const q=cur.q[0],ok=q.opts[k]===q.a,bs=document.querySelectorAll(".opt");
  bs[k].classList.add(ok?"ok":"ng");
  if(!ok)bs.forEach((b,j)=>{if(q.opts[j]===q.a)b.classList.add("ok")});
+ srs(q,ok);
  if(ok){beep("ok");buzz();sparkle(bs[k]);cur.ok++;if(!q.m){cur.xp+=10;if(!q.nw&&S.weak[q.k]){S.weak[q.k]--;if(S.weak[q.k]<=0)delete S.weak[q.k]}}cur.q.shift()}
  else{beep("ng");shake(bs[k]);cur.hp--;cur.miss++;q.m=1;if(!q.nw)S.weak[q.k]=Math.min((S.weak[q.k]||0)+1,3);cur.q.push(cur.q.shift());buzz()}
  save();
  const dead=cur.hp<=0;
- document.getElementById("fb").innerHTML=G(`<div class="fb ${ok?"ok":"ng"}"><p>${ok?"正解です":"正解は「"+q.a+"」"}</p>${q.n?`<small>${q.n}</small>`:""}<button class="btn" onclick="${dead?"fail()":"ask()"}"><span>${dead?"結果を見る":"続ける"}</span></button></div>`);
+ document.getElementById("fb").innerHTML=G(`<div class="fb ${ok?"ok":"ng"}"><p>${ok?"正解です":"正解は「"+q.a+"」"}</p><small><b class="why">なぜ？</b>${q.n||`正解は「${q.a}」`}</small><button class="btn" onclick="${dead?"fail()":"ask()"}"><span>${dead?"結果を見る":"続ける"}</span></button></div>`);
  document.querySelector(".bar div").style.width=cur.ok/cur.n*100+"%";
  document.querySelector(".hp").textContent="残 "+Math.max(cur.hp,0);
  document.querySelector("#fb .btn").focus();
@@ -662,7 +684,7 @@ function pick(k){
 document.addEventListener("keydown",e=>{const n=+e.key;if(n>=1&&n<=4){const b=document.querySelectorAll(".opt")[n-1];if(b&&cur&&!cur.lock)b.click()}});
 function fail(){
  beep("fail");
- show(`<div class="res"><div class="big">☽</div><h2>残りがなくなりました</h2><p>間違えた問題は「弱点を復習」に入っています。<br>一覧を見直してから、もう一度どうぞ。</p><button class="btn" onclick="${cur.back||(cur.i>=0?"intro("+cur.i+")":"home()")}">${cur.back?"戻る":cur.i>=0?"一覧を見る":"ホームへ"}</button><button class="btn ghost" onclick="home()">ホームへ</button></div>`);
+ show(`<div class="res"><div class="big">☽</div><h2>残りがなくなりました</h2><p>間違えた問題は「今日の復習」に入っています。<br>一覧を見直してから、もう一度どうぞ。</p><button class="btn" onclick="${cur.back||(cur.i>=0?"intro("+cur.i+")":"home()")}">${cur.back?"戻る":cur.i>=0?"一覧を見る":"ホームへ"}</button><button class="btn ghost" onclick="home()">ホームへ</button></div>`);
 }
 function done(){
  const t=new Date(),d=t.toDateString(),y=new Date(t-864e5).toDateString();
@@ -672,7 +694,7 @@ function done(){
  if(cur.i>=0)S.done[cur.i]=Math.max(S.done[cur.i]||0,st);
  if(cur.unit)S.igDone[cur.unit]=Math.max(S.igDone[cur.unit]||0,st);
  save();beep(up?"bell":"done");buzz();
- show((up?`<div class="mw">${moonSvg(S.streak,1)}<small>連続 ${S.streak}日目：月がひとつ満ちました</small></div>`:`<i class="shoot" aria-hidden="true"></i>`)+`<div class="res"><div class="stars">${"★".repeat(st)}${"☆".repeat(3-st)}</div><h2>${cur.i===-3?"クイズ完了":cur.i===-4?"単元クリア":"レッスン完了"}</h2><p>+${cur.xp} XP ／ ミス ${cur.miss}回<br>連続 ${S.streak}日</p>${cur.back?`<button class="btn" onclick="${cur.back}">戻る</button><button class="btn ghost" onclick="home()">学ぶへ</button>`:`<button class="btn" onclick="home()">ホームへ</button>${cur.i>=0?`<button class="btn ghost" onclick="start(${cur.i})">もう一度</button>`:""}`}</div>`);
+ show((up?`<div class="mw">${moonSvg(S.streak,1)}<small>連続 ${S.streak}日目：月がひとつ満ちました</small></div>`:`<i class="shoot" aria-hidden="true"></i>`)+`<div class="res"><div class="stars">${"★".repeat(st)}${"☆".repeat(3-st)}</div><h2>${cur.i===-3?"クイズ完了":cur.i===-4?"単元クリア":"レッスン完了"}</h2><p>+${cur.xp} XP ／ ミス ${cur.miss}回<br>連続 ${S.streak}日</p>${cur.back?`<button class="btn" onclick="${cur.back}">戻る</button><button class="btn ghost" onclick="home()">学ぶへ</button>`:`<button class="btn" onclick="home()">ホームへ</button>${cur.i>=0?`<button class="btn ghost" onclick="start(${cur.i})">もう一度</button>${dueQs().length?`<button class="btn ghost" onclick="review()">今日の復習（${dueQs().length}問）</button>`:""}`:""}`}</div>`);
  try{document.querySelector(".moon animate")?.beginElement?.()}catch(e){}
 }
 
