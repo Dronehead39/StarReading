@@ -91,11 +91,23 @@ run.review();playAll("review",/レッスン完了|クイズ完了/);if(!/practic
  run.home();if(!/今日の目標/.test(out())||!/気軽に/.test(out()))ng("目標のカードが出ない");run.setGoal(200);if(!/\/ 200 XP/.test(out()))ng("目標を切り替えても表示が変わらない");
  const sl=k.last,ss=k.streak;k.last="Mon Jan 01 2001";k.streak=9;if(run.streakNow()!==0)ng("途切れた連続日数が0にならない");k.last=sl;k.streak=ss;run.setGoal(100)}
 // ユニットの復習とチェックポイント：すべて最後まで進み、★が付く。チェックポイントはミス3回で不合格（★なし）
-for(const x of run.steps().filter(x=>x.k!=="l")){run.nodeIntro(x.id);chk("node "+x.id);run.nodeQuiz(x.id);playAll("node "+x.id,x.k==="cp"?/チェックポイント合格/:/ユニットの復習 完了/);if(!run.S.done[x.id])ng("★が記録されない",x.id)}
+for(const x of run.steps().filter(x=>x.k!=="l")){run.nodeIntro(x.id);chk("node "+x.id);run.nodeQuiz(x.id);playAll("node "+x.id,{cp:/チェックポイント合格/,rv:/ユニットの復習 完了/,my:/特別レッスン完了/}[x.k]);if(!run.S.done[x.id])ng("★が記録されない",x.id)}
 {const cp="cp:"+run.COURSE()[2].id;delete run.S.done[cp];run.nodeQuiz(cp);for(let m=0;m<3;m++){const q=run.cur().q[0];run.pick(q.opts.findIndex(o=>o!==q.a));if(m<2)run.ask()}
  if(run.cur().hp!==0)ng("チェックポイントの残りが3でない");run.fail&&run.fail();chk("cp fail");if(!/今回は不合格/.test(out()))ng("不合格の画面が出ない");if(run.S.done[cp])ng("不合格なのに★が付いた")}
 {const keep=run.S.done;run.S.done={};run.nodeIntro("cp:"+run.COURSE()[2].id);if(!/飛び級試験を受ける/.test(out()))ng("鍵のかかったチェックポイントが飛び級試験にならない");
  run.nodeIntro("rv:"+run.COURSE()[0].units[0].id);if(/飛び級/.test(out()))ng("ユニットの復習に飛び級が出る");run.S.done=keep}
+// 5ユニットごとの特別レッスン：5・10・15ユニット目のあと。まだ習っていない内容の問題は出さない。出生データがなくても道はふさがない
+{const st=run.steps(),my=st.filter(x=>x.k==="my"),us=run.COURSE().flatMap(sc=>sc.units);
+ if(my.length!==Math.floor(us.length/5))ng("特別レッスンの数が5ユニットごとになっていない",my.length);
+ my.forEach((x,i)=>{if(us.indexOf(x.u)!==i*5+4)ng("特別レッスンの位置",x.id)});
+ const keepMe=run.S.me,keep=run.S.done;
+ const q1=run.myQs(run.myChart()).filter(q=>["house","aspect","angles"].includes(q.tp));if(!q1.length)ng("ハウス・アスペクトの問題に印がない");
+ run.nodeIntro(my[0].id);chk("my intro");run.nodeQuiz(my[0].id);const ps=run.cur().q.map(q=>q.p).join();if(/ハウス|アスペクト|ASC/.test(ps))ng("まだ習っていない問題が出る",my[0].id);
+ run.S.me=null;run.S.done={};const k=st.indexOf(my[0]);for(let j=0;j<k;j++)run.S.done[st[j].id]=1;
+ run.home();const o=out();if(!/id="now"/.test(o))ng("出生データなしで、特別レッスンの次にスタートが出ない");
+ const lk=(o.match(/ lock[" ]/g)||[]).length;if(lk!==st.length-k-2)ng("特別レッスンが道をふさいでいる",lk,st.length-k-2);
+ run.nodeIntro(my[0].id);chk("my intro no data");if(!/出生データを入力する/.test(out()))ng("出生データがないときの案内が出ない");
+ run.S.me=keepMe;run.S.done=keep}
 // 飛び級：何も終えていない状態でセクション2のチェックポイントに合格すると、セクション3の最初のレッスンまで開く
 {const keep=run.S.done;run.S.done={};const cp="cp:"+run.COURSE()[1].id;run.nodeQuiz(cp);playAll("skip",/チェックポイント合格/);
  const st=run.steps(),k=st.findIndex(x=>x.id===cp);run.home();const o=out(),lk=(o.match(/ lock[" ]/g)||[]).length;
