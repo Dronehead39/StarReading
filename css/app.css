@@ -331,3 +331,6 @@ header,.top{padding-right:46px}
 .pseg{flex:1;max-width:260px;margin:0}
 .ptest{margin:8px 0 0;padding:8px}
 .pseg{background:var(--bg)}
+.igw{grid-column:1/-1;position:relative}.igw .tool{width:100%;padding-right:52px}
+.qbtn{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;border:2px solid #2A8F88;background:var(--card);color:#2A8F88;font:inherit;font-weight:900;font-size:16px;cursor:pointer;padding:0}
+.mh{font-size:15px;margin:12px 0 4px}.mp{font-size:14px;line-height:1.8;margin:0 0 8px}

@@ -154,6 +154,11 @@ const panelHTML=()=>{const vk=vibKind(),os=matchMedia("(prefers-reduced-motion: 
  ${pseg("テーマ",[["","自動"],["light","ライト"],["dark","ダーク"]],S.theme||"","setTheme")}<small class="fxn">自動は端末の設定（ライト・ダーク）に合わせます</small></div>`};
 function setSnd(v){if(!!S.snd!==v)tgSnd()}
 function setVib(v){if(!!S.vib!==v)tgVib()}
+// 小さなポップアップ（設定パネルと同じ #setp を使う。閉じるボタンつき）
+function modal(t,body){const p=document.getElementById("setp");if(!p)return;PANEL=false;p.hidden=false;p.innerHTML=`<div class="pbox" role="dialog" aria-modal="true" aria-label="${t}"><div class="phead"><b>${t}</b><button class="pclose" onclick="closeSet()" aria-label="閉じる">×</button></div>${body}<button class="btn" onclick="closeSet()">閉じる</button></div>`;try{p.querySelector(".pclose").focus()}catch(e){}}
+// インテグラル理論ボタンの「？」
+const IGABOUT=[["インテグラル理論とは","ケン・ウィルバーがまとめた「全体を見るための地図」。ものごとを、内面・行動・人間関係・社会の仕組みの4つの方向（象限）と、成長の段階（色で表す）から見ます。"],["占星術と組み合わせると","ホロスコープは「あなたが持っている性質（タイプ）」を、インテグラルは「それがどの方向に・どの成熟度で表れているか」を示します。同じ配置でも、見る方向や段階によって読み方が広がり、決めつけではなく成長のヒントとして使えます。"]];
+function igAbout(){haptic("tap");modal("インテグラル理論とは？",IGABOUT.map(([h,b])=>`<h3 class="mh">${h}</h3><p class="mp">${b}</p>`).join(""))}
 let PANEL=false;
 function setPanel(){const p=document.getElementById("setp");if(p&&PANEL)p.innerHTML=panelHTML()}
 function openSet(){const p=document.getElementById("setp");if(!p)return;PANEL=true;p.hidden=false;p.innerHTML=panelHTML();haptic("tap");try{p.querySelector(".pclose").focus()}catch(e){}}
