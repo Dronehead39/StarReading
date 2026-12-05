@@ -169,11 +169,19 @@ const panelHTML=()=>{const vk=vibKind(),os=matchMedia("(prefers-reduced-motion: 
  ${pseg("効果音",[[true,"オン"],[false,"オフ"]],!!S.snd,"setSnd")}
  ${vk?pseg("振動",[[true,"オン"],[false,"オフ"]],!!S.vib,"setVib")+`<button class="btn ghost ptest" onclick="vibTest()">振動をテスト</button>`:`<div class="prow"><span>振動</span><small>この端末では振動を使えません</small></div>`}
  ${pseg("演出",FXN.map((t,n)=>[n,t]),S.fx??2,"setFx")}${os?`<small class="fxn">端末の「視差効果を減らす」がオンなので、しずかになっています</small>`:""}
- ${pseg("テーマ",[["","自動"],["light","ライト"],["dark","ダーク"]],S.theme||"","setTheme")}<small class="fxn">自動は端末の設定（ライト・ダーク）に合わせます</small></div>`};
+ ${pseg("テーマ",[["","自動"],["light","ライト"],["dark","ダーク"]],S.theme||"","setTheme")}<small class="fxn">自動は端末の設定（ライト・ダーク）に合わせます</small>
+ <div class="plinks"><button class="lk" onclick="privacy()">プライバシーポリシー</button></div></div>`};
 function setSnd(v){if(!!S.snd!==v)tgSnd()}
 function setVib(v){if(!!S.vib!==v)tgVib()}
 // 小さなポップアップ（設定パネルと同じ #setp を使う。閉じるボタンつき）
 function modal(t,body){const p=document.getElementById("setp");if(!p)return;PANEL=false;p.hidden=false;p.innerHTML=`<div class="pbox" role="dialog" aria-modal="true" aria-label="${t}"><div class="phead"><b>${t}</b><button class="pclose" onclick="closeSet()" aria-label="閉じる">×</button></div>${body}<button class="btn" onclick="closeSet()">閉じる</button></div>`;try{p.querySelector(".pclose").focus()}catch(e){}}
+// ----- プライバシーポリシー（文は js/data.js の PRIV。docs/privacy.html と同じ内容）-----
+function privacy(){
+ idle(privacy);closeSet();
+ show(head("プライバシーポリシー","星読みレッスン")+`<div class="card"><p class="mp"><b>出生データなど、入力した情報はすべてこの端末の中だけに保存し、外部に送信・収集することはありません。</b></p>${PRIV.map(([h,b],i)=>`<h3 class="mh">${i+1}. ${h}</h3><p class="mp">${b}</p>`).join("")}<p class="lg">制定日：${PRIV_DATE}</p></div><button class="btn ghost" id="wipe" onclick="wipe()">この端末のデータをすべて消す</button><button class="btn ghost" onclick="home()">学ぶへ</button>`);
+}
+// この端末のデータをすべて消す（2回押すと実行）
+function wipe(){const b=document.getElementById("wipe");if(!b.dataset.ok){b.dataset.ok=1;b.textContent="もう一度押すと、出生データ・学習の記録・設定がすべて消えます";return}try{localStorage.removeItem("hoshi2")}catch(e){}location.reload()}
 // インテグラル理論ボタンの「？」
 const IGABOUT=[["インテグラル理論とは","ケン・ウィルバーがまとめた「全体を見るための地図」。ものごとを、内面・行動・人間関係・社会の仕組みの4つの方向（象限）と、成長の段階（色で表す）から見ます。"],["占星術と組み合わせると","ホロスコープは「あなたが持っている性質（タイプ）」を、インテグラルは「それがどの方向に・どの成熟度で表れているか」を示します。同じ配置でも、見る方向や段階によって読み方が広がり、決めつけではなく成長のヒントとして使えます。"]];
 function igAbout(){haptic("tap");modal("インテグラル理論とは？",IGABOUT.map(([h,b])=>`<h3 class="mh">${h}</h3><p class="mp">${b}</p>`).join(""))}

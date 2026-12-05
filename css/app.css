@@ -355,3 +355,4 @@ header,.top{padding-right:46px}
 #gear{right:max(10px,calc((100vw - 480px)/2 + 10px),calc(env(safe-area-inset-right,0px) + 10px))}
 .nowb{right:max(12px,calc((100vw - 480px)/2 + 12px),calc(env(safe-area-inset-right,0px) + 12px))}
 #setp{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+.plinks{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:14px;padding-top:10px;border-top:2px solid var(--line)}

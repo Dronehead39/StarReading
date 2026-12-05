@@ -13,7 +13,7 @@ global.navigator={userAgent:"iPhone",platform:"",maxTouchPoints:5};global.matchM
 global.Astronomy=require(path.join(root,"lib/astronomy.browser.min.js"));
 // fetch はディスク上のファイルを返す（integral/*.json の読み込み用）
 global.fetch=u=>{try{const t=fs.readFileSync(path.join(root,u),"utf8");return Promise.resolve({ok:true,json:()=>Promise.resolve(JSON.parse(t)),text:()=>Promise.resolve(t)})}catch(e){return Promise.resolve({ok:false})}};
-const make=()=>new Function(js+`;return{get S(){return S},set S(v){S=v},get IG(){return IG},IGP,home,chartV,fort,compat,compatR,entry,saveP,kigo,cards,flip,fcNext,glyphQuiz,myQs,myChart,myQuizGo,PHR:()=>PHR,renameKeys,tgChk,chkList,chkRev,reset,courseMap,igAbout,openSet,closeSet,setSnd,setTheme,setFx,starSky,moonGo,haptic,sparkle,celebrate,aurora,setLv,setQd,setIgp,sky3d,set3d,info3,V3,setEp,eraData,intro,start,dueQs,L:()=>L,migrate,COURSE:()=>COURSE,lockMsg,steps,nodeIntro,nodeQuiz,setGoal,todayXP,streakNow,practice,weakRev,randRev,weakQs,RDP,get RD(){return RD},igHome,igPlace,igUnit,igQuiz,igSet,run,pick,ask,cur:()=>cur,FQ:()=>FQ,fq,fq2,myQuiz,review,allQs,chart,explain,rDay,rWeek,rMonth,rYear,fail}`)();
+const make=()=>new Function(js+`;return{get S(){return S},set S(v){S=v},get IG(){return IG},IGP,home,chartV,fort,compat,compatR,entry,saveP,kigo,cards,flip,fcNext,glyphQuiz,myQs,myChart,myQuizGo,privacy,PRIV:()=>PRIV,PRIV_DATE:()=>PRIV_DATE,PHR:()=>PHR,renameKeys,tgChk,chkList,chkRev,reset,courseMap,igAbout,openSet,closeSet,setSnd,setTheme,setFx,starSky,moonGo,haptic,sparkle,celebrate,aurora,setLv,setQd,setIgp,sky3d,set3d,info3,V3,setEp,eraData,intro,start,dueQs,L:()=>L,migrate,COURSE:()=>COURSE,lockMsg,steps,nodeIntro,nodeQuiz,setGoal,todayXP,streakNow,practice,weakRev,randRev,weakQs,RDP,get RD(){return RD},igHome,igPlace,igUnit,igQuiz,igSet,run,pick,ask,cur:()=>cur,FQ:()=>FQ,fq,fq2,myQuiz,review,allQs,chart,explain,rDay,rWeek,rMonth,rYear,fail}`)();
 
 const out=()=>APP.innerHTML;const bad=h=>/undefined|NaN|\[object|\{[AB]\}/.test(h)?h.match(/.{0,60}(undefined|NaN|\[object|\{[AB]\}).{0,40}/)[0]:null;
 // onclick="名前(...)" の名前が、ボタンや document に元からある名前（form など）と同じだと、
@@ -243,6 +243,10 @@ for(const x of run.steps().filter(x=>x.k!=="l")){run.nodeIntro(x.id);chk("node "
   run.S.chk={};run.tgChk("p3");run.tgChk("s5");run.tgChk("s7");run.tgChk("s7");if(Object.keys(run.S.chk).sort().join()!=="p3,s5")ng("チェックが付け外しできない",JSON.stringify(run.S.chk));
   run.chkList();chk("chkList");if(!/チェック復習（2枚）/.test(out()))ng("チェック一覧が出ない");run.chkRev();let n=0;while(!/完了/.test(out())&&n<10){run.flip();run.fcNext(1);n++}if(n!==2||!/チェック復習 完了/.test(out()))ng("チェック復習が、チェックしたカードだけで回らない",n);
   const keep={...run.S};run.home();run.reset();run.reset();if(!run.S.chk||!run.S.chk.p3)ng("進捗のリセットでチェックが消える");Object.assign(run.S,keep)}
+ // プライバシーポリシー：アプリ内の画面と docs/privacy.html が同じ内容。設定パネルから開ける。データを消すボタン
+ {run.privacy();chk("privacy");const o=out(),d=fs.readFileSync(path.join(root,"docs/privacy.html"),"utf8");if(!/端末の中だけに保存/.test(o)||!/外部に送信・収集することはありません/.test(o))ng("プライバシーポリシーの中身が足りない");
+  for(const[h,b]of run.PRIV())if(!d.includes(h)||!d.includes(b))ng("docs/privacy.html がアプリ内の文と違う",h);if(!d.includes(run.PRIV_DATE()))ng("docs/privacy.html の制定日が違う");
+  if(!/wipe\(\)/.test(o))ng("データをすべて消すボタンがない");run.openSet();if(!/privacy\(\)/.test(el("setp").innerHTML))ng("設定パネルからプライバシーポリシーを開けない");run.closeSet()}
  run.entry("me");chk("entry");run.entry("pp");chk("entry-pp");
  console.log("onclick で使う関数:",[...seen].sort().join(" "));
  console.log("時代のホロスコープの計算時間（ms・初回ぶんの合計）:",JSON.stringify(tm));
