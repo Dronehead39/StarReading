@@ -385,7 +385,7 @@ function entry(kind,i){
  const pp=kind==="pp",p=(pp?S.people[i]:S.me)||{n:"",d:"",t:"",p:12,lat:"",lon:"",tz:9},cancel=pp?"compat()":"chartV()";
  show(`<div class="card"><h2>${pp?"相手の出生データ":"あなたの出生データ"}</h2><p>入力した情報はこの端末の中だけに保存され、外に送られることはありません。</p>
  <label class="f">名前（ニックネーム）<input id="fn" value="${esc(p.n)}" placeholder="${pp?"例：ゆか":"あなた"}" maxlength="20"></label>
- <label class="f">生年月日<input id="fd" type="date" min="1900-01-01" max="2049-12-31" value="${esc(p.d)}"></label>
+ <label class="f">生年月日<input id="fd" type="date" min="1900-01-01" max="2049-12-31" value="${esc(p.d||"2000-01-01")}"></label>
  <label class="f">出生時間<input id="ft" type="time" value="${esc(p.t)}" ${p.d&&!p.t?"disabled":""}></label>
  <label class="ck"><input type="checkbox" id="fu" ${p.d&&!p.t?"checked":""} onchange="document.getElementById('ft').disabled=this.checked">出生時間がわからない</label>
  <label class="f">出生地<select id="fp" onchange="document.getElementById('cx').hidden=this.value!=='-1'">${PF.map((x,j)=>`<option value="${j}" ${p.p==j?"selected":""}>${x[0]}</option>`).join("")}<option value="-1" ${p.p==-1?"selected":""}>その他（海外など）</option></select></label>
