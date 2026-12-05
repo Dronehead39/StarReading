@@ -13,9 +13,9 @@
 <meta name="theme-color" content="#131A2D" media="(prefers-color-scheme: dark)">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#EAF0F4;--card:#fff;--ink:#1F2A4A;--mute:#66728F;--line:#CBD5E1;--ok:#23915F;--okbg:#DDF3E8;--ng:#C93B3B;--ngbg:#FBE2E2;--ac:#3B4CCA;--st:#E3A21A;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#131A2D;--card:#1E2742;--ink:#E8ECF8;--mute:#93A0C4;--line:#34416B;--ok:#5BD39B;--okbg:#17372B;--ng:#FF8A8A;--ngbg:#3F2127;--ac:#9AA6FF}}
-:root[data-theme="dark"]{--bg:#131A2D;--card:#1E2742;--ink:#E8ECF8;--mute:#93A0C4;--line:#34416B;--ok:#5BD39B;--okbg:#17372B;--ng:#FF8A8A;--ngbg:#3F2127;--ac:#9AA6FF}
+:root{--bg:#EAF0F4;--card:#fff;--ink:#1F2A4A;--mute:#66728F;--line:#CBD5E1;--ok:#23915F;--okbg:#DDF3E8;--ng:#C93B3B;--ngbg:#FBE2E2;--ac:#3B4CCA;--sf:#7563C2;--sfbg:#ECE7FB;--st:#E3A21A;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#131A2D;--card:#1E2742;--ink:#E8ECF8;--mute:#93A0C4;--line:#34416B;--ok:#5BD39B;--okbg:#17372B;--ng:#FF8A8A;--ngbg:#3F2127;--ac:#9AA6FF;--sf:#C3B5F5;--sfbg:#2C2747}}
+:root[data-theme="dark"]{--bg:#131A2D;--card:#1E2742;--ink:#E8ECF8;--mute:#93A0C4;--line:#34416B;--ok:#5BD39B;--okbg:#17372B;--ng:#FF8A8A;--ngbg:#3F2127;--ac:#9AA6FF;--sf:#C3B5F5;--sfbg:#2C2747}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif}
 #app{max-width:480px;margin:0 auto;padding:16px 16px 48px}
 header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
@@ -53,15 +53,15 @@ header small{color:var(--mute);font-size:12px}
 .opt{border:2px solid var(--line);border-bottom-width:5px;background:var(--card);color:var(--ink);border-radius:14px;padding:14px;font:inherit;font-size:17px;font-weight:700;cursor:pointer;text-align:left}
 .gl .opt{text-align:center;font-size:40px;padding:10px}
 .opt.ok{border-color:var(--ok);background:var(--okbg)}
-.opt.ng{border-color:var(--ng);background:var(--ngbg)}
+.opt.ng{border-color:var(--sf);background:var(--sfbg)}
 .fb{margin-top:20px;border-radius:16px;padding:14px}
 .fb.ok{background:var(--okbg);color:var(--ok)}
-.fb.ng{background:var(--ngbg);color:var(--ng)}
+.fb.ng{background:var(--sfbg);color:var(--sf)}
 .fb p{margin:0 0 4px;font-weight:900}
 .fb small{display:block;margin-bottom:10px;color:var(--ink);font-size:14px}
 .fb .btn{margin-top:6px;color:var(--card)}
 .fb.ok .btn{background:var(--ok)}
-.fb.ng .btn{background:var(--ng)}
+.fb.ng .btn{background:var(--sf)}
 .res{text-align:center;padding-top:40px}
 .res .big{font-size:64px}
 .res .stars{font-size:36px;color:var(--st);letter-spacing:4px;margin-bottom:8px}
@@ -226,6 +226,27 @@ svg.dim .al.hi{opacity:1;stroke-width:3.4px}
 .c3w{padding:8px;background:#0E0C22;border-color:#2A2550}
 #c3{display:block;width:100%;border-radius:12px;touch-action:none;cursor:grab}
 .c3i{color:#E6E9F5;font-size:13px;line-height:1.7;padding:8px 4px 2px;min-height:2.6em}
+#sky{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+#sky i{position:absolute;font-style:normal;font-size:9px;opacity:.15;animation:tw 5s ease-in-out infinite alternate}
+@keyframes tw{to{opacity:.55;transform:scale(1.25)}}
+body{position:relative;z-index:0}
+.spk{position:fixed;z-index:50;pointer-events:none;font-style:normal;font-size:13px;transform:translate(-50%,-50%);animation:spk .42s ease-out forwards}
+@keyframes spk{from{opacity:1}to{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.5)}}
+.shk{animation:shk .3s ease-in-out}
+@keyframes shk{20%{transform:translateX(-5px)}50%{transform:translateX(4px)}80%{transform:translateX(-2px)}}
+.wheel .pt{cursor:pointer;transform-box:fill-box;transform-origin:center}
+.wheel .pt.glow{animation:glw .4s ease-out}
+@keyframes glw{40%{filter:drop-shadow(0 0 4px currentColor) drop-shadow(0 0 2px currentColor);transform:scale(1.25)}}
+.wheel.appear .pt{opacity:0;animation:pin .3s ease-out forwards;animation-delay:calc(var(--i) * 70ms)}
+@keyframes pin{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+.shoot{position:fixed;top:14%;left:-30%;width:110px;height:2px;border-radius:2px;pointer-events:none;background:linear-gradient(90deg,transparent,#B9A7F2,#fff);transform:rotate(-14deg);animation:sht .7s ease-out forwards}
+@keyframes sht{from{opacity:0}20%{opacity:1}to{opacity:0;left:110%;top:4%}}
+.mw{text-align:center;padding-top:28px}
+.mw small{display:block;color:var(--mute);font-size:13px;margin-top:4px}
+.moon{width:64px;height:64px;filter:drop-shadow(0 0 8px #FFF3C4aa)}
+.mw+.res{padding-top:8px}
+[data-calm="1"] *,[data-calm="1"] #sky i{animation:none!important;transition:none!important}
+[data-calm="1"] .wheel.appear .pt{opacity:1}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head>
 <body><div id="app"></div>
@@ -384,7 +405,7 @@ const pts=c=>c.known?[0,1,2,3,4,5,6,7,8,9,11,12]:[0,1,2,3,4,5,6,7,8,9];
 const hz=(c,l)=>c.known?houseOf(l,c.h.cusps):0;
 
 // ===== 保存データ =====
-let S={done:{},xp:0,streak:0,last:"",weak:{},theme:"",snd:true,lv:0,fp:"d",me:null,people:[],minor:false,qd:"all",qseen:{},igp:0,igc:null,igDone:{}};
+let S={done:{},xp:0,streak:0,last:"",weak:{},theme:"",snd:true,mot:true,lv:0,fp:"d",me:null,people:[],minor:false,qd:"all",qseen:{},igp:0,igc:null,igDone:{}};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem("hoshi2")||"{}"))}catch(e){}
 const save=()=>{try{localStorage.setItem("hoshi2",JSON.stringify(S))}catch(e){}};
 const sh=a=>[...a].sort(()=>Math.random()-.5);
@@ -397,16 +418,60 @@ const idle=f=>{cur=null;editing=false;again=f};
 
 // ===== 効果音（Web Audio でその場で音を作る。音声ファイルは不要）=====
 let AC=null;
+// 効果音は Web Audio で合成する（音声ファイルなし）。[周波数, 開始, 長さ, 波形, 倍音の比] の並び。
+// 鉄琴（グロッケン）風の音は、基音に 2.76 倍の倍音を少し足して、すぐ減衰させる。
+const PSC=[523,587,659,784,880,1047,1175,1319,1568,1760];
 function beep(n){
  if(!S.snd)return;
  try{
   if(!AC){try{if(navigator.audioSession)navigator.audioSession.type="ambient"}catch(e){}AC=new(window.AudioContext||window.webkitAudioContext)()}
   if(AC.state!=="running")AC.resume();
-  const seq={ok:[[784,0,.1],[1175,.09,.18]],ng:[[220,0,.12],[175,.12,.25]],done:[[523,0,.12],[659,.12,.12],[784,.24,.12],[1047,.36,.35]],fail:[[392,0,.2],[330,.2,.2],[262,.4,.4]]}[n],t0=AC.currentTime+.01;
-  seq.forEach(([f,s,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=n==="ng"?"triangle":"sine";o.frequency.value=f;
-   g.gain.setValueAtTime(0,t0+s);g.gain.linearRampToValueAtTime(.2,t0+s+.01);g.gain.exponentialRampToValueAtTime(.001,t0+s+d);
-   o.connect(g).connect(AC.destination);o.start(t0+s);o.stop(t0+s+d+.05)});
+  const G2=2.76,seq=n[0]==="p"?[[PSC[+n.slice(1)],0,.35,"sine",G2]]:{ok:[[1047,0,.35,"sine",G2]],ng:[[196,0,.25,"triangle"]],done:[[523,0,.18,"sine",G2],[659,.11,.18,"sine",G2],[784,.22,.3,"sine",G2]],bell:[[880,0,.7,"sine",2],[1320,0,.5,"sine",2.4]],fail:[[330,0,.22,"triangle"],[262,.18,.35,"triangle"]]}[n],t0=AC.currentTime+.01;
+  seq.forEach(([f,s,d,w,h])=>[[f,.16],...(h?[[f*h,.04]]:[])].forEach(([fr,v],j)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=w;o.frequency.value=fr;
+   g.gain.setValueAtTime(0,t0+s);g.gain.linearRampToValueAtTime(v,t0+s+.006);g.gain.exponentialRampToValueAtTime(.001,t0+s+(j?d*.5:d));
+   o.connect(g).connect(AC.destination);o.start(t0+s);o.stop(t0+s+d+.05)}));
  }catch(e){}
+}
+// ===== 夢かわ系の動きと効果音（1つの操作に1つの効果・150〜400ミリ秒）=====
+// 動きは CSS アニメーションだけ。設定の「動きを減らす」か、端末の「視差効果を減らす」で止まる。
+const calm=()=>S.mot===false||matchMedia("(prefers-reduced-motion: reduce)").matches;
+function setCalm(){document.documentElement.dataset.calm=calm()?"1":""}
+function tgMot(){S.mot=S.mot===false;save();setCalm();again()}
+const PASTEL=["#B9A7F2","#8FE0C4","#F7B3CB","#9CD3F5"];
+// 正解：押したボタンから小さな星がふわっと散る
+function sparkle(el){
+ if(calm()||!el||!el.getBoundingClientRect)return;
+ const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+ for(let i=0;i<7;i++){const s=document.createElement("i"),a=i/7*6.283+Math.random()*.5,d=34+Math.random()*22;
+  s.className="spk";s.textContent="✦";s.style.cssText=`left:${x}px;top:${y}px;color:${PASTEL[i%4]};--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px`;
+  document.body.appendChild(s);setTimeout(()=>s.remove(),450)}
+}
+// 不正解：カードを小さく揺らす（赤くはしない）
+function shake(el){if(calm()||!el)return;el.classList.remove("shk");void el.offsetWidth;el.classList.add("shk")}
+// 天体をタップ：その天体の色でやさしく光り、天体ごとの音程（10音の音階）が鳴る
+function ptap(el,k){beep("p"+k);buzz();if(calm())return;el.classList.remove("glow");requestAnimationFrame(()=>el.classList.add("glow"));setTimeout(()=>el.classList.remove("glow"),420)}
+// iPhone の振動：Safari は navigator.vibrate が無いので、スイッチ型チェックボックスを押したときの軽い振動を使う
+let HAP=null;
+function buzz(){
+ if(!S.snd)return;
+ try{
+  if(navigator.vibrate){navigator.vibrate(10);return}
+  if(!/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent)||!(navigator.maxTouchPoints>0))return;
+  if(!HAP){HAP=document.createElement("label");HAP.setAttribute("aria-hidden","true");HAP.style.cssText="position:fixed;left:-99px;top:0;opacity:0;pointer-events:none";HAP.innerHTML='<input type="checkbox" switch tabindex="-1">';document.body.appendChild(HAP)}
+  HAP.click();
+ }catch(e){}
+}
+// 月の満ち欠け（連続学習日数で1段階ずつ進む。8段階）
+function moonSvg(n,anim){
+ const ph=k=>{const t=(k%8)/8,c=Math.cos(t*6.283);return{rx:Math.abs(c)*20,lit:t<=.5?1:-1,big:c<0}};
+ const a=ph(n-1),b=ph(n),d=(p)=>{const s=p.lit;return`M30 10 A20 20 0 0 ${s>0?1:0} 30 50 A${p.rx.toFixed(2)} 20 0 0 ${(p.big?1:0)^(s>0?0:1)} 30 10Z`};
+ return`<svg class="moon" viewBox="0 0 60 60" aria-label="月の満ち欠け"><circle cx="30" cy="30" r="20" fill="#2A2550"/><path fill="#FFF3C4" d="${d(b)}">${anim&&!calm()?`<animate attributeName="d" from="${d(a)}" to="${d(b)}" dur=".4s" begin="indefinite"/>`:""}</path></svg>`;
+}
+// 背景：星のゆっくりしたまたたき
+function skyBg(){
+ if(document.getElementById("sky"))return;
+ let h="";for(let i=0;i<22;i++)h+=`<i style="left:${(i*47%100)}%;top:${(i*29%100)}%;animation-delay:${(i*0.7%6).toFixed(1)}s;animation-duration:${4+i%4}s;color:${PASTEL[i%4]}">✦</i>`;
+ document.body.insertAdjacentHTML("afterbegin",`<div id="sky" aria-hidden="true">${h}</div>`);
 }
 function tgSnd(){S.snd=!S.snd;save();if(S.snd)beep("ok");again()}
 
@@ -548,7 +613,7 @@ function home(){
  ${hint?`<div class="card hint" role="note"><h2>ホーム画面に追加しよう</h2><p>アプリのように全画面で使えます。</p><ol><li>画面下（または上）の ${SHARE} 共有ボタンを押す</li><li>「ホーム画面に追加」を選ぶ</li><li>右上の「追加」を押す</li></ol><button class="btn" onclick="hideHint()">わかった</button></div>`:""}
  <div class="tools"><button class="tool wide ig" onclick="igHome()">インテグラル理論コース<small>4象限と発達段階で、自分の星を深く読む</small></button><button class="tool" onclick="kigo(0)">記号のなりたち<small>○☾＋で読み解く</small></button><button class="tool" onclick="cards()">記号カード<small>めくって覚える</small></button>${S.me?`<button class="tool wide" onclick="myQuiz()">マイチャートで学ぶ<small>自分の星の配置をクイズで覚えよう</small></button>`:`<button class="tool wide" onclick="chartV()">自分のチャートを作る<small>生まれた日の星の配置から学べます</small></button>`}<button class="tool" onclick="review()" ${wk?"":"disabled"}>弱点を復習<small>${wk?wk+"問が対象":"間違えた問題がここに溜まります"}</small></button><button class="tool" onclick="mix()">総合チャレンジ<small>全レッスンから12問</small></button></div>
  <div class="path">${L.map((l,i)=>`<button class="node" style="--c:${l.c};transform:translateX(${off[i%7]}px)" onclick="intro(${i})"><span class="g">${l.g}</span><span class="n">${l.t}</span>${S.done[i]?`<i aria-label="星${S.done[i]}">${"★".repeat(S.done[i])}${"☆".repeat(3-S.done[i])}</i>`:""}</button>`).join("")}</div>
- <div class="set"><button onclick="tgSnd()">効果音：${S.snd?"オン":"オフ"}</button><button onclick="theme()">表示を切り替え</button><button id="rs" onclick="reset()">進捗をリセット</button></div>`+tabs(0));
+ <div class="set"><button onclick="tgSnd()">効果音・振動：${S.snd?"オン":"オフ"}</button><button onclick="tgMot()">動き：${calm()?(S.mot===false?"減らす":"減らす（端末の設定）"):"ふつう"}</button><button onclick="theme()">表示を切り替え</button><button id="rs" onclick="reset()">進捗をリセット</button></div>`+tabs(0));
 }
 function theme(){const n=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=n;S.theme=n;save()}
 function reset(){if(!rs){rs=1;document.getElementById("rs").textContent="もう一度押すと全て消えます（チャートは残ります）";return}S=Object.assign(S,{done:{},xp:0,streak:0,last:"",weak:{}});rs=0;save();home()}
@@ -577,8 +642,8 @@ function pick(k){
  const q=cur.q[0],ok=q.opts[k]===q.a,bs=document.querySelectorAll(".opt");
  bs[k].classList.add(ok?"ok":"ng");
  if(!ok)bs.forEach((b,j)=>{if(q.opts[j]===q.a)b.classList.add("ok")});
- if(ok){beep("ok");cur.ok++;if(!q.m){cur.xp+=10;if(!q.nw&&S.weak[q.k]){S.weak[q.k]--;if(S.weak[q.k]<=0)delete S.weak[q.k]}}cur.q.shift()}
- else{beep("ng");cur.hp--;cur.miss++;q.m=1;if(!q.nw)S.weak[q.k]=Math.min((S.weak[q.k]||0)+1,3);cur.q.push(cur.q.shift());try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}
+ if(ok){beep("ok");buzz();sparkle(bs[k]);cur.ok++;if(!q.m){cur.xp+=10;if(!q.nw&&S.weak[q.k]){S.weak[q.k]--;if(S.weak[q.k]<=0)delete S.weak[q.k]}}cur.q.shift()}
+ else{beep("ng");shake(bs[k]);cur.hp--;cur.miss++;q.m=1;if(!q.nw)S.weak[q.k]=Math.min((S.weak[q.k]||0)+1,3);cur.q.push(cur.q.shift());buzz()}
  save();
  const dead=cur.hp<=0;
  document.getElementById("fb").innerHTML=G(`<div class="fb ${ok?"ok":"ng"}"><p>${ok?"正解です":"正解は「"+q.a+"」"}</p>${q.n?`<small>${q.n}</small>`:""}<button class="btn" onclick="${dead?"fail()":"ask()"}"><span>${dead?"結果を見る":"続ける"}</span></button></div>`);
@@ -593,13 +658,14 @@ function fail(){
 }
 function done(){
  const t=new Date(),d=t.toDateString(),y=new Date(t-864e5).toDateString();
- if(S.last!==d){S.streak=S.last===y?S.streak+1:1;S.last=d}
+ const up=S.last!==d;if(up){S.streak=S.last===y?S.streak+1:1;S.last=d}
  const st=cur.miss===0?3:cur.miss<=2?2:1;
  S.xp+=cur.xp;
  if(cur.i>=0)S.done[cur.i]=Math.max(S.done[cur.i]||0,st);
  if(cur.unit)S.igDone[cur.unit]=Math.max(S.igDone[cur.unit]||0,st);
- save();beep("done");
- show(`<div class="res"><div class="stars">${"★".repeat(st)}${"☆".repeat(3-st)}</div><h2>${cur.i===-3?"クイズ完了":cur.i===-4?"単元クリア":"レッスン完了"}</h2><p>+${cur.xp} XP ／ ミス ${cur.miss}回<br>連続 ${S.streak}日</p>${cur.back?`<button class="btn" onclick="${cur.back}">戻る</button><button class="btn ghost" onclick="home()">学ぶへ</button>`:`<button class="btn" onclick="home()">ホームへ</button>${cur.i>=0?`<button class="btn ghost" onclick="start(${cur.i})">もう一度</button>`:""}`}</div>`);
+ save();beep(up?"bell":"done");buzz();
+ show((up?`<div class="mw">${moonSvg(S.streak,1)}<small>連続 ${S.streak}日目：月がひとつ満ちました</small></div>`:`<i class="shoot" aria-hidden="true"></i>`)+`<div class="res"><div class="stars">${"★".repeat(st)}${"☆".repeat(3-st)}</div><h2>${cur.i===-3?"クイズ完了":cur.i===-4?"単元クリア":"レッスン完了"}</h2><p>+${cur.xp} XP ／ ミス ${cur.miss}回<br>連続 ${S.streak}日</p>${cur.back?`<button class="btn" onclick="${cur.back}">戻る</button><button class="btn ghost" onclick="home()">学ぶへ</button>`:`<button class="btn" onclick="home()">ホームへ</button>${cur.i>=0?`<button class="btn ghost" onclick="start(${cur.i})">もう一度</button>`:""}`}</div>`);
+ try{document.querySelector(".moon animate")?.beginElement?.()}catch(e){}
 }
 
 // ===== 出生データの入力 =====
@@ -701,7 +767,7 @@ function wheel(c,o,lines){
   s+=`<text ${P(c.h.asc+(o?4:0),o?90:176)} class="ax">AC</text><text ${P(c.h.mc+(o?4:0),o?90:176)} class="ax">MC</text>`;
  }
  (lines||allAsp(c).filter(a=>a.i<5||S.minor).map(a=>({l1:c.lon[a.x],l2:c.lon[a.y],g:GRP(a.i),id:a.id,o:a.o}))).forEach(a=>{s+=ln(a.l1,64,a.l2,64,"al "+a.g,`id="al${a.id}" stroke-width="${Math.max(.6,Math.min(2.6,2.6-a.o*.3)).toFixed(2)}"`)});
- spread(c.P.slice(0,S.lv>=2&&!o?11:10).map(x=>({...x,d:x.l}))).forEach(p=>{s+=ln(p.l,140,p.l,131,"w3")+U(p.k<10?"p"+p.k:"nn",p.d,114,19)+(p.r?`<text ${P(p.d,99)} class="rx">R</text>`:"")});
+ spread(c.P.slice(0,S.lv>=2&&!o?11:10).map(x=>({...x,d:x.l}))).forEach(p=>{s+=ln(p.l,140,p.l,131,"w3")+U(p.k<10?"p"+p.k:"nn",p.d,114,19).replace("<use ",`<use class="pt" style="--i:${p.k}" ${p.k<10?`onclick="ptap(this,${p.k})"`:""} `)+(p.r?`<text ${P(p.d,99)} class="rx">R</text>`:"")});
  if(o)spread(o.P.slice(0,10).map(x=>({...x,d:x.l}))).forEach(p=>{s+=ln(p.l,166,p.l,173,"w3")+U("p"+p.k,p.d,188,19)+(p.r?`<text ${P(p.d,202)} class="rx">R</text>`:"")});
  return s+"</svg>";
 }
@@ -767,7 +833,7 @@ function init3d(){
 function tap3d(e){
  const r=C3.cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
  let best=-1,bd=26;for(const b of C3.pl||[]){const d=Math.hypot(b.x-x,b.y-y);if(d<bd){bd=d;best=b.k}}
- V3.sel=best;if(best>=0&&navigator.vibrate)navigator.vibrate(8);
+ V3.sel=best;if(best>=0){beep("p"+best);buzz()}
  document.getElementById("c3i").innerHTML=G(info3(myChart()));draw3d();
 }
 function draw3d(){
@@ -812,10 +878,10 @@ function draw3d(){
  }
 }
 function chartV(){
- idle(chartV);
+ const fresh=again!==chartV;idle(chartV);
  if(!S.me){show(head("マイチャート","生まれた瞬間の星の配置")+`<div class="card"><h2>あなたのホロスコープを作ろう</h2><p>生年月日・出生時間・出生地から、生まれた瞬間の星の配置（ネイタルチャート）を計算します。一度入力すれば保存され、学習と占いに使われます。</p></div><button class="btn" onclick="entry('me')">出生データを入力する</button>`+tabs(1));return}
  const c=myChart(),p=S.me;
- show(head("マイチャート",`${esc(c.n)}・${p.d.replace(/-/g,"/")} ${p.t||"（時間不明）"}・${p.p>=0?PF[p.p][0]:"その他"}`)+lvSel()+qSel()+`<div class="card wheel"><div class="hlc" id="hlc" hidden><span></span><button onclick="hlBack()">解除して戻る</button></div>${wheel(c)}<button class="btn ghost" onclick="sky3d()">3Dで見る（回転・拡大できます）</button></div>`+explain(c)+`<button class="btn" onclick="myQuiz()">自分のチャートでクイズ</button><button class="btn ghost" onclick="entry('me')">出生データを編集</button>`+tabs(1));
+ show(head("マイチャート",`${esc(c.n)}・${p.d.replace(/-/g,"/")} ${p.t||"（時間不明）"}・${p.p>=0?PF[p.p][0]:"その他"}`)+lvSel()+qSel()+`<div class="card wheel${fresh?" appear":""}"><div class="hlc" id="hlc" hidden><span></span><button onclick="hlBack()">解除して戻る</button></div>${wheel(c)}<button class="btn ghost" onclick="sky3d()">3Dで見る（回転・拡大できます）</button></div>`+explain(c)+`<button class="btn" onclick="myQuiz()">自分のチャートでクイズ</button><button class="btn ghost" onclick="entry('me')">出生データを編集</button>`+tabs(1));
 }
 function counts(c){
  const ec={},mc={};for(let k=0;k<10;k++){const x=sgn(c.lon[k]);ec[x[2]]=(ec[x[2]]||0)+1;mc[x[3]]=(mc[x[3]]||0)+1}
@@ -1009,6 +1075,7 @@ function compatR(i){
 function fq2(i){run(sh(FQ),-3,"#C4457A",6,`compatR(${i})`)}
 
 // ===== 起動 =====
+setCalm();skyBg();matchMedia("(prefers-reduced-motion: reduce)").addEventListener?.("change",setCalm);
 home();
 IGP.then(()=>{if(!cur&&!editing)again()});
 if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
