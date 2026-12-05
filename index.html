@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>星読みレッスン</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="星読み">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#EAF0F4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131A2D" media="(prefers-color-scheme: dark)">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EAF0F4;--card:#fff;--ink:#1F2A4A;--mute:#66728F;--line:#CBD5E1;--ok:#23915F;--okbg:#DDF3E8;--ng:#C93B3B;--ngbg:#FBE2E2;--ac:#3B4CCA;--st:#E3A21A;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#131A2D;--card:#1E2742;--ink:#E8ECF8;--mute:#93A0C4;--line:#34416B;--ok:#5BD39B;--okbg:#17372B;--ng:#FF8A8A;--ngbg:#3F2127;--ac:#9AA6FF}}
+:root[data-theme="dark"]{--bg:#131A2D;--card:#1E2742;--ink:#E8ECF8;--mute:#93A0C4;--line:#34416B;--ok:#5BD39B;--okbg:#17372B;--ng:#FF8A8A;--ngbg:#3F2127;--ac:#9AA6FF}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif}
+#app{max-width:480px;margin:0 auto;padding:16px 16px 48px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+header b{font-size:22px;font-weight:900;display:block}
+header small{color:var(--mute);font-size:12px}
+.stats{display:flex;gap:8px}
+.stats span{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.tool{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:10px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;text-align:left}
+.tool small{display:block;color:var(--mute);font-weight:500;font-size:12px}
+.tool:disabled{opacity:.5;cursor:default}
+.path{display:flex;flex-direction:column;align-items:center;gap:22px;padding:8px 0}
+.node{width:116px;border:0;background:none;color:var(--ink);font:inherit;cursor:pointer;text-align:center;padding:0}
+.node .g{display:flex;align-items:center;justify-content:center;width:84px;height:84px;margin:0 auto 6px;border-radius:50%;background:var(--c);color:#fff;font-size:34px;font-weight:900;box-shadow:0 6px 0 rgba(0,0,0,.22);transition:transform .1s,box-shadow .1s}
+.node:active .g{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.22)}
+.node .n{display:block;font-size:13px;font-weight:700}
+.node i{font-style:normal;font-size:13px;color:var(--st);letter-spacing:1px}
+.node:focus-visible,.btn:focus-visible,.opt:focus-visible,.tool:focus-visible{outline:3px solid var(--ac);outline-offset:3px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;margin-bottom:16px}
+.card h2{margin:0 0 4px;font-size:20px}
+.card p{margin:0 0 10px;color:var(--mute);font-size:13px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.row:first-of-type{border-top:0}
+.row span:last-child{color:var(--mute);text-align:right}
+.btn{width:100%;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:900;font-size:16px;color:#fff;background:var(--ac);box-shadow:0 4px 0 rgba(0,0,0,.25);cursor:pointer}
+.btn.ghost{background:none;color:var(--mute);box-shadow:none;margin-top:6px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+.bar{flex:1;height:14px;background:var(--line);border-radius:9px;overflow:hidden}
+.bar div{height:100%;background:var(--c,var(--ac));border-radius:9px;transition:width .3s}
+.hp{font-weight:900;color:var(--ng);min-width:44px;text-align:right}
+.q{font-size:22px;font-weight:900;margin:0 0 12px}
+.big{font-size:84px;text-align:center;margin:8px 0 20px;line-height:1.1}
+.opts{display:grid;gap:10px}
+.opts.gl{grid-template-columns:1fr 1fr}
+.opt{border:2px solid var(--line);border-bottom-width:5px;background:var(--card);color:var(--ink);border-radius:14px;padding:14px;font:inherit;font-size:17px;font-weight:700;cursor:pointer;text-align:left}
+.gl .opt{text-align:center;font-size:40px;padding:10px}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.ng{border-color:var(--ng);background:var(--ngbg)}
+.fb{margin-top:20px;border-radius:16px;padding:14px}
+.fb.ok{background:var(--okbg);color:var(--ok)}
+.fb.ng{background:var(--ngbg);color:var(--ng)}
+.fb p{margin:0 0 4px;font-weight:900}
+.fb small{display:block;margin-bottom:10px;color:var(--ink);font-size:14px}
+.fb .btn{margin-top:6px;color:var(--card)}
+.fb.ok .btn{background:var(--ok)}
+.fb.ng .btn{background:var(--ng)}
+.res{text-align:center;padding-top:40px}
+.res .big{font-size:64px}
+.res .stars{font-size:36px;color:var(--st);letter-spacing:4px;margin-bottom:8px}
+.res h2{font-size:26px;margin:0 0 8px}
+.res p{color:var(--mute);margin:0 0 24px}
+.set{margin-top:32px;text-align:center}
+.set button{border:0;background:none;color:var(--mute);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:6px 10px}
+.hint{border-color:var(--ac)}
+.hint h2{font-size:17px}
+.hint ol{margin:0 0 12px;padding-left:1.4em;font-size:14px;line-height:1.9}
+.hint svg{width:18px;height:18px;vertical-align:-3px;color:var(--ac)}
+.hint .btn{padding:10px;font-size:15px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body><div id="app"></div>
+<script>
+const SG=[["♈","牡羊座","火","活動","火星","始める・衝動"],["♉","牡牛座","地","固定","金星","安定・五感"],["♊","双子座","風","柔軟","水星","好奇心・伝達"],["♋","蟹座","水","活動","月","共感・守る"],["♌","獅子座","火","固定","太陽","自己表現・誇り"],["♍","乙女座","地","柔軟","水星","分析・奉仕"],["♎","天秤座","風","活動","金星","調和・関係"],["♏","蠍座","水","固定","冥王星","深さ・変容"],["♐","射手座","火","柔軟","木星","探求・自由"],["♑","山羊座","地","活動","土星","責任・達成"],["♒","水瓶座","風","固定","天王星","独自性・革新"],["♓","魚座","水","柔軟","海王星","共感・夢"]];
+const PL=[["☉","太陽","自分の核・意志"],["☽","月","感情・無意識"],["☿","水星","思考・伝達"],["♀","金星","愛・美・価値観"],["♂","火星","行動・情熱"],["♃","木星","拡大・幸運"],["♄","土星","制限・責任"],["♅","天王星","変革・独立"],["♆","海王星","夢・曖昧さ"],["♇","冥王星","死と再生"]];
+const HS=["自分・外見","お金・所有","コミュニケーション","家庭・ルーツ","楽しみ・創造・恋愛","健康・日常の仕事","パートナー・結婚","共有資産・変容","旅・学び・哲学","仕事・社会的地位","友人・未来の希望","無意識・隠れたもの"];
+const AS=[["☌","コンジャンクション","0°","融合・強調"],["⚹","セクスタイル","60°","調和・機会"],["□","スクエア","90°","緊張・葛藤"],["△","トライン","120°","調和・才能"],["☍","オポジション","180°","対立・バランス"]];
+const TM=[["ASC（上昇点）","自分の見せ方・第一印象"],["DSC（下降点）","他者・パートナーの鏡"],["MC（天頂）","社会的な目標・キャリア"],["IC（天底）","ルーツ・心の拠りどころ"],["ノースノード","成長の方向性"],["サウスノード","得意な過去のパターン"],["逆行","天体の力が内向きになる時期"]];
+const nm=SG.map(s=>s[1]),pn=PL.map(p=>p[1]),sg=SG.map(s=>s[0]);
+const grp=(i,v)=>SG.filter(s=>s[i]===v).map(s=>s[1].replace("座","")).join("・");
+const sn=s=>s[0]+" "+s[1]+"："+s[2]+"・"+s[3]+"・支配星 "+s[4]+"・"+s[5];
+const op=i=>SG[(i+6)%12];
+const L=[
+{t:"星座の記号",g:"♈",c:"#E4572E",cards:SG.map(s=>[s[0]+" "+s[1],s[5]]),
+ qs:SG.map(s=>["この記号の星座は？",s[0],s[1],nm,sn(s)]).concat(SG.map(s=>[s[1]+"の記号は？","",s[0],sg,sn(s)]))},
+{t:"4エレメント",g:"火",c:"#C98A12",cards:["火","地","風","水"].map(e=>[e,grp(2,e)]),
+ qs:SG.map(s=>[s[1]+"のエレメントは？","",s[2],["火","地","風","水"],sn(s)])},
+{t:"3モダリティ",g:"活",c:"#4F8F3A",cards:["活動","固定","柔軟"].map(e=>[e,grp(3,e)]),
+ qs:SG.map(s=>[s[1]+"のモダリティは？","",s[3],["活動","固定","柔軟"],sn(s)])},
+{t:"対向星座",g:"☍",c:"#B5532E",cards:SG.slice(0,6).map((s,i)=>[s[0]+" "+s[1],op(i)[0]+" "+op(i)[1]]),
+ qs:SG.map((s,i)=>[s[1]+"の反対側（180°）の星座は？","",op(i)[1],nm,s[1]+" ⇔ "+op(i)[1]])},
+{t:"支配星",g:"♄",c:"#2E86AB",cards:SG.map(s=>[s[1],s[4]]),
+ qs:SG.map(s=>[s[1]+"の支配星は？","",s[4],pn,sn(s)])},
+{t:"10天体",g:"☉",c:"#7A4FC4",cards:PL.map(p=>[p[0]+" "+p[1],p[2]]),
+ qs:PL.map(p=>["この記号の天体は？",p[0],p[1],pn,p[0]+" "+p[1]+"："+p[2]]).concat(PL.map(p=>[p[1]+"が表すものは？","",p[2],PL.map(x=>x[2]),p[0]+" "+p[1]+"："+p[2]]))},
+{t:"12ハウス",g:"Ⅻ",c:"#C4457A",cards:HS.map((h,i)=>["第"+(i+1)+"ハウス",h]),
+ qs:HS.map((h,i)=>["第"+(i+1)+"ハウスのテーマは？","",h,HS,"第"+(i+1)+"ハウス："+h]).concat(HS.map((h,i)=>["「"+h+"」を表すハウスは？","","第"+(i+1)+"ハウス",HS.map((_,j)=>"第"+(j+1)+"ハウス"),"第"+(i+1)+"ハウス："+h]))},
+{t:"アスペクト",g:"△",c:"#1F2A4A",cards:AS.map(a=>[a[0]+" "+a[1]+"（"+a[2]+"）",a[3]]),
+ qs:AS.map(a=>[a[1]+"の角度は？","",a[2],AS.map(x=>x[2]),a[0]+" "+a[1]+" "+a[2]+"："+a[3]]).concat(AS.map(a=>[a[1]+"の性質は？",a[0],a[3],AS.map(x=>x[3]),a[0]+" "+a[1]+" "+a[2]+"："+a[3]]))},
+{t:"チャート用語",g:"ASC",c:"#16806B",cards:TM,
+ qs:TM.map(t=>[t[0]+"が表すものは？","",t[1],TM.map(x=>x[1]),t[0]+"："+t[1]]).concat(TM.map(t=>["「"+t[1]+"」を表す用語は？","",t[0],TM.map(x=>x[0]),t[0]+"："+t[1]]))}
+];
+let S={done:{},xp:0,streak:0,last:"",weak:{},theme:""};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem("hoshi2")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("hoshi2",JSON.stringify(S))}catch(e){}};
+const sh=a=>[...a].sort(()=>Math.random()-.5);
+const A=document.getElementById("app");
+const key=q=>q[0]+q[1]+q[2];
+let cur=null,rs=0;
+// iPhone/iPad の Safari 等で、まだホーム画面に追加していない人に一度だけ案内を出す
+const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const standalone=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
+let hint=false;
+try{if(iOS&&!standalone&&!localStorage.getItem("hoshi-a2hs")){hint=true;localStorage.setItem("hoshi-a2hs","1")}}catch(e){}
+function hideHint(){hint=false;home()}
+const SHARE=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="共有ボタン"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M7 10H5v11h14V10h-2"/></svg>`;
+if(S.theme)document.documentElement.dataset.theme=S.theme;
+function home(){
+ cur=null;
+ const off=[0,50,70,50,0,-50,-70],wk=Object.keys(S.weak).length,dn=Object.keys(S.done).length;
+ A.innerHTML=`<header><div><b>星読みレッスン</b><small>${dn}/${L.length} レッスン完了</small></div><div class="stats"><span>連続 ${S.streak}日</span><span>${S.xp} XP</span></div></header>
+ ${hint?`<div class="card hint" role="note"><h2>ホーム画面に追加しよう</h2><p>アプリのように全画面で使えます。</p><ol><li>画面下（または上）の ${SHARE} 共有ボタンを押す</li><li>「ホーム画面に追加」を選ぶ</li><li>右上の「追加」を押す</li></ol><button class="btn" onclick="hideHint()">わかった</button></div>`:""}
+ <div class="tools"><button class="tool" onclick="review()" ${wk?"":"disabled"}>弱点を復習<small>${wk?wk+"問が対象":"間違えた問題がここに溜まります"}</small></button><button class="tool" onclick="mix()">総合チャレンジ<small>全レッスンから12問</small></button></div>
+ <div class="path">${L.map((l,i)=>`<button class="node" style="--c:${l.c};transform:translateX(${off[i%7]}px)" onclick="intro(${i})"><span class="g">${l.g}</span><span class="n">${l.t}</span>${S.done[i]?`<i aria-label="星${S.done[i]}">${"★".repeat(S.done[i])}${"☆".repeat(3-S.done[i])}</i>`:""}</button>`).join("")}</div>
+ <div class="set"><button onclick="theme()">表示を切り替え</button><button id="rs" onclick="reset()">進捗をリセット</button></div>`;
+}
+function theme(){const n=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=n;S.theme=n;save()}
+function reset(){if(!rs){rs=1;document.getElementById("rs").textContent="もう一度押すと全て消えます";return}S={done:{},xp:0,streak:0,last:"",weak:{},theme:S.theme};rs=0;save();home()}
+function intro(i){
+ const l=L[i];
+ A.innerHTML=`<div class="card"><h2>${l.t}</h2><p>まず目を通してから、クイズに挑戦しましょう。</p>${l.cards.map(c=>`<div class="row"><span>${c[0]}</span><span>${c[1]}</span></div>`).join("")}</div><button class="btn" style="background:${l.c}" onclick="start(${i})">クイズを始める</button><button class="btn ghost" onclick="home()">戻る</button>`;
+}
+function mk(q){const [p,g,a,pool,n]=q;return{p,g,a,n,k:key(q),opts:sh([a,...sh([...new Set(pool)].filter(x=>x!==a)).slice(0,3)])}}
+function run(qs,i,c,n){cur={i,c,q:qs.slice(0,n).map(mk),n:Math.min(n,qs.length),ok:0,hp:5,xp:0,miss:0,lock:false};ask()}
+function start(i){run(sh(L[i].qs),i,L[i].c,8)}
+function mix(){run(sh(L.flatMap(l=>l.qs)),-1,"#3B4CCA",12)}
+function review(){const all=L.flatMap(l=>l.qs);run(sh(all.filter(q=>S.weak[key(q)])),-2,"#C93B3B",8)}
+function topbar(){return `<div class="top"><button class="btn ghost" style="width:auto;margin:0;padding:4px 8px" onclick="home()" aria-label="やめる">×</button><div class="bar"><div style="--c:${cur.c};width:${cur.ok/cur.n*100}%"></div></div><span class="hp">残 ${cur.hp}</span></div>`}
+function ask(){
+ if(!cur.q.length)return done();
+ const q=cur.q[0];cur.lock=false;
+ A.innerHTML=topbar()+`<p class="q">${q.p}</p>${q.g?`<div class="big">${q.g}</div>`:""}<div class="opts ${q.a.length===1?"gl":""}">${q.opts.map((o,k)=>`<button class="opt" onclick="pick(${k})">${o}</button>`).join("")}</div><div id="fb" role="status" aria-live="polite"></div>`;
+}
+function pick(k){
+ if(cur.lock)return;cur.lock=true;
+ const q=cur.q[0],ok=q.opts[k]===q.a,bs=document.querySelectorAll(".opt");
+ bs[k].classList.add(ok?"ok":"ng");
+ if(!ok)bs.forEach((b,j)=>{if(q.opts[j]===q.a)b.classList.add("ok")});
+ if(ok){cur.ok++;if(!q.m){cur.xp+=10;if(S.weak[q.k]){S.weak[q.k]--;if(S.weak[q.k]<=0)delete S.weak[q.k]}}cur.q.shift()}
+ else{cur.hp--;cur.miss++;q.m=1;S.weak[q.k]=Math.min((S.weak[q.k]||0)+1,3);cur.q.push(cur.q.shift());try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}
+ save();
+ const dead=cur.hp<=0;
+ document.getElementById("fb").innerHTML=`<div class="fb ${ok?"ok":"ng"}"><p>${ok?"正解です":"正解は「"+q.a+"」"}</p>${q.n?`<small>${q.n}</small>`:""}<button class="btn" onclick="${dead?"fail()":"ask()"}"><span>${dead?"結果を見る":"続ける"}</span></button></div>`;
+ document.querySelector(".bar div").style.width=cur.ok/cur.n*100+"%";
+ document.querySelector(".hp").textContent="残 "+Math.max(cur.hp,0);
+ document.querySelector("#fb .btn").focus();
+}
+document.addEventListener("keydown",e=>{const n=+e.key;if(n>=1&&n<=4){const b=document.querySelectorAll(".opt")[n-1];if(b&&cur&&!cur.lock)b.click()}});
+function fail(){
+ A.innerHTML=`<div class="res"><div class="big">☽</div><h2>残りがなくなりました</h2><p>間違えた問題は「弱点を復習」に入っています。<br>一覧を見直してから、もう一度どうぞ。</p><button class="btn" onclick="${cur.i>=0?"intro("+cur.i+")":"home()"}">${cur.i>=0?"一覧を見る":"ホームへ"}</button><button class="btn ghost" onclick="home()">ホームへ</button></div>`;
+}
+function done(){
+ const t=new Date(),d=t.toDateString(),y=new Date(t-864e5).toDateString();
+ if(S.last!==d){S.streak=S.last===y?S.streak+1:1;S.last=d}
+ const st=cur.miss===0?3:cur.miss<=2?2:1;
+ S.xp+=cur.xp;
+ if(cur.i>=0)S.done[cur.i]=Math.max(S.done[cur.i]||0,st);
+ save();
+ A.innerHTML=`<div class="res"><div class="stars">${"★".repeat(st)}${"☆".repeat(3-st)}</div><h2>レッスン完了</h2><p>+${cur.xp} XP ／ ミス ${cur.miss}回<br>連続 ${S.streak}日</p><button class="btn" onclick="home()">ホームへ</button>${cur.i>=0?`<button class="btn ghost" onclick="start(${cur.i})">もう一度</button>`:""}</div>`;
+}
+home();
+if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+// 更新チェック：iPhone はアプリを裏で待たせておくので、画面に戻るたびにサーバーの index.html と見比べる。
+// 中身が変わっていて、クイズ中でなければ読み込み直して新しい版にする。
+let base=null;
+const latest=()=>fetch("./",{cache:"no-store"}).then(r=>r.ok?r.text():null).catch(()=>null);
+if(location.protocol.startsWith("http")){
+ latest().then(t=>{base=t});
+ document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState!=="visible")return;
+  navigator.serviceWorker&&navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{});
+  latest().then(t=>{if(!t)return;if(base===null){base=t;return}if(t!==base&&!cur)location.reload()});
+ });
+}
+</script></body></html>
