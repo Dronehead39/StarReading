@@ -1,12 +1,12 @@
 // オフラインでも開けるようにするための Service Worker。
 // このサイトのファイル（index.html・css/・js/・integral/*.json・learn/*.json・アイコンなど）はネット優先：
 //   つながっていれば最新版、圏外なら保存しておいた版を使う。
-// 外部のファイル（Google Fonts）はキャッシュ優先：一度読み込んだら保存しておいた版を使う。
+// フォント（fonts/*.woff2）もアプリに同梱して最初に保存する。外部のサーバーには通信しない。
 // 保存の仕組みそのものを変えたときだけ CACHE の番号を上げる（ファイルの中身の更新だけなら不要）。
-const CACHE = "hoshi-v6";
+const CACHE = "hoshi-v7";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/apple-touch-icon.png", "./icons/icon-192.png", "./icons/icon-512.png",
   "./integral/planet_quadrant.json", "./integral/aspect_quadrant.json", "./integral/planet_stage.json", "./integral/course.json", "./learn/reads.json",
-  "./lib/astronomy.browser.min.js",
+  "./lib/astronomy.browser.min.js", "./fonts/ZenMaruGothic-Medium.woff2", "./fonts/ZenMaruGothic-Bold.woff2", "./fonts/ZenMaruGothic-Black.woff2",
   "./css/app.css", "./js/astro.js", "./js/data.js", "./js/common.js", "./js/integral.js", "./js/learn.js", "./js/chart.js", "./js/sky3d.js", "./js/fortune.js", "./js/lessons.js", "./js/main.js"];
 // Three.js（lib/three.module.js・lib/three.core.js、約2MB）は、3D表示を初めて開いたときに保存する（起動を遅くしないため）
 
@@ -43,5 +43,6 @@ self.addEventListener("fetch", e => {
     e.respondWith(fetch(req, { cache: "no-cache" }).then(put).catch(() => caches.match(req)));
     return;
   }
-  e.respondWith(caches.match(req).then(r => r || fetch(req).then(put)));
+  // 外部への通信はしない作りだが、万一あってもキャッシュには入れずにそのまま通す
+  return;
 });

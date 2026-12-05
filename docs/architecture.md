@@ -128,7 +128,7 @@ A bottom tab bar has three parts.
 - `manifest.webmanifest`: all paths are relative (`./`), so the app works under `/StarReading/`.
 - `sw.js`:
   - Same-origin files (the page, `css/`, `js/`, `integral/*.json`, `learn/reads.json`, icons) are network-first with a cache fallback.
-  - Cross-origin files (fonts) are cache-first.
+  - The fonts in `fonts/` are precached. Nothing is loaded from other origins.
   - Requests with `cache: "no-store"` pass straight through to the network.
   - `lib/astronomy.browser.min.js` is precached. three.js is cached the first time the 3D view opens.
 - `icons/`: full-bleed PNGs at 180, 192, and 512, with the artwork inside the maskable safe zone.

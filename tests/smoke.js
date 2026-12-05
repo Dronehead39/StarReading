@@ -41,6 +41,11 @@ const playAll=(name,re)=>{let n=0;while(run.cur()&&run.cur().q.length&&n<80){con
  for(const f of own){if(!sw.includes(`"./${f}"`))ng("sw.js の CORE に",f,"がない");if(!main.includes(`"${f}"`))ng("latest() の一覧に",f,"がない")}}
 // import() の相対パスは、そのファイル（js/…）から数えられてしまう。ページから数えるように document.baseURI を使う（3D の three.js が読み込めなくなった原因）
 for(const{f,code}of src)if(/import\(\s*["'`]\.{0,2}\/?(?!http)[\w.]/.test(code))ng(f,"の import() が相対パスです。new URL(…, document.baseURI) を使ってください");
+// 外部に一切通信しない：index.html・css・js・sw.js・manifest に外部の URL（http://・https://・//）を読み込むところがない。フォントは同梱
+{for(const f of ["index.html","css/app.css","sw.js","manifest.webmanifest",...src.map(x=>x.f)]){const t=fs.readFileSync(path.join(root,f),"utf8").replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g,m=>/^\/\/(?:[\w.-]+\.[a-z]{2,})/.test(m)?m:"");
+  if(/(?:src|href|url\()\s*=?\s*["']?(?:https?:)?\/\/|fetch\(\s*["'`]https?:|import\(\s*["'`]https?:/.test(t))ng(f,"に外部の URL がある（アプリは外部に通信しない）")}
+ const css=fs.readFileSync(path.join(root,"css/app.css"),"utf8");for(const m of css.matchAll(/url\("\.\.\/(fonts\/[^"]+)"\)/g)){if(!fs.existsSync(path.join(root,m[1])))ng("フォントのファイルがない",m[1]);if(!fs.readFileSync(path.join(root,"sw.js"),"utf8").includes("./"+m[1]))ng("sw.js の CORE にフォントがない",m[1])}
+ if(!/Zen Maru Gothic/.test(css)||!/@font-face/.test(css))ng("フォントの @font-face がない");if(!fs.existsSync(path.join(root,"fonts/OFL.txt")))ng("フォントのライセンス文 fonts/OFL.txt がない")}
 // 保存形式の移行テスト：v1（★をレッスンの並び順で保存）のデータを入れて起動し、id で同じレッスンに★が付くか確かめる
 {const V1={done:{0:3,5:2,7:1,9:1},weak:{"この記号の星座は？♈牡羊座":2},srs:{"x":{b:2,d:1}},xp:50,streak:3,last:"",me:{n:"移行",d:"1990-05-12",t:"",p:12}};
  const T1=["星座の記号","4エレメント","3モダリティ","対向星座","支配星","10天体","12ハウス","アスペクト","ホロスコープ用語","自分のホロスコープを読む","相性（シナストリー）"];// v1 の並び

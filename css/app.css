@@ -1,3 +1,7 @@
+/* フォントはアプリに同梱（fonts/。Zen Maru Gothic、SIL Open Font License 1.1）。外部には一切通信しない */
+@font-face{font-family:"Zen Maru Gothic";font-weight:500;font-style:normal;font-display:swap;src:url("../fonts/ZenMaruGothic-Medium.woff2") format("woff2")}
+@font-face{font-family:"Zen Maru Gothic";font-weight:700;font-style:normal;font-display:swap;src:url("../fonts/ZenMaruGothic-Bold.woff2") format("woff2")}
+@font-face{font-family:"Zen Maru Gothic";font-weight:900;font-style:normal;font-display:swap;src:url("../fonts/ZenMaruGothic-Black.woff2") format("woff2")}
 :root{--bg:#EAF0F4;--card:#fff;--ink:#1F2A4A;--mute:#66728F;--line:#CBD5E1;--ok:#23915F;--okbg:#DDF3E8;--ng:#C93B3B;--ngbg:#FBE2E2;--ac:#3B4CCA;--sf:#7563C2;--sfbg:#ECE7FB;--st:#E3A21A;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#131A2D;--card:#1E2742;--ink:#E8ECF8;--mute:#93A0C4;--line:#34416B;--ok:#5BD39B;--okbg:#17372B;--ng:#FF8A8A;--ngbg:#3F2127;--ac:#9AA6FF;--sf:#C3B5F5;--sfbg:#2C2747}}
 :root[data-theme="dark"]{--bg:#131A2D;--card:#1E2742;--ink:#E8ECF8;--mute:#93A0C4;--line:#34416B;--ok:#5BD39B;--okbg:#17372B;--ng:#FF8A8A;--ngbg:#3F2127;--ac:#9AA6FF;--sf:#C3B5F5;--sfbg:#2C2747}

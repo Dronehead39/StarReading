@@ -42,7 +42,7 @@ Libraries, copied into `lib/` rather than loaded from a CDN (licenses and versio
 - astronomy-engine `lib/astronomy.browser.min.js`: loaded before the app, provides the global `Astronomy`.
 - three.js `lib/three.module.js` + `lib/three.core.js`: loaded with `import()` only when the 3D view opens.
 
-Google Fonts (Zen Maru Gothic) is the only external resource.
+The font Zen Maru Gothic is bundled in `fonts/` (SIL OFL 1.1, `fonts/OFL.txt`). The app loads nothing from outside; the smoke test fails on any external URL.
 
 Run with `python3 -m http.server`. `file://` also works, but the JSON cannot load there, so the integral features hide themselves.
 
@@ -61,7 +61,7 @@ Both must end with `fails = 0`. Also open the page at an iPhone-sized width (hea
   - All `js/*.js` files share one global scope, so `const` names must be unique across files.
   - Top-level code may only use what earlier files defined. Function hoisting does not cross files.
 - **Adding a JS/CSS file:** add it in three places: `index.html`, `CORE` in `sw.js`, and the `latest()` list in `js/main.js`. The smoke test checks all three.
-- **Bump `CACHE`** in `sw.js` (now `hoshi-v6`) only when the cached file list or the caching logic changes.
+- **Bump `CACHE`** in `sw.js` (now `hoshi-v7`) only when the cached file list or the caching logic changes.
 - **Inline handlers:** handlers are inline `onclick="fn(...)"`, so screen functions must stay global. Their names must not match a browser built-in such as `form` (`tests/builtin-names.txt`).
 - **Lesson ids:** never change an existing lesson `id`. `S.done` is keyed by it, and v1 data is migrated through `LID1`. Every lesson must appear in `COURSE` exactly once.
 - **Questions:**
