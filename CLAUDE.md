@@ -9,7 +9,24 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-`index.html` is a Japanese app (星読みレッスン) for learning Western astrology. All of its own HTML, CSS, and JS live in this one file, the integral-theory texts are JSON files in `integral/`, and the unit reading cards are in `learn/reads.json`. There is no build and no package manager.
+`index.html` is a Japanese app (星読みレッスン) for learning Western astrology. `index.html` holds only the page shell. The CSS is `css/app.css`, and the JS is split by area into plain `<script src>` files in `js/`, loaded in this order (no modules, no bundler):
+
+| File | Contents |
+|---|---|
+| `js/astro.js` | astro engine, chart assembly (`chart`, `myChart`, `asp`), event detection. No DOM. |
+| `js/data.js` | lesson tables (`SG`, `PL`, …), `L`, `COURSE`, chart/fortune data |
+| `js/common.js` | `S` and saving, sound, motion, daily goal, shared parts, glyph sprite |
+| `js/integral.js` | `IGP`/`IG` and the integral course |
+| `js/learn.js` | 学ぶ tab: path, quiz, practice |
+| `js/chart.js` | birth-data form, chart tab, aspect classes, `myQs` |
+| `js/sky3d.js` | 3D view |
+| `js/fortune.js` | 占い tab: fortune parts, era, synastry |
+| `js/lessons.js` | lessons added for sections 1–9 (`L.push`; uses tables from `fortune.js`) |
+| `js/main.js` | startup and the update check `latest()` |
+
+All files share one global scope, so `const` names must be unique across files. Top-level code may only use what earlier files defined (function hoisting does not cross files); the smoke test checks this. When adding a file, add it to `index.html`, `CORE` in `sw.js`, and the `latest()` list in `js/main.js` (the smoke test checks all three).
+
+The integral-theory texts are JSON files in `integral/`, and the unit reading cards are in `learn/reads.json`. There is no build and no package manager.
 
 Only two libraries are used, and both are copied into `lib/` rather than loaded from a CDN (licenses in `lib/LICENSES.md`):
 - **astronomy-engine** 2.1.19 (`lib/astronomy.browser.min.js`, MIT): loaded by a `<script>` tag before the app script. It provides the global `Astronomy`.
@@ -17,7 +34,7 @@ Only two libraries are used, and both are copied into `lib/` rather than loaded 
 
 To update either one, replace the file from npm and update the version in `lib/LICENSES.md`. The only external resource is the Google Fonts stylesheet (Zen Maru Gothic).
 
-To run it, serve the folder over http, for example `python3 -m http.server`. Opening `index.html` directly with `file://` works too, but then the JSON cannot load and the integral features hide themselves.
+To run it, serve the folder over http, for example `python3 -m http.server`. Opening `index.html` directly with `file://` works too, but then the JSON cannot load and the integral features hide themselves (classic `<script src>` files load fine from `file://`).
 
 `TASK.md` is the user's task list. Work through it in order, implement only what it lists, mark finished items `[x]`, and commit after each section. Ask the user before adding any external library.
 
@@ -51,28 +68,30 @@ A bottom tab bar has three parts:
 
 ## Check after changes
 
-- `node tests/smoke.js index.html` runs every screen against a stub DOM for several birth-data cases (time known or unknown, overseas, Japanese DST), at every level and in every era period. It reads `integral/*.json` and `learn/reads.json` from disk. It also plays lessons, the review, and the integral course to the end. It fails on:
+- `node tests/smoke.js index.html` runs every screen against a stub DOM for several birth-data cases (time known or unknown, overseas, Japanese DST), at every level and in every era period. It reads `integral/*.json` and `learn/reads.json` from disk. It also plays lessons, the review, and the integral course to the end. It first loads each `js/*.js` as a separate script in `index.html` order (`tests/load.js`), as a browser would. It fails on:
+  - a file whose top-level code needs a later file
+  - an own file missing from `sw.js` `CORE` or from `latest()`
   - exceptions
   - `undefined`/`NaN`/`{A}` in the output
   - quiz answers missing from their option pool
   - onclick names that collide with browser built-ins (`tests/builtin-names.txt`)
-- `node tests/astro.js index.html` compares planet longitudes and latitudes, the node, ASC/MC, and Placidus cusps with Swiss Ephemeris reference values for 1900–2100 (`tests/reference.json`). Both tests load `lib/astronomy.browser.min.js` with `require`.
+- `node tests/astro.js index.html` compares planet longitudes and latitudes, the node, ASC/MC, and Placidus cusps with Swiss Ephemeris reference values for 1900–2100 (`tests/reference.json`). It loads only `js/astro.js`. Both tests load `lib/astronomy.browser.min.js` with `require`.
 - Also open the page at an iPhone-sized width. Headless Chrome needs a window at least 500 px wide.
 
 ## PWA and publishing
 
 - `manifest.webmanifest`: all paths are relative (`./`), so the app works under `/StarReading/`.
 - `sw.js`:
-  - Same-origin files (the page, `integral/*.json`, `learn/reads.json`, icons) are network-first with a cache fallback.
+  - Same-origin files (the page, `css/`, `js/`, `integral/*.json`, `learn/reads.json`, icons) are network-first with a cache fallback.
   - Cross-origin files (fonts) are cache-first.
   - Requests with `cache: "no-store"` pass straight through to the network.
   - `lib/astronomy.browser.min.js` is precached. three.js is cached the first time the 3D view opens.
-  - Bump `CACHE` (now `hoshi-v5`) only when the cached file list or the caching logic changes.
+  - Bump `CACHE` (now `hoshi-v6`) only when the cached file list or the caching logic changes.
 - `icons/`: full-bleed PNGs at 180, 192, and 512, with the artwork inside the maskable safe zone.
 - The site is published at `https://dronehead39.github.io/StarReading/` from the root of `main` in the public repo `Dronehead39/StarReading`. Pushing to `main` deploys it. Milestones are tagged, for example `v0.2-task1-4`.
 - **Updates:**
   - iOS often resumes a home-screen app instead of relaunching it.
-  - So `latest()` refetches `./`, `lib/astronomy.browser.min.js`, and the five JSON files with `cache: "no-store"` when the page loads and on each `visibilitychange` to visible.
+  - So `latest()` refetches `./`, `lib/astronomy.browser.min.js`, `css/app.css`, every `js/*.js`, and the five JSON files with `cache: "no-store"` when the page loads and on each `visibilitychange` to visible.
   - If anything changed, the page calls `location.reload()`, but only when `cur` is null (no quiz running) and `editing` is false (the birth-data form or the placement quiz is not open).
 - **Install hint:** on iOS outside standalone mode, `home()` shows a one-time "共有ボタン→ホーム画面に追加" card. The `localStorage` key `"hoshi-a2hs"` records that it was shown.
 - iOS keeps a home-screen app's `localStorage` separate from Safari's.
@@ -93,14 +112,14 @@ A bottom tab bar has three parts:
 - **Runtime questions:** fortune, era, and compatibility questions set `noWeak=1`. `allQs()` = lessons (including `myQs`) + integral course units.
 - **Spaced repetition:** `srs(q, ok)` stores `S.srs[key] = {b: box, d: dueDay}` with intervals `SRI` = 1/3/7/14/30/60 days. `dueQs()` (weak items plus items that are due) feeds `review()`.
 
-**Astro engine** (between `/*ASTRO*/` markers, pure functions):
+**Astro engine** (`js/astro.js`, pure functions):
 - `plon(k, jd)` gives the tropical longitude of body `k`: 0 Sun, 1 Moon, 2–9 Mercury–Pluto, 10 mean north node. Bodies 0–9 come from astronomy-engine through `pos()`, which returns the apparent position (with aberration and nutation) on the true ecliptic of date. `pos()` memoizes results in `PC`. The mean node uses its own formula.
 - `plat(k, jd)` gives the ecliptic latitude, used by the 3D view.
 - `angles(jd, lat, lon)` gives ASC, MC, and Placidus cusps, falling back to equal houses near the poles. It is our own code, because astronomy-engine has no houses.
 - Accuracy against Swiss Ephemeris (`tests/astro.js`): bodies within about 0.3′ (the Moon about 1′), node, angles, and cusps within about 0.5′.
 - Birth dates are limited to 1900–2100 (the form enforces this). Before 1900, time-zone history (Japan has had standard time since 1888) gets unreliable. Era calculations stop at `ERA_END` (2100-12-31).
 
-**Event detection** (just above `// ===== 占うタブ`):
+**Event detection** (end of `js/astro.js`):
 - **Core:** `zeros(f, j0, j1, step)` samples a signed angle and narrows each sign change to the minute with `bis`, which wraps `Astronomy.Search`. ±180° wraps are skipped.
 - **Built on `zeros`:**
   - `ingr` (sign ingresses) and `stat` (stations)

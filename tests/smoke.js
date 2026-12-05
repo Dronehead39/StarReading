@@ -2,7 +2,7 @@
 // 使い方: node tests/smoke.js index.html
 const fs=require("fs"),path=require("path");
 const file=process.argv[2]||"index.html",root=path.dirname(path.resolve(file));
-const html=fs.readFileSync(file,"utf8");const js=html.split("<script>")[1].split("</script>")[0];
+const{html,js,src}=require("./load.js")(file);
 const els={};const el=id=>els[id]||(els[id]={value:"",checked:false,textContent:"",dataset:{},classList:{add(){}},focus(){},style:{},innerHTML:""});
 const store={};
 global.document={body:{insertAdjacentHTML(){}},getElementById:id=>id==="app"?APP:el(id),documentElement:{dataset:{}},addEventListener(){},querySelectorAll:()=>[0,1,2,3].map(()=>({classList:{add(){},remove(){}},click(){}})),querySelector:()=>({style:{},focus(){},textContent:""}),visibilityState:"visible"};
@@ -23,6 +23,17 @@ const chk=(name)=>{const b=bad(out());if(b)ng(name,"→",b);
  for(const m of out().matchAll(/on(?:click|toggle|change)="(\w+)\(/g)){seen.add(m[1]);if(BUILTIN.has(m[1]))ng(name,"→ onclick の関数名",m[1],"はブラウザ組み込みの名前とぶつかります")}};
 const pool=(qs,name)=>{for(const q of qs){if(!q[3].includes(q[2]))ng(name,"正解が選択肢に無い",q[0]);if(new Set(q[3]).size<2)ng(name,"選択肢が少ない",q[0])}};
 const playAll=(name,re)=>{let n=0;while(run.cur()&&run.cur().q.length&&n<80){const q=run.cur().q[0];run.pick(q.opts.indexOf(q.a));run.ask();n++}chk(name);if(!re.test(out()))ng(name,"クイズが最後まで進まない")};
+// ファイルを分けて読み込む順番のテスト：ブラウザと同じく1ファイルずつ別の <script> として動かす。
+// 前のファイルが、あとのファイルの関数や定数を読み込みの時点で使っていると、ここで失敗する
+{const vm=require("vm"),G=["document","localStorage","navigator","matchMedia","scrollTo","addEventListener","location","Astronomy","fetch","console","setTimeout","clearTimeout","setInterval","clearInterval","queueMicrotask"];
+ const ctx=vm.createContext(Object.fromEntries(G.map(k=>[k,global[k]])));
+ for(const{f,code}of src)try{new vm.Script(code,{filename:f}).runInContext(ctx)}catch(e){ng("読み込み順：",f,"で",e.message)}
+ try{vm.runInContext("home()",ctx)}catch(e){ng("読み込み順：分けて読み込んだあと home() が動かない",e.message)}
+ delete store.hoshi2;if(fails){console.log("index.html の <script> の順番を直してください");process.exit(1)}}
+// オフライン用の一覧：index.html が読み込むこのサイトのファイルは、sw.js の CORE と更新チェック latest() の両方に入れる
+{const own=[...html.matchAll(/(?:src|href)="((?:js|css|lib)\/[^"]+)"/g)].map(m=>m[1]);
+ const sw=fs.readFileSync(path.join(root,"sw.js"),"utf8"),main=src.find(x=>x.f==="js/main.js").code;
+ for(const f of own){if(!sw.includes(`"./${f}"`))ng("sw.js の CORE に",f,"がない");if(!main.includes(`"${f}"`))ng("latest() の一覧に",f,"がない")}}
 // 保存形式の移行テスト：v1（★をレッスンの並び順で保存）のデータを入れて起動し、id で同じレッスンに★が付くか確かめる
 {const V1={done:{0:3,5:2,7:1,9:1},weak:{"この記号の星座は？♈牡羊座":2},srs:{"x":{b:2,d:1}},xp:50,streak:3,last:"",me:{n:"移行",d:"1990-05-12",t:"",p:12}};
  const T1=["星座の記号","4エレメント","3モダリティ","対向星座","支配星","10天体","12ハウス","アスペクト","チャート用語","自分のチャートを読む","相性（シナストリー）"];// v1 の並び

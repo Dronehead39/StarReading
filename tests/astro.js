@@ -4,9 +4,8 @@
 // 極に近い緯度（66°以上）ではプラシーダスが作れないので、アプリは等分ハウスに切り替える（参照値は 60°まで）。
 const fs=require("fs"),path=require("path");
 const file=process.argv[2]||"index.html";global.Astronomy=require(path.join(path.dirname(path.resolve(file)),"lib/astronomy.browser.min.js"));
-const html=fs.readFileSync(file,"utf8"),js=html.split("<script>")[1].split("</script>")[0];
-const a=js.indexOf("/*ASTRO*/"),b=js.indexOf("/*/ASTRO*/");
-const E=new Function(js.slice(a,b)+";return{plon,angles,plat}")();
+// js/astro.js は計算だけのファイルなので、これだけを読み込んで調べる
+const E=new Function(fs.readFileSync(path.join(path.dirname(path.resolve(file)),"js/astro.js"),"utf8")+";return{plon,angles,plat}")();
 const ref=JSON.parse(fs.readFileSync(path.join(__dirname,"reference.json"),"utf8")).cases;
 const d=(x,y)=>Math.abs(((x-y)%360+540)%360-180);
 const TOL=[1/60,2/60,1/60,1/60,1/60,1/60,1/60,1/60,1/60,1/60,.05],NM="太陽 月 水星 金星 火星 木星 土星 天王星 海王星 冥王星 ノード".split(" ");

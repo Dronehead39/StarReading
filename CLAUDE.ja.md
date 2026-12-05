@@ -10,7 +10,24 @@
 
 ## 概要
 
-`index.html` は、西洋占星術を学ぶ日本語のアプリ「星読みレッスン」です。アプリ自身の HTML・CSS・JS はすべてこの1ファイルに入っていて、インテグラル理論の文章は `integral/` の JSON ファイルに、ユニットの読み物は `learn/reads.json` にあります。ビルドもパッケージ管理もありません。
+`index.html` は、西洋占星術を学ぶ日本語のアプリ「星読みレッスン」です。`index.html` にはページの骨組みだけがあります。CSS は `css/app.css`、JS は分野ごとに `js/` の普通の `<script src>` ファイルに分けていて、次の順番で読み込みます（モジュールもバンドラーも使いません）。
+
+| ファイル | 中身 |
+|---|---|
+| `js/astro.js` | 天体計算・チャートの組み立て（`chart`・`myChart`・`asp`）・空のイベント検出。画面には触れない |
+| `js/data.js` | 学習の表（`SG`・`PL` など）・`L`・`COURSE`・チャートと占い用のデータ |
+| `js/common.js` | `S` と保存・効果音・動き・目標XP・共通パーツ・記号の SVG |
+| `js/integral.js` | `IGP`/`IG` とインテグラル理論コース |
+| `js/learn.js` | 学ぶタブ（道・クイズ・練習） |
+| `js/chart.js` | 出生データの入力・チャートタブ・アスペクトの分類・`myQs` |
+| `js/sky3d.js` | 3D表示 |
+| `js/fortune.js` | 占うタブ（占いの部品・時代のホロスコープ・相性） |
+| `js/lessons.js` | セクション1〜9で足したレッスン（`L.push`。`fortune.js` の表を使う） |
+| `js/main.js` | 起動と更新チェック `latest()` |
+
+全ファイルが1つのグローバルを共有するので、`const` の名前はファイルをまたいで重ねられません。読み込みの時点で動くコードは、前のファイルにあるものしか使えません（関数の巻き上げはファイルをまたがない）。smoke test が確かめます。ファイルを足すときは、`index.html`・`sw.js` の `CORE`・`js/main.js` の `latest()` の一覧の3か所に入れます（これも smoke test が確かめます）。
+
+インテグラル理論の文章は `integral/` の JSON ファイルに、ユニットの読み物は `learn/reads.json` にあります。ビルドもパッケージ管理もありません。
 
 使っているライブラリは次の2つだけです。どちらもネット（CDN）からではなく、`lib/` にコピーして同梱しています（ライセンスは `lib/LICENSES.md`）。
 - **astronomy-engine** 2.1.19（`lib/astronomy.browser.min.js`、MIT）：アプリ本体より先に `<script>` で読み込み、`Astronomy` として使います。
@@ -18,7 +35,7 @@
 
 更新するときは、npm から新しい版を取ってきて差し替え、`lib/LICENSES.md` のバージョンを書き換えます。外部から読み込むのは Google Fonts（Zen Maru Gothic）だけです。
 
-動かすときは、フォルダを http で配信して開きます（例：`python3 -m http.server`）。`index.html` を `file://` で直接開いても動きますが、そのときは JSON を読み込めないので、インテグラルの機能は表示されません。
+動かすときは、フォルダを http で配信して開きます（例：`python3 -m http.server`）。`index.html` を `file://` で直接開いても動きますが、そのときは JSON を読み込めないので、インテグラルの機能は表示されません（普通の `<script src>` は `file://` でも読み込めます）。
 
 `TASK.md` は、ユーザーのやることリストです。
 - 上から順に進める
@@ -60,28 +77,31 @@
   - 出生データの5パターン（時間あり・なし・海外・日本のサマータイム）× 全レベル × 時代の全期間を試します。
   - `integral/*.json` と `learn/reads.json` はディスクから読みます。
   - レッスン・復習・インテグラルのコースを最後まで解きます。
+  - 最初に、`js/*.js` を `index.html` の順番で1つずつ別の script として読み込みます（`tests/load.js`。ブラウザと同じ動き）。
   - 次のどれかがあると失敗です。
     - 例外が出る
+    - あとのファイルにあるものを、読み込みの時点で使っているファイルがある
+    - 自分のファイルが `sw.js` の `CORE` か `latest()` の一覧に入っていない
     - 画面に `undefined`・`NaN`・`{A}` が出る
     - 正解が選択肢の候補にない
     - onclick の関数名がブラウザの組み込みの名前（`tests/builtin-names.txt`）とぶつかる
-- `node tests/astro.js index.html`：天体の黄経・黄緯、ノード、ASC・MC・プラシーダスのカスプを、Swiss Ephemeris の参照値（1900〜2100年、`tests/reference.json`）と比べます。どちらのテストも `lib/astronomy.browser.min.js` を `require` で読み込みます。
+- `node tests/astro.js index.html`：天体の黄経・黄緯、ノード、ASC・MC・プラシーダスのカスプを、Swiss Ephemeris の参照値（1900〜2100年、`tests/reference.json`）と比べます。読み込むのは `js/astro.js` だけです。どちらのテストも `lib/astronomy.browser.min.js` を `require` で読み込みます。
 - あわせて、iPhone くらいの画面幅でも見た目を確認してください（ヘッドレス Chrome は幅500以上にしないと右が切れます）。
 
 ## PWA と公開
 
 - `manifest.webmanifest`：パスはすべて相対パス（`./`）なので、`/StarReading/` の下でも動きます。
 - `sw.js`：
-  - このサイトのファイル（ページ・`integral/*.json`・`learn/reads.json`・アイコン）はネット優先で、圏外なら保存した版を使います。
+  - このサイトのファイル（ページ・`css/`・`js/`・`integral/*.json`・`learn/reads.json`・アイコン）はネット優先で、圏外なら保存した版を使います。
   - 外部のファイル（フォント）はキャッシュ優先です。
   - `cache: "no-store"` の通信は、そのままサーバーへ通します。
   - `lib/astronomy.browser.min.js` は最初に保存し、three.js は3D表示を初めて開いたときに保存します。
-  - `CACHE`（いまは `hoshi-v5`）の番号を上げるのは、保存するファイルの一覧かキャッシュの仕組みを変えたときだけです。
+  - `CACHE`（いまは `hoshi-v6`）の番号を上げるのは、保存するファイルの一覧かキャッシュの仕組みを変えたときだけです。
 - `icons/`：180・192・512 の PNG。角は丸めずに全面を塗り、絵柄は maskable の安全範囲に収めています。
 - 公開先は `https://dronehead39.github.io/StarReading/` です。公開リポジトリ `Dronehead39/StarReading` の `main` の一番上の階層から公開していて、`main` に push すると反映されます。区切りごとにタグを付けます（例：`v0.2-task1-4`）。
 - **更新の仕組み:**
   - iOS は、ホーム画面のアプリを起動し直さずに再開することがよくあります。
-  - そのため `latest()` が、ページを読み込んだときと画面に戻るたびに、`./`・`lib/astronomy.browser.min.js`・5つの JSON を `cache: "no-store"` で取り直して見比べます。
+  - そのため `latest()` が、ページを読み込んだときと画面に戻るたびに、`./`・`lib/astronomy.browser.min.js`・`css/app.css`・すべての `js/*.js`・5つの JSON を `cache: "no-store"` で取り直して見比べます。
   - 何か変わっていれば `location.reload()` します。ただし、`cur` が null（クイズ中でない）で、`editing` が false（出生データの入力中・レベル判定中でない）ときだけです。
 - **ホーム画面追加の案内:** iOS でホーム画面アプリとしてではなく開いたとき、`home()` が「共有ボタン→ホーム画面に追加」のカードを一度だけ表示します。表示したことは `localStorage` のキー `"hoshi-a2hs"` に記録します。
 - iOS では、ホーム画面アプリの `localStorage` は Safari とは別に保存されます。
@@ -102,14 +122,14 @@
 - **その場で作る問題:** 占い・時代・相性の問題は `弱点に記録しない=1` です。`allQs()` は、レッスン（`myQs` を含む）とインテグラルのコースの問題を合わせたものです。
 - **間隔をあけた反復:** `srs(q, ok)` が `S.srs[キー] = {b: 箱, d: 次の復習日}` を記録します。間隔 `SRI` は 1・3・7・14・30・60日です。`dueQs()`（弱点＋復習日が来た問題）を `review()` が出題します。
 
-**天体計算**（`/*ASTRO*/` の印の間。計算だけの関数）:
+**天体計算**（`js/astro.js`。計算だけの関数）:
 - `plon(k, jd)`：天体 `k` のトロピカル黄経。0 太陽、1 月、2〜9 水星〜冥王星、10 平均ノースノード。0〜9 は `pos()` を通して astronomy-engine で計算します（光行差・章動を含む見かけの位置、その日の真黄道）。`pos()` は結果を `PC` に覚えておきます。平均ノードは自前の式です。
 - `plat(k, jd)`：黄緯（3D表示で使う）。
 - `angles(jd, lat, lon)`：ASC・MC とプラシーダスのカスプ。極に近くて作れないときはイコールハウスにします。astronomy-engine にはハウスの計算がないので、自前のコードです。
 - Swiss Ephemeris との誤差（`tests/astro.js`）：天体は約0.3分角以内（月は約1分角）、ノード・ASC・MC・カスプは約0.5分角以内です。
 - 誕生日は1900〜2100年です（入力画面でも制限しています）。1900年より前は時差の歴史（日本の標準時は1888年から）が不確かになるので広げません。時代の計算は `ERA_END`（2100年12月31日）で止めます。
 
-**イベント検出**（`// ===== 占うタブ` のすぐ上）:
+**イベント検出**（`js/astro.js` の後半）:
 - **基本:** `zeros(f, j0, j1, 刻み)` は、角度の値を時間で追いかけ、符号が変わったところを `bis`（`Astronomy.Search` を使って1分の精度）で絞りこみます（±180°の飛びは除きます）。
 - **これを使う関数:**
   - `ingr`（イングレス）、`stat`（留）
