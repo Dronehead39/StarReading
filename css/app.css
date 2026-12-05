@@ -195,6 +195,7 @@ svg.dim .al.hi{opacity:1;stroke-width:3.4px}
 .pp button{padding:8px 8px}
 .tool.ig{border-color:#2A8F88}
 .qhint{font-size:12px;color:var(--mute);margin:-4px 0 12px;line-height:1.6}
+.sum h2 small.lvt{display:inline-block;margin-left:8px;font-size:11px;font-weight:700;color:var(--mute);vertical-align:2px}
 .ql{margin-top:6px;font-size:13px;line-height:1.7;background:var(--bg);border-radius:8px;padding:6px 8px}
 .qchip,.sc{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:#2A8F88;border-radius:6px;padding:0 6px;margin-right:6px;font-style:normal}
 .qh{display:block;font-size:12px;color:#2A8F88;font-weight:700}

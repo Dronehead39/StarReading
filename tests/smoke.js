@@ -73,6 +73,14 @@ await run.RDP;{const R=run.RD;if(!R)ng("読み物（learn/reads.json）が読み
  // スクロール位置：レッスンの「×」で学ぶタブの元の位置へ戻る。同じ画面の中の切り替え（レベル・象限・段階の天体）では上に戻らない
  {run.home();global.scrollY=1234;run.intro(3);if(global.LASTSCROLL!==0)ng("別の画面に切り替えても一番上へ行かない");global.scrollY=0;run.home();if(global.LASTSCROLL!==1234)ng("レッスンから戻ったとき、学ぶタブの元の位置に戻らない",global.LASTSCROLL);
   const keep=run.S.me;run.S.me=people[0];run.chartV();global.scrollY=800;run.setIgp(3);if(global.LASTSCROLL!==800)ng("段階で読むの天体をタップすると上に戻る");run.setLv(1);if(global.LASTSCROLL!==800)ng("レベルを切り替えると上に戻る");run.setQd("UL");if(global.LASTSCROLL!==800)ng("象限を切り替えると上に戻る");run.setQd("all");run.setLv(0);run.S.me=keep;global.scrollY=0}
+ // マイホロスコープ：説明のレベルと見る角度（象限）を切り替えると、表示される文が実際に変わる
+ {const keep=run.S.me,txt=()=>out().replace(/<[^>]+>/g," ").replace(/\s+/g," "),sum=()=>(out().match(/<div class="card sum">[\s\S]*?<\/div>/)||[""])[0].replace(/<[^>]+>/g,"");
+  run.S.me=people[0];run.setQd("all");const T=[],U=[];for(const lv of [0,1,2]){run.setLv(lv);T.push(txt());U.push(sum())}
+  if(new Set(T).size!==3)ng("説明のレベルを切り替えても文が変わらない");if(new Set(U).size!==3)ng("レベルを切り替えても「ひとことで言うと」が変わらない");
+  if(/品位/.test(U[0])||!/品位/.test(U[2]))ng("上級だけに品位が出るようになっていない");if(/オーブ/.test(U[0]))ng("初心者の要約にオーブが出る");
+  run.setLv(1);const Q={};for(const q of ["all","UL","UR","LL","LR"]){run.setQd(q);Q[q]=txt();if(q!=="all"&&!Q[q].includes(run.IG.pq.planets[1][q]))ng("象限",q,"の文が天体の説明に出ない")}
+  if(new Set(Object.values(Q)).size!==5)ng("象限を切り替えても文が変わらない");if(/qchip/.test((run.setQd("all"),out())))ng("ふつうの角度なのに象限の文が出る");
+  run.setLv(0);run.S.me=keep}
  run.home();chk("home-empty");run.chartV();chk("chart-empty");run.fort();chk("fort-empty");
  for(const me of people){run.S.me=me;run.S.people=people.filter(p=>p!==me);
   for(const lv of [0,1,2]){run.setLv(lv);run.chartV();chk(me.n+" chart lv"+lv);run.S.minor=!run.S.minor;run.chartV();chk(me.n+" chart minor lv"+lv);

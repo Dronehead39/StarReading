@@ -154,18 +154,33 @@ function counts(c){
  return{ec,mc,te,tm,q,N:q[0]+q[1],So:q[2]+q[3],E:q[0]+q[3],W:q[1]+q[2]};
 }
 // 最初に読む3〜5行の要約。どの配置から言えるのか（→ の左）を必ず書く。
+// 説明のレベルで中身を変える：初心者＝用語を使わない3行、中級＝配置の根拠つき、上級＝オーブ・品位・チャートルーラーまで
+// インテグラルの見る角度（象限）を選んでいるときは、その角度で読んだ1行を先頭に置く
 function summary(c){
- const s=k=>sgn(c.lon[k]),n=counts(c),r=[];
+ const s=k=>sgn(c.lon[k]),n=counts(c),r=[],lv=S.lv;
+ if(qOn()){const q=S.qd,P=IG.pq.planets;r.push(`<b>${QN[q]}（${q}）の角度で読むと</b> → 太陽は${P[0][q]}に「${s(0)[5]}」として、月は${P[1][q]}に「${s(1)[5]}」として表れます。`)}
+ if(lv===0){
+  r.push(`太陽は${s(0)[1]}、月は${s(1)[1]}${c.known?`、ASC（第一印象の星座）は${s(11)[1]}`:""}。`);
+  r.push(`生き方のキーワードは「${s(0)[5]}」、心のキーワードは「${s(1)[5]}」${c.known?`、まわりから見た印象は「${s(11)[5]}」`:""}。`);
+  r.push(`いちばん多いのは${n.te}のエレメント → ${EDESC[n.te]}が自然に使える力です。`);
+  return r;
+ }
  r.push(`太陽が${s(0)[1]}、月が${s(1)[1]}${c.known?`、ASCが${s(11)[1]}`:""} → 生き方は「${s(0)[5]}」、心は「${s(1)[5]}」${c.known?`、第一印象は「${s(11)[5]}」`:""}がキーワード。`);
  r.push(`${n.te}のエレメントに${n.ec[n.te]}天体、${n.tm}宮に${n.mc[n.tm]}天体 → ${EDESC[n.te]}を、${MDESC[n.tm]}で使うタイプ。`);
  if(c.known){const ns=n.So-n.N,ew=n.E-n.W;
   if(Math.max(Math.abs(ns),Math.abs(ew))>=4)r.push(Math.abs(ns)>=Math.abs(ew)?(ns>0?`天体が南半球（7〜12室）に${n.So}つ集中 → 人との関わりや社会の中で自分が育つタイプ。`:`天体が北半球（1〜6室）に${n.N}つ集中 → 自分の内面や身近な暮らしを土台に育つタイプ。`):(ew>0?`天体が東半球（ASC側）に${n.E}つ集中 → 自分の意志で道を切り開くタイプ。`:`天体が西半球（DSC側）に${n.W}つ集中 → 人との出会いが道を開くタイプ。`));
  }
  const a=allAsp(c).find(a=>a.i<5&&a.y<10);
- if(a)r.push(`いちばん強いアスペクトは${BN[a.x]}${AX(a.i)[0]}${BN[a.y]}（${AX(a.i)[1]}・オーブ${a.o.toFixed(1)}°） → ${TH[a.x]}と${TH[a.y]}が${GVERB[GRP(a.i)]}。`);
- const p=patterns(c)[0];if(p)r.push(`${p.n}（${p.t}）を持つチャート → 詳しくは「全体のパターン」へ。`);
- return r.slice(0,5);
+ if(a)r.push(lv>=2?`いちばん強いアスペクトは${BN[a.x]}${AX(a.i)[0]}${BN[a.y]}（${AX(a.i)[1]}・オーブ${a.o.toFixed(1)}°） → ${TH[a.x]}と${TH[a.y]}が${GVERB[GRP(a.i)]}。`:`いちばん強いアスペクトは${BN[a.x]}と${BN[a.y]}の${AX(a.i)[1]} → ${TH[a.x]}と${TH[a.y]}が${GVERB[GRP(a.i)]}。`);
+ const p=patterns(c)[0];if(p)r.push(`${p.n}（${p.t}）を持つホロスコープ → 詳しくは「全体のパターン」へ。`);
+ if(lv<2)return r.slice(0,qOn()?6:5);
+ const dg=[0,1,2,3,4,5,6].map(k=>[k,dign(k,c.lon[k])]).filter(x=>x[1]>=0);
+ r.push(dg.length?`品位（天体と星座の相性）：${dg.map(([k,t])=>`${BN[k]}は${s(k)[1]}で${DGN[t].split("（")[0]}`).join("、")} → ${dg.some(x=>x[1]<2)?"ドミサイル・エグザルテーションの天体は力を素直に出しやすく、":""}${dg.some(x=>x[1]>=2)?"デトリメント・フォールの天体は工夫して使うほど味が出ます。":"のびのびと働きます。"}`:"品位（天体と星座の相性）：太陽〜土星に、ドミサイル・エグザルテーション・デトリメント・フォールの天体はありません → どの天体も中立（ペレグリン）で、ほかの天体との関係で色が決まります。");
+ if(c.known){const ru=s(11)[4],rk=pn.indexOf(ru);r.push(`チャートルーラーは${ru}（ASC ${s(11)[1]}の支配星）。${s(rk)[1]}・第${c.P[rk].h}ハウス → 人生の舵が「${HS[c.P[rk].h-1]}」に向かいやすい。`)}
+ return r;
 }
+// 品位：0 ドミサイル 1 エグザルテーション 2 デトリメント 3 フォール −1 どれでもない（太陽〜土星のみ。表は js/lessons.js の EXA・DGN・domS）
+const dign=(k,l)=>{if(k>6)return-1;const s=Math.floor(l/30),d=domS(k);return d.includes(s)?0:EXA[k]===s?1:d.some(j=>(j+6)%12===s)?2:(EXA[k]+6)%12===s?3:-1};
 function hemi(c,n){
  const q=n.q,f=v=>`fill-opacity="${(.08+v/10*.9).toFixed(2)}"`,pos=[[-30,22],[30,22],[30,-22],[-30,-22]];
  return`<div class="hemi"><svg viewBox="-60 -60 120 120" role="img" aria-label="半球ごとの天体の数"><path d="M-50 0A50 50 0 0 0 0 50L0 0Z" fill="var(--ac)" ${f(q[0])}/><path d="M0 50A50 50 0 0 0 50 0L0 0Z" fill="var(--ac)" ${f(q[1])}/><path d="M50 0A50 50 0 0 0 0 -50L0 0Z" fill="var(--ac)" ${f(q[2])}/><path d="M0 -50A50 50 0 0 0 -50 0L0 0Z" fill="var(--ac)" ${f(q[3])}/><circle r="50" fill="none" class="w2"/><line x1="-56" y1="0" x2="56" y2="0" class="w2"/><line x1="0" y1="-56" x2="0" y2="56" class="w3"/>${q.map((v,i)=>`<text x="${pos[i][0]}" y="${pos[i][1]}" class="hq">${v}</text>`).join("")}<text x="0" y="-55" class="hl2">南</text><text x="0" y="57" class="hl2">北</text><text x="-57" y="-7" class="hl2">東</text><text x="57" y="-7" class="hl2">西</text></svg><div><b>南 ${n.So}・北 ${n.N}</b><br><b>東 ${n.E}・西 ${n.W}</b><small>南＝7〜12室（図の上半分）、東＝ASC側（図の左半分）。数字はそこにある天体の数。濃いところほど多い。</small></div></div>`;
@@ -174,11 +189,11 @@ function explain(c){
  const s=k=>sgn(c.lon[k]),lv=S.lv,note=[],n=counts(c),row=(a,b)=>`<div class="row"><span>${a}</span><span>${b}</span></div>`;
  if(c.dst)note.push("生まれた日が日本のサマータイム期間（1948〜1951年）なので、1時間戻して計算しました。");
  if(!c.known){note.push("出生時間がわからないので、正午で計算しています。ASC・MC・ハウスは表示していません。");const m=c.lon[1]%30;if(m<7||m>23)note.push("月が星座の境目に近いため、生まれた時間によっては月が隣の星座になります。")}
- let h=(note.length?`<div class="card memo"><p>${note.join("<br>")}</p></div>`:"")+`<div class="card sum"><h2>ひとことで言うと</h2>${summary(c).map(t=>`<p>${t}</p>`).join("")}</div>`;
+ let h=(note.length?`<div class="card memo"><p>${note.join("<br>")}</p></div>`:"")+`<div class="card sum"><h2>ひとことで言うと<small class="lvt">${["初心者","中級","上級"][lv]}${qOn()?"・"+QN[S.qd]:""}</small></h2>${summary(c).map(t=>`<p>${t}</p>`).join("")}</div>`;
  // ビッグスリー
  h+=acc("a-big","ビッグスリー",`<p class="lg">占星術でまず見る3つのポイントです。</p>`+(c.known?[0,1,11]:[0,1]).map(k=>`<div class="big3"><span class="gg" style="color:${ECOL[s(k)[2]]}">${s(k)[0]}︎</span><div><b>${k===11?"ASC（上昇点）":BN[k]}は ${s(k)[1]}</b><small>${ROLE[k]}</small><div>${SD[Math.floor(c.lon[k]/30)]}</div></div></div>`).join(""),lv===0);
  // 天体
- h+=acc("a-pl",`天体の配置（${lv>=2?11:10}）`,[...Array(lv>=2?11:10)].map((_,k)=>{const x=s(k),hh=c.P[k].h;return`<div class="it"><b>${BG[k]} ${BN[k]}：${x[1]}${lv>=1&&hh?` ／ 第${hh}ハウス`:""}${c.P[k].r?" ℞":""}${lv>=2?` <span class="st">${fmt(c.lon[k]).split(" ")[1]}</span>`:""}</b><div>${ROLE[k]}${lv>=1?`が、${x[1]}らしい「${x[5]}」のスタイルで表れます。${hh?`${HS[hh-1]}の場面で発揮されやすい配置です。`:""}`:"。"}</div>${qPl(k,x)}</div>`}).join("")+(lv>=2&&c.known?row("ASC（上昇点）",fmt(c.h.asc))+row("MC（天頂）",fmt(c.h.mc)):""),false);
+ h+=acc("a-pl",`天体の配置（${lv>=2?11:10}）`,[...Array(lv>=2?11:10)].map((_,k)=>{const x=s(k),hh=c.P[k].h;return`<div class="it"><b>${BG[k]} ${BN[k]}：${x[1]}${lv>=1&&hh?` ／ 第${hh}ハウス`:""}${c.P[k].r?" ℞":""}${lv>=2?` <span class="st">${fmt(c.lon[k]).split(" ")[1]}</span>`:""}</b>${qOn()&&k<10?qPl(k,x):`<div>${ROLE[k]}${lv>=1?`が、${x[1]}らしい「${x[5]}」のスタイルで表れます。${hh?`${HS[hh-1]}の場面で発揮されやすい配置です。`:""}`:`。${x[1]}らしく「${x[5]}」。`}</div>`}${lv>=2&&dign(k,c.lon[k])>=0?`<small><b class="why">品位</b>${DGN[dign(k,c.lon[k])]}：${DGD[dign(k,c.lon[k])]}</small>`:""}${lv>=2&&c.P[k].r?`<small><b class="why">逆行</b>地球から見て後ろ向きに進んで見える時期に生まれました。この天体のテーマは、内側でじっくり育ちやすいとされます。</small>`:""}</div>`}).join("")+(lv>=2&&c.known?row("ASC（上昇点）",fmt(c.h.asc))+row("MC（天頂）",fmt(c.h.mc)):""),false);
  // ハウス
  if(c.known){
   const occ=i=>[...Array(10).keys()].filter(k=>c.P[k].h===i+1);
@@ -190,7 +205,7 @@ function explain(c){
  }
  // アスペクト
  const AA=allAsp(c).filter(a=>a.i<5||S.minor),lab=a=>`${nb(a.x)}${AX(a.i)[0]}${nb(a.y)}`;
- const item=(a,p)=>`<div class="it tap" id="${p}${a.id}" onclick="hl('${a.id}','${lab(a)}','${p}${a.id}')"><b><i class="dot" style="background:${GCOL[GRP(a.i)]}"></i>${nb(a.x)} ${AX(a.i)[0]} ${nb(a.y)} <span class="st">${STR(a.o)}</span></b><div>${AX(a.i)[1]}（${AX(a.i)[2]}・${GNAME[GRP(a.i)]}）：${TH[a.x]}と${TH[a.y]}が${GVERB[GRP(a.i)]}。</div><small>オーブ ${a.o.toFixed(1)}°</small>${qAs(a)}</div>`;
+ const item=(a,p)=>`<div class="it tap" id="${p}${a.id}" onclick="hl('${a.id}','${lab(a)}','${p}${a.id}')"><b><i class="dot" style="background:${GCOL[GRP(a.i)]}"></i>${nb(a.x)} ${AX(a.i)[0]} ${nb(a.y)} <span class="st">${STR(a.o)}</span></b>${qOn()&&a.x<10&&a.y<10?qAs(a):`<div>${lv===0?`${GNAME[GRP(a.i)]}の関係：`:`${AX(a.i)[1]}（${AX(a.i)[2]}・${GNAME[GRP(a.i)]}）：`}${TH[a.x]}と${TH[a.y]}が${GVERB[GRP(a.i)]}。</div>`}${lv>=1?`<small>オーブ ${a.o.toFixed(1)}°${lv>=2?`（${AX(a.i)[2]}から${a.o.toFixed(1)}°ずれ・${a.o<1?"ほぼぴったりで、とても強く働く":a.o<3?"はっきり働く":"ゆるやかに働く"}）`:""}</small>`:""}</div>`;
  let ab=`<div class="chips">${["hm","tn","fu"].concat(S.minor?["mn"]:[]).map(g=>`<span style="background:${GCOL[g]}">${GNAME[g]}</span>`).join("")}</div><p class="lg">調和＝トライン・セクスタイル、緊張＝スクエア・オポジション、融合＝コンジャンクション。オーブ（ぴったりの角度からのずれ）が小さいほど強く働き、図の線も太くなります。「強・中・弱」はオーブ1°未満・3°未満・それ以上。タップすると図の同じ線が光ります。</p><h3>このチャートで強いアスペクト TOP3</h3>`+AA.slice(0,3).map(a=>item(a,"t")).join("");
  if(lv>=1){
   ab+=["hm","tn","fu","mn"].map(g=>{const l=AA.filter(a=>GRP(a.i)===g);return l.length?`<h3><i class="dot" style="background:${GCOL[g]}"></i>${GNAME[g]}（${l.length}）</h3>`+l.map(a=>item(a,"g")).join(""):""}).join("");

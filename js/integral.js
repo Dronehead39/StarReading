@@ -5,7 +5,7 @@ const IGP=Promise.all(["planet_quadrant","aspect_quadrant","planet_stage","cours
 const QN={UL:"内面",UR:"行動・体",LL:"関係・文化",LR:"環境・仕組み"};
 const qOn=()=>IG&&S.qd&&S.qd!=="all";
 const qSel=()=>IG?`<p class="lvl">見る角度（インテグラルの4象限：内面・行動と体・関係と文化・環境と仕組み）</p>`+seg([["all","ふつう"],["UL","内面"],["UR","行動"],["LL","関係"],["LR","環境"]],S.qd||"all","setQd")+qHint():"";
-function setQd(k){S.qd=k;if(k!=="all")S.qseen[k]=(S.qseen[k]||0)+1;save();redo()}
+function setQd(k){S.qd=k;if(k!=="all")ACC["a-pl"]=true;if(k!=="all")S.qseen[k]=(S.qseen[k]||0)+1;save();redo()}
 // 同じ象限ばかり見ていたら、まだ見ていない象限をすすめる
 function qHint(){
  const q=S.qd||"all";if(q==="all")return"";
