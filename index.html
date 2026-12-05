@@ -270,6 +270,12 @@ body{position:relative;z-index:0}
 @keyframes bob{to{transform:translateY(-4px)}}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--ink);color:var(--card);font-size:14px;font-weight:700;padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:60}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+.goal{padding:14px 16px}.gl1{display:flex;align-items:center;gap:12px;margin-bottom:10px}.gm svg{width:44px;height:44px;display:block}.gl1 b{display:block;font-size:17px}.gl1 small{color:var(--mute);font-size:12px}
+.gl2{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}.gl2 span{color:var(--mute);font-weight:700}
+.gbar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.gbar i{display:block;height:100%;background:var(--st);border-radius:6px;transition:width .4s}
+.gmsg{display:block;margin:6px 0 10px;font-size:12px;color:var(--mute)}
+.gsel{display:flex;gap:6px}.gsel button{flex:1;border:2px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:13px;font-weight:700;border-radius:10px;padding:6px 0;cursor:pointer}.gsel button small{display:block;font-size:11px;color:var(--mute)}.gsel button.on{border-color:var(--ac);background:var(--ac);color:#fff}.gsel button.on small{color:#fff}
+.ghit{color:var(--st);font-weight:900}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head>
 <body><div id="app"></div>
@@ -437,7 +443,7 @@ const pts=c=>c.known?[0,1,2,3,4,5,6,7,8,9,11,12]:[0,1,2,3,4,5,6,7,8,9];
 const hz=(c,l)=>c.known?houseOf(l,c.h.cusps):0;
 
 // ===== 保存データ =====
-let S={v:2,done:{},xp:0,streak:0,last:"",weak:{},srs:{},theme:"",snd:true,mot:true,lv:0,fp:"d",me:null,people:[],minor:false,qd:"all",qseen:{},igp:0,igc:null,igDone:{}};
+let S={v:2,done:{},xp:0,streak:0,last:"",weak:{},srs:{},theme:"",snd:true,mot:true,lv:0,fp:"d",me:null,people:[],minor:false,qd:"all",qseen:{},igp:0,igc:null,igDone:{},goal:100,dxp:{d:"",x:0}};
 try{S=Object.assign(S,{v:1},JSON.parse(localStorage.getItem("hoshi2")||"{}"))}catch(e){}
 // 保存形式の移行。v1：★をレッスンの並び順（0,1,2…）で保存していた → v2：レッスンの id で保存する。
 // 弱点（weak）と復習（srs）は、もともと問題の中身で見分けているので、そのまま引き継ぐ
@@ -512,6 +518,20 @@ function skyBg(){
  let h="";for(let i=0;i<22;i++)h+=`<i style="left:${(i*47%100)}%;top:${(i*29%100)}%;animation-delay:${(i*0.7%6).toFixed(1)}s;animation-duration:${4+i%4}s;color:${PASTEL[i%4]}">✦</i>`;
  document.body.insertAdjacentHTML("afterbegin",`<div id="sky" aria-hidden="true">${h}</div>`);
 }
+// ----- 1日の目標XPと連続日数 -----
+// 1問正解で10XP、1レッスンでおよそ80XP。目標は「半レッスン・1レッスン・2〜3レッスン」の3段階
+const GOALS=[[50,"気軽に"],[100,"ふつう"],[200,"しっかり"]];
+const todayXP=()=>S.dxp&&S.dxp.d===new Date().toDateString()?S.dxp.x:0;
+// 連続日数：最後に学んだ日が今日か昨日なら続いている。それより前なら途切れている（0日）
+const streakNow=()=>{const t=new Date(),y=new Date(t-864e5).toDateString();return S.last===t.toDateString()||S.last===y?S.streak:0};
+function setGoal(g){S.goal=g;save();again()}
+function goalCard(){
+ const x=todayXP(),g=S.goal||100,ok=x>=g,sk=streakNow(),td=S.last===new Date().toDateString();
+ return`<div class="card goal"><div class="gl1"><div class="gm">${moonSvg(Math.max(sk,1))}</div><div><b>連続 ${sk}日</b><small>${td?"今日も学びました":sk?"今日学ぶと、連続が続きます":"今日から始めましょう"}</small></div></div>
+ <div class="gl2"><span>今日の目標</span><b>${Math.min(x,g)} / ${g} XP</b></div><div class="gbar" role="progressbar" aria-valuemin="0" aria-valuemax="${g}" aria-valuenow="${Math.min(x,g)}" aria-label="今日の目標XP"><i style="width:${Math.min(x/g,1)*100}%"></i></div>
+ <small class="gmsg">${ok?"今日の目標を達成しました":`あと ${g-x} XP（およそ${Math.ceil((g-x)/80*2)/2}レッスン）`}</small>
+ <div class="gsel" role="group" aria-label="1日の目標">${GOALS.map(([v,n])=>`<button class="${v===g?"on":""}" aria-pressed="${v===g}" onclick="setGoal(${v})">${n}<small>${v} XP</small></button>`).join("")}</div></div>`;
+}
 function tgSnd(){S.snd=!S.snd;save();if(S.snd)beep("ok");again()}
 
 // ===== iPhone 向け「ホーム画面に追加」の案内（一度だけ）=====
@@ -523,7 +543,7 @@ function hideHint(){hint=false;home()}
 const SHARE=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="共有ボタン"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M7 10H5v11h14V10h-2"/></svg>`;
 
 // ===== 共通パーツ =====
-const head=(t,s)=>`<header><div><b>${t}</b><small>${s}</small></div><div class="stats"><span>連続 ${S.streak}日</span><span>${S.xp} XP</span></div></header>`;
+const head=(t,s)=>`<header><div><b>${t}</b><small>${s}</small></div><div class="stats"><span>連続 ${streakNow()}日</span><span>${S.xp} XP</span></div></header>`;
 const tabs=n=>`<nav class="tabs">${[["✦","学ぶ","home()"],["◎","チャート","chartV()"],["☾","占い","fort()"]].map((x,i)=>`<button class="${i===n?"on":""}" onclick="${x[2]}" ${i===n?'aria-current="page"':""}><span>${x[0]}</span>${x[1]}</button>`).join("")}</nav>`;
 const seg=(opts,on,fn)=>`<div class="seg">${opts.map(([k,t])=>`<button class="${k===on?"on":""}" onclick="${fn}(${JSON.stringify(k).replace(/"/g,"'")})">${t}</button>`).join("")}</div>`;
 const lvSel=()=>`<p class="lvl">説明のレベル</p>`+seg([[0,"初心者"],[1,"中級"],[2,"上級"]],S.lv,"setLv");
@@ -648,8 +668,9 @@ const allQs=()=>L.flatMap(l=>l.qs).concat(IG?IG.co.units.flatMap(u=>u.qs):[]);
 function home(){
  idle(home);
  const wk=dueQs().length,dn=L.filter(l=>S.done[l.id]).length;
- show(`<header><div><b>星読みレッスン</b><small>${dn}/${L.length} レッスン完了</small></div><div class="stats"><span>連続 ${S.streak}日</span><span>${S.xp} XP</span></div></header>
+ show(`<header><div><b>星読みレッスン</b><small>${dn}/${L.length} レッスン完了</small></div><div class="stats"><span>連続 ${streakNow()}日</span><span>${S.xp} XP</span></div></header>
  ${hint?`<div class="card hint" role="note"><h2>ホーム画面に追加しよう</h2><p>アプリのように全画面で使えます。</p><ol><li>画面下（または上）の ${SHARE} 共有ボタンを押す</li><li>「ホーム画面に追加」を選ぶ</li><li>右上の「追加」を押す</li></ol><button class="btn" onclick="hideHint()">わかった</button></div>`:""}
+ ${goalCard()}
  <div class="tools"><button class="tool wide ig" onclick="igHome()">インテグラル理論コース<small>4象限と発達段階で、自分の星を深く読む</small></button><button class="tool" onclick="kigo(0)">記号のなりたち<small>○☾＋で読み解く</small></button><button class="tool" onclick="cards()">記号カード<small>めくって覚える</small></button>${S.me?`<button class="tool wide" onclick="myQuiz()">マイチャートで学ぶ<small>自分の星の配置をクイズで覚えよう</small></button>`:`<button class="tool wide" onclick="chartV()">自分のチャートを作る<small>生まれた日の星の配置から学べます</small></button>`}<button class="tool" onclick="review()" ${wk?"":"disabled"}>今日の復習<small>${wk?wk+"問（間違えた問題と、復習の日が来た問題）":"解いた問題が、間隔をあけてここに戻ってきます"}</small></button><button class="tool" onclick="mix()">総合チャレンジ<small>全レッスンから12問</small></button></div>
  ${pathMap()}
  <div class="set"><button onclick="tgSnd()">効果音・振動：${S.snd?"オン":"オフ"}</button><button onclick="tgMot()">動き：${calm()?(S.mot===false?"減らす":"減らす（端末の設定）"):"ふつう"}</button><button onclick="theme()">表示を切り替え</button><button id="rs" onclick="reset()">進捗をリセット</button></div>`+tabs(0));
@@ -694,7 +715,7 @@ function pathMap(){
 function lockMsg(){toast("前のレッスンを終えると開きます")}
 function toast(t){let e=document.getElementById("toast");if(!e){document.body.insertAdjacentHTML("beforeend",'<div id="toast" role="status" aria-live="polite"></div>');e=document.getElementById("toast")}e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),1800)}
 function theme(){const n=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=n;S.theme=n;save()}
-function reset(){if(!rs){rs=1;document.getElementById("rs").textContent="もう一度押すと全て消えます（チャートは残ります）";return}S=Object.assign(S,{v:2,done:{},xp:0,streak:0,last:"",weak:{},srs:{},igDone:{}});rs=0;save();home()}
+function reset(){if(!rs){rs=1;document.getElementById("rs").textContent="もう一度押すと全て消えます（チャートは残ります）";return}S=Object.assign(S,{v:2,done:{},xp:0,streak:0,last:"",dxp:{d:"",x:0},weak:{},srs:{},igDone:{}});rs=0;save();home()}
 function intro(i){
  idle(()=>intro(i));const l=L[i];
  if(l.my&&!S.me){show(`<div class="card"><h2>${l.t}</h2><p>この単元は、あなたのチャートから問題を作ります。まず出生データを入力しましょう。</p></div><button class="btn" onclick="entry('me')">出生データを入力する</button><button class="btn ghost" onclick="home()">戻る</button>`);return}
@@ -745,11 +766,12 @@ function done(){
  const up=S.last!==d;if(up){S.streak=S.last===y?S.streak+1:1;S.last=d}
  const st=cur.miss===0?3:cur.miss<=2?2:1;
  S.xp+=cur.xp;
+ const g=S.goal||100,b4=todayXP();S.dxp={d,x:b4+cur.xp};const hit=b4<g&&S.dxp.x>=g;
  if(cur.i>=0){const id=L[cur.i].id;S.done[id]=Math.max(S.done[id]||0,st)}
  if(cur.unit)S.igDone[cur.unit]=Math.max(S.igDone[cur.unit]||0,st);
  if(cur.node)S.done[cur.node]=Math.max(S.done[cur.node]||0,st);
  save();beep(up?"bell":"done");buzz();
- show((up?`<div class="mw">${moonSvg(S.streak,1)}<small>連続 ${S.streak}日目：月がひとつ満ちました</small></div>`:`<i class="shoot" aria-hidden="true"></i>`)+`<div class="res"><div class="stars">${"★".repeat(st)}${"☆".repeat(3-st)}</div><h2>${cur.i===-3?"クイズ完了":cur.i===-4?"単元クリア":cur.i===-5?"ユニットの復習 完了":cur.i===-6?"チェックポイント合格":"レッスン完了"}</h2><p>+${cur.xp} XP ／ ミス ${cur.miss}回<br>連続 ${S.streak}日</p>${cur.back?`<button class="btn" onclick="${cur.back}">戻る</button><button class="btn ghost" onclick="home()">学ぶへ</button>`:`<button class="btn" onclick="home()">ホームへ</button>${cur.node?`<button class="btn ghost" onclick="nodeQuiz('${cur.node}')">もう一度</button>`:""}${cur.i>=0?`<button class="btn ghost" onclick="start(${cur.i})">もう一度</button>${dueQs().length?`<button class="btn ghost" onclick="review()">今日の復習（${dueQs().length}問）</button>`:""}`:""}`}</div>`);
+ show((up?`<div class="mw">${moonSvg(S.streak,1)}<small>連続 ${S.streak}日目：月がひとつ満ちました</small></div>`:`<i class="shoot" aria-hidden="true"></i>`)+`<div class="res"><div class="stars">${"★".repeat(st)}${"☆".repeat(3-st)}</div><h2>${cur.i===-3?"クイズ完了":cur.i===-4?"単元クリア":cur.i===-5?"ユニットの復習 完了":cur.i===-6?"チェックポイント合格":"レッスン完了"}</h2><p>+${cur.xp} XP ／ ミス ${cur.miss}回<br>連続 ${S.streak}日 ／ 今日 ${S.dxp.x}/${g} XP</p>${hit?`<p class="ghit">今日の目標を達成しました</p>`:""}${cur.back?`<button class="btn" onclick="${cur.back}">戻る</button><button class="btn ghost" onclick="home()">学ぶへ</button>`:`<button class="btn" onclick="home()">ホームへ</button>${cur.node?`<button class="btn ghost" onclick="nodeQuiz('${cur.node}')">もう一度</button>`:""}${cur.i>=0?`<button class="btn ghost" onclick="start(${cur.i})">もう一度</button>${dueQs().length?`<button class="btn ghost" onclick="review()">今日の復習（${dueQs().length}問）</button>`:""}`:""}`}</div>`);
  try{document.querySelector(".moon animate")?.beginElement?.()}catch(e){}
 }
 
