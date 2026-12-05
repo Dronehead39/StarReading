@@ -5,13 +5,21 @@ try{S=Object.assign(S,{v:1},JSON.parse(localStorage.getItem("hoshi2")||"{}"))}ca
 // 保存形式の移行。v1：★をレッスンの並び順（0,1,2…）で保存していた → v2：レッスンの id で保存する。
 // 弱点（weak）と復習（srs）は、もともと問題の中身で見分けているので、そのまま引き継ぐ
 const LID1=["sign-glyph","element","modality","opposite","ruler","planet","house","aspect","term","my-chart","synastry"];// v1 の並び順
+// 問題の文言を変えたとき、弱点（weak）と復習（srs）の記録を新しい文言へ引き継ぐ（記録は「問題文＋記号＋正解」で見分けているため）
+// RENAME の各組 [古い言葉, 新しい言葉] を、記録のキーの中で置きかえる。S.rn に済んだ数を覚え、2回目以降は何もしない
+const RENAME=[["暁光","幸運の羽"]];
+function renameKeys(){
+ const n=S.rn||0;if(n>=RENAME.length)return;
+ for(const f of ["weak","srs"]){const o=S[f]||{},r={};for(const k in o){let nk=k;for(const[a,b]of RENAME.slice(n))nk=nk.split(a).join(b);r[nk]=o[k]}S[f]=r}
+ S.rn=RENAME.length;save();
+}
 function migrate(){
  if(S.vib===undefined)S.vib=S.snd!==false;
  if(S.fx===undefined)S.fx=S.mot===false?0:2;// 「動き：減らす」だった人は「しずか」に// 「効果音・振動」が1つだった頃の設定を、振動にも引き継ぐ
  if((S.v||1)<2){const d={};for(const k in S.done)d[/^\d+$/.test(k)?LID1[+k]||k:k]=S.done[k];S.done=d;S.v=2;save()}
 }
 const save=()=>{try{localStorage.setItem("hoshi2",JSON.stringify(S))}catch(e){}};
-migrate();
+migrate();renameKeys();
 const sh=a=>[...a].sort(()=>Math.random()-.5);
 const A=document.getElementById("app");
 const key=q=>q[0]+q[1]+q[2];

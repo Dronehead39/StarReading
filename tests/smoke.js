@@ -13,7 +13,7 @@ global.navigator={userAgent:"iPhone",platform:"",maxTouchPoints:5};global.matchM
 global.Astronomy=require(path.join(root,"lib/astronomy.browser.min.js"));
 // fetch はディスク上のファイルを返す（integral/*.json の読み込み用）
 global.fetch=u=>{try{const t=fs.readFileSync(path.join(root,u),"utf8");return Promise.resolve({ok:true,json:()=>Promise.resolve(JSON.parse(t)),text:()=>Promise.resolve(t)})}catch(e){return Promise.resolve({ok:false})}};
-const make=()=>new Function(js+`;return{get S(){return S},set S(v){S=v},get IG(){return IG},IGP,home,chartV,fort,compat,compatR,entry,saveP,kigo,cards,flip,fcNext,glyphQuiz,myQs,myChart,myQuizGo,tgChk,chkList,chkRev,reset,courseMap,igAbout,openSet,closeSet,setSnd,setTheme,setFx,starSky,moonGo,haptic,sparkle,celebrate,aurora,setLv,setQd,setIgp,sky3d,set3d,info3,V3,setEp,eraData,intro,start,dueQs,L:()=>L,migrate,COURSE:()=>COURSE,lockMsg,steps,nodeIntro,nodeQuiz,setGoal,todayXP,streakNow,practice,weakRev,randRev,weakQs,RDP,get RD(){return RD},igHome,igPlace,igUnit,igQuiz,igSet,run,pick,ask,cur:()=>cur,FQ:()=>FQ,fq,fq2,myQuiz,review,allQs,chart,explain,rDay,rWeek,rMonth,rYear,fail}`)();
+const make=()=>new Function(js+`;return{get S(){return S},set S(v){S=v},get IG(){return IG},IGP,home,chartV,fort,compat,compatR,entry,saveP,kigo,cards,flip,fcNext,glyphQuiz,myQs,myChart,myQuizGo,renameKeys,tgChk,chkList,chkRev,reset,courseMap,igAbout,openSet,closeSet,setSnd,setTheme,setFx,starSky,moonGo,haptic,sparkle,celebrate,aurora,setLv,setQd,setIgp,sky3d,set3d,info3,V3,setEp,eraData,intro,start,dueQs,L:()=>L,migrate,COURSE:()=>COURSE,lockMsg,steps,nodeIntro,nodeQuiz,setGoal,todayXP,streakNow,practice,weakRev,randRev,weakQs,RDP,get RD(){return RD},igHome,igPlace,igUnit,igQuiz,igSet,run,pick,ask,cur:()=>cur,FQ:()=>FQ,fq,fq2,myQuiz,review,allQs,chart,explain,rDay,rWeek,rMonth,rYear,fail}`)();
 
 const out=()=>APP.innerHTML;const bad=h=>/undefined|NaN|\[object|\{[AB]\}/.test(h)?h.match(/.{0,60}(undefined|NaN|\[object|\{[AB]\}).{0,40}/)[0]:null;
 // onclick="名前(...)" の名前が、ボタンや document に元からある名前（form など）と同じだと、
@@ -50,6 +50,10 @@ for(const{f,code}of src)if(/import\(\s*["'`]\.{0,2}\/?(?!http)[\w.]/.test(code))
  m.home();const filled=(out().match(/★/g)||[]).length;if(filled!==7)ng("移行：ホームの★の数が移行前と違う",filled);
  const again=make();if(JSON.stringify(again.S.done)!==JSON.stringify(m.S.done))ng("移行：2回目の起動で★が変わる");
  delete store.hoshi2}
+// 文言の変更：古い文言の弱点・復習の記録が、新しい文言の問題へ引き継がれる（「暁光」→「幸運の羽」など）
+{store.hoshi2=JSON.stringify({v:2,weak:{"「木星が、合・セクスタイル・トライン」のトランジットは、このアプリでは何に分類？暁光":2},srs:{"暁光のトランジットは、どんな時期？チャンスが広がりやすい時期":{b:3,d:5}}});
+ const m=make(),ks=m.allQs().map(q=>q[0]+q[1]+q[2]);for(const f of ["weak","srs"])for(const k in m.S[f]){if(/暁光/.test(k))ng("古い文言の記録が残っている",k);if(!ks.includes(k))ng("引き継いだ記録が、どの問題にも合わない",k)}
+ if(make().S.rn!==m.S.rn)ng("文言の引き継ぎが2回目の起動で変わる");delete store.hoshi2}
 const run=make();
 // 道の鍵：最初は1つ目だけ開いていて、終えると次が開く
 {const h=()=>{run.home();return out()};run.S.done={};let o=h();

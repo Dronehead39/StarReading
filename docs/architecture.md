@@ -56,6 +56,7 @@ A bottom tab bar has three parts.
 - **Progress keys:** `S.done` is keyed by lesson id (save format `S.v=2`). `migrate()` converts v1 data, which was keyed by array index, using the old order in `LID1`.
 - **Question tuple:** `[prompt, bigGlyph, answer, pool, explanation, noWeak]`. `mk()` builds 4 options (the answer plus 3 distinct distractors). Answers are compared as strings. The explanation is shown as なぜ？.
 - **Runtime questions:** fortune, era, and compatibility questions set `noWeak=1`. `allQs()` = lessons (including `myQs`) + integral course units not linked to a lesson.
+- **Rewording questions:** add `[old, new]` to `RENAME` in `js/common.js`. `renameKeys()` rewrites `S.weak`/`S.srs` keys once (`S.rn` counts the pairs already applied), so the records follow the new wording.
 - **Spaced repetition:** `srs(q, ok)` stores `S.srs[key] = {b: box, d: dueDay}` with intervals `SRI` = 1/3/7/14/30/60 days. `dueQs()` (weak items plus items that are due) feeds `review()`.
 
 ## Session state
@@ -86,7 +87,7 @@ A bottom tab bar has three parts.
   - `voidOf` (void-of-course Moon)
 - **Transits:** `hits()` (in `js/fortune.js`) finds transits to the natal chart.
 - **Caching:** results are memoized in `EMC` (per period and birth data) and `SKYM` (shared sky events).
-- **Categories:** `cat()` sorts transits into 試練/暁光/落とし穴.
+- **Categories:** `cat()` sorts transits into 試練/幸運の羽/落とし穴.
 
 ## Charts
 

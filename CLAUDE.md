@@ -66,7 +66,7 @@ Both must end with `fails = 0`. Also open the page at an iPhone-sized width (hea
 - **Lesson ids:** never change an existing lesson `id`. `S.done` is keyed by it, and v1 data is migrated through `LID1`. Every lesson must appear in `COURSE` exactly once.
 - **Questions:**
   - A question is `[prompt, bigGlyph, answer, pool, explanation, noWeak]`. The answer must be in its pool, because answers are compared as strings.
-  - `S.weak` and `S.srs` are keyed by prompt+glyph+answer, so rewording a question orphans its entries.
+  - `S.weak` and `S.srs` are keyed by prompt+glyph+answer, so rewording a question orphans its entries. When rewording, add the change to `RENAME` in `js/common.js` so `renameKeys()` carries the records over.
 - **Integral texts:** `IG` is null on `file://` and when offline before the first load, so every integral UI checks `IG` first.
 - **Glyphs in text:**
   - Glyphs drawn as text (canvas, SVG `<text>`) get `︎` so iOS draws them as text instead of emoji.
