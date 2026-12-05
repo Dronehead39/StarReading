@@ -11,7 +11,7 @@ global.navigator={userAgent:"iPhone",platform:"",maxTouchPoints:5};global.matchM
 global.Astronomy=require(path.join(root,"lib/astronomy.browser.min.js"));
 // fetch はディスク上のファイルを返す（integral/*.json の読み込み用）
 global.fetch=u=>{try{const t=fs.readFileSync(path.join(root,u),"utf8");return Promise.resolve({ok:true,json:()=>Promise.resolve(JSON.parse(t)),text:()=>Promise.resolve(t)})}catch(e){return Promise.resolve({ok:false})}};
-const make=()=>new Function(js+`;return{get S(){return S},set S(v){S=v},get IG(){return IG},IGP,home,chartV,fort,compat,compatR,entry,saveP,kigo,cards,flip,fcNext,glyphQuiz,myQs,myChart,setLv,setQd,setIgp,sky3d,set3d,info3,V3,setEp,eraData,intro,start,dueQs,L:()=>L,migrate,COURSE:()=>COURSE,lockMsg,igHome,igPlace,igUnit,igQuiz,igSet,run,pick,ask,cur:()=>cur,FQ:()=>FQ,fq,fq2,myQuiz,review,allQs,chart,explain,rDay,rWeek,rMonth,rYear}`)();
+const make=()=>new Function(js+`;return{get S(){return S},set S(v){S=v},get IG(){return IG},IGP,home,chartV,fort,compat,compatR,entry,saveP,kigo,cards,flip,fcNext,glyphQuiz,myQs,myChart,setLv,setQd,setIgp,sky3d,set3d,info3,V3,setEp,eraData,intro,start,dueQs,L:()=>L,migrate,COURSE:()=>COURSE,lockMsg,steps,nodeIntro,nodeQuiz,igHome,igPlace,igUnit,igQuiz,igSet,run,pick,ask,cur:()=>cur,FQ:()=>FQ,fq,fq2,myQuiz,review,allQs,chart,explain,rDay,rWeek,rMonth,rYear,fail}`)();
 
 const out=()=>APP.innerHTML;const bad=h=>/undefined|NaN|\[object|\{[AB]\}/.test(h)?h.match(/.{0,60}(undefined|NaN|\[object|\{[AB]\}).{0,40}/)[0]:null;
 // onclick="名前(...)" の名前が、ボタンや document に元からある名前（form など）と同じだと、
@@ -38,10 +38,10 @@ const playAll=(name,re)=>{let n=0;while(run.cur()&&run.cur().q.length&&n<80){con
 const run=make();
 // 道の鍵：最初は1つ目だけ開いていて、終えると次が開く
 {const h=()=>{run.home();return out()};run.S.done={};let o=h();
- if((o.match(/class="node lock/g)||[]).length!==run.L().length-1)ng("最初に開いているのが1つだけになっていない");
+ const NS=run.steps().length;if((o.match(/ lock[" ]/g)||[]).length!==NS-1)ng("最初に開いているのが1つだけになっていない",(o.match(/ lock[" ]/g)||[]).length,NS);
  if(!/id="now"/.test(o))ng("いまのレッスン（スタート）が出ない");
  const first=run.COURSE()[0].units[0].ls[0];run.S.done={[first]:2};o=h();
- if((o.match(/class="node lock/g)||[]).length!==run.L().length-2)ng("1つ終えても次が開かない");run.S.done={}}
+ if((o.match(/ lock[" ]/g)||[]).length!==NS-2)ng("1つ終えても次が開かない");run.S.done={}}
 // コースの構造：セクション → ユニット → レッスン。id の重なり・存在しないレッスン・どこにも入っていないレッスンがないか
 {const C=run.COURSE(),Lr=run.L(),ids=new Set(),used=[];
  for(const sc of C){if(ids.has(sc.id))ng("id の重なり",sc.id);ids.add(sc.id);if(!sc.units.length)ng("ユニットのないセクション",sc.id);
@@ -76,6 +76,16 @@ const tm={};
  if(!Object.keys(run.S.srs).length)ng("復習の予定が記録されない");
  const due=run.dueQs().length;if(!due)ng("間違えた問題が今日の復習に入らない");
  run.review();playAll("review",/レッスン完了|クイズ完了/);
+// ユニットの復習とチェックポイント：すべて最後まで進み、★が付く。チェックポイントはミス3回で不合格（★なし）
+for(const x of run.steps().filter(x=>x.k!=="l")){run.nodeIntro(x.id);chk("node "+x.id);run.nodeQuiz(x.id);playAll("node "+x.id,x.k==="cp"?/チェックポイント合格/:/ユニットの復習 完了/);if(!run.S.done[x.id])ng("★が記録されない",x.id)}
+{const cp="cp:"+run.COURSE()[2].id;delete run.S.done[cp];run.nodeQuiz(cp);for(let m=0;m<3;m++){const q=run.cur().q[0];run.pick(q.opts.findIndex(o=>o!==q.a));if(m<2)run.ask()}
+ if(run.cur().hp!==0)ng("チェックポイントの残りが3でない");run.fail&&run.fail();chk("cp fail");if(!/今回は不合格/.test(out()))ng("不合格の画面が出ない");if(run.S.done[cp])ng("不合格なのに★が付いた")}
+{const keep=run.S.done;run.S.done={};run.nodeIntro("cp:"+run.COURSE()[2].id);if(!/飛び級試験を受ける/.test(out()))ng("鍵のかかったチェックポイントが飛び級試験にならない");
+ run.nodeIntro("rv:"+run.COURSE()[0].units[0].id);if(/飛び級/.test(out()))ng("ユニットの復習に飛び級が出る");run.S.done=keep}
+// 飛び級：何も終えていない状態でセクション2のチェックポイントに合格すると、セクション3の最初のレッスンまで開く
+{const keep=run.S.done;run.S.done={};const cp="cp:"+run.COURSE()[1].id;run.nodeQuiz(cp);playAll("skip",/チェックポイント合格/);
+ const st=run.steps(),k=st.findIndex(x=>x.id===cp);run.home();const o=out(),lk=(o.match(/ lock[" ]/g)||[]).length;
+ if(lk!==st.length-k-2)ng("飛び級しても、ここまでのレッスンが開かない",lk,st.length-k-2);run.S.done=keep}
  run.home();chk("home units");if(!/セクション1/.test(out())||!/ユニット1/.test(out()))ng("セクション・ユニットの見出しが出ない");
  // インテグラル理論コース：レベル判定 → 単元 → クイズ
  run.igSet(null);run.igHome();chk("ig placement");for(let i=1;i<=3;i++){run.igPlace(i,i===3?2:1);chk("ig place"+i)}

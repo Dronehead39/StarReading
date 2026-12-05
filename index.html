@@ -264,6 +264,8 @@ body{position:relative;z-index:0}
 .uh small{color:var(--mute);font-size:12px;font-weight:700}.uh b{font-size:16px}
 .node.lock{cursor:default}.node.lock .g{color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.12)}.node.lock .n{color:var(--mute)}
 .node.now .g{outline:4px solid var(--c);outline-offset:5px}
+.node.cp{width:150px}.node.cp .g{width:96px;height:96px;border-radius:28px}.node.cp.lock{cursor:pointer}.node.cp.lock .g{color:#fff}
+.node .n small{display:block;font-size:11px;color:var(--mute);font-weight:700}
 .bub{display:inline-block;background:var(--card);color:var(--c);border:2px solid var(--line);border-radius:10px;padding:2px 12px;font-size:12px;font-weight:900;margin-bottom:8px;animation:bob 1.2s ease-in-out infinite alternate}
 @keyframes bob{to{transform:translateY(-4px)}}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--ink);color:var(--card);font-size:14px;font-weight:700;padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:60}
@@ -655,7 +657,22 @@ function home(){
 }
 // ----- 学ぶタブの道（Duolingo 風）：セクション → ユニット → レッスンを1本の道に並べる -----
 const SCOL={s1:"#7A4FC4",s2:"#C98A12",s3:"#C4457A",s4:"#2E86AB",s5:"#16806B",s6:"#3B4CCA",s7:"#E07E99",s8:"#2A8F88",s9:"#8A3B54"};
-const steps=()=>COURSE.flatMap(sc=>sc.units.flatMap(u=>u.ls.map(id=>({sc,u,id}))));
+// 道に並ぶもの：レッスン（k:"l"）、ユニットの最後の復習（k:"rv"、id は "rv:ユニットid"）、セクションの最後のチェックポイント（k:"cp"、id は "cp:セクションid"）
+const steps=()=>COURSE.flatMap(sc=>[...sc.units.flatMap(u=>[...u.ls.map(id=>({sc,u,id,k:"l"})),{sc,u,id:"rv:"+u.id,k:"rv"}]),{sc,id:"cp:"+sc.id,k:"cp"}]);
+const FLAG='<svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V4"/><path d="M6 4h11l-2.5 4L17 12H6"/></svg>';
+const RVG='<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg>';
+// 復習・チェックポイントの問題：範囲のレッスンの問題を混ぜる（自分のチャートのレッスンは、出生データがあるときだけ）
+const nodeLs=x=>(x.k==="rv"?x.u.ls:x.sc.units.flatMap(u=>u.ls)).map(id=>L[LX(id)]).filter(l=>!l.my||S.me);
+const NODE={rv:{n:10,hp:5,t:"ユニットの復習"},cp:{n:15,hp:3,t:"チェックポイント"}};
+const findStep=id=>steps().find(x=>x.id===id);
+function nodeIntro(id){
+ idle(()=>nodeIntro(id));const st=steps(),k=st.findIndex(y=>y.id===id),x=st[k],op=isOpen(st,k),c=SCOL[x.sc.id],N=NODE[x.k],ls=nodeLs(x);
+ const what=x.k==="rv"?`ユニット「${x.u.t}」`:`セクション${x.sc.id.slice(1)}「${x.sc.t}」`;
+ show(`<div class="card"><h2>${x.k==="cp"&&!op?"飛び級試験":N.t}</h2><p>${what}のレッスンから、${N.n}問が混ざって出ます。${x.k==="cp"?`<br>ミスが${N.hp-1}回までなら合格。${op?"合格すると次のセクションへ進めます。":"<b>合格すると、ここまでのレッスンがすべて開きます。</b>"}`:`<br>このユニットで学んだことを、まとめて確かめましょう。`}</p>
+ ${ls.map(l=>`<div class="row"><span>${l.t}</span><span>${S.done[l.id]?"★".repeat(S.done[l.id]):"まだ"}</span></div>`).join("")}</div>
+ ${ls.length?`<button class="btn" style="background:${c}" onclick="nodeQuiz('${id}')">${x.k==="cp"&&!op?"飛び級試験を受ける":"始める"}</button>`:`<p>このユニットは、あなたのチャートから問題を作ります。まず出生データを入力しましょう。</p><button class="btn" onclick="entry('me')">出生データを入力する</button>`}<button class="btn ghost" onclick="home()">戻る</button>`);
+}
+function nodeQuiz(id){const x=findStep(id),N=NODE[x.k];run(sh(nodeLs(x).flatMap(l=>l.qs)),x.k==="rv"?-5:-6,SCOL[x.sc.id],N.n);if(cur){cur.node=id;cur.hp=N.hp}}
 // 開いているレッスン：いちばん先まで終えたレッスンの、すぐ次まで（あとから途中にレッスンが増えても、鍵はかからない）
 const isOpen=(st,k)=>{let f=-1;st.forEach((x,j)=>{if(S.done[x.id])f=j});return k<=f+1};
 const LOCK='<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
@@ -664,9 +681,15 @@ function pathMap(){
  return`<div class="map">`+COURSE.map(sc=>{
   const ids=sc.units.flatMap(u=>u.ls),dn=ids.filter(id=>S.done[id]).length;
   return`<section class="sec" style="--sc:${SCOL[sc.id]}"><div class="sech"><small>セクション${sc.id.slice(1)}</small><b>${sc.t}</b><p>${sc.d}</p><div class="secbar"><i style="width:${dn/ids.length*100}%"></i></div><small>${dn}/${ids.length} レッスン</small></div>`
-  +sc.units.map((u,ui)=>`<div class="uh"><small>ユニット${ui+1}</small><b>${u.t}</b></div><div class="path">`+u.ls.map(id=>{
-   const k=n++,i=LX(id),l=L[i],op=isOpen(st,k),cur=k===now,d=S.done[id];
-   return`<button class="node${op?"":" lock"}${cur?" now":""}"${cur?' id="now"':""} style="--c:${op?l.c:"#AEB7C6"};transform:translateX(${off[k%8]}px)" onclick="${op?`intro(${i})`:"lockMsg()"}" aria-label="${l.t}${op?"":"（まだ開いていません）"}">${cur?'<span class="bub">スタート</span>':""}<span class="g">${op?l.g:LOCK}</span><span class="n">${l.t}</span>${d?`<i aria-label="星${d}">${"★".repeat(d)}${"☆".repeat(3-d)}</i>`:""}</button>`}).join("")+`</div>`).join("")+`</section>`}).join("")+`</div>`;
+  +sc.units.map((u,ui)=>`<div class="uh"><small>ユニット${ui+1}</small><b>${u.t}</b></div><div class="path">`+[...u.ls,"rv:"+u.id].map(node).join("")+`</div>`).join("")
+  +`<div class="path">${node("cp:"+sc.id)}</div></section>`}).join("")+`</div>`;
+ function node(id){
+  const k=n++,x=st[k],op=isOpen(st,k),cur=k===now,d=S.done[id],l=x.k==="l"?L[LX(id)]:null;
+  const t=l?l.t:x.k==="rv"?"ユニットの復習":"チェックポイント",c=l?l.c:SCOL[x.sc.id];
+  // 鍵のかかったチェックポイントだけは押せる（飛び級試験）
+  const go=l?`intro(${LX(id)})`:`nodeIntro('${id}')`,tap=op||x.k==="cp";
+  const g=!op&&x.k!=="cp"?LOCK:l?l.g:x.k==="rv"?RVG:FLAG;
+  return`<button class="node ${x.k}${op?"":" lock"}${cur?" now":""}"${cur?' id="now"':""} style="--c:${op?c:"#AEB7C6"};transform:translateX(${x.k==="cp"?0:off[k%8]}px)" onclick="${tap?go:"lockMsg()"}" aria-label="${t}${op?"":x.k==="cp"?"（飛び級試験を受けられます）":"（まだ開いていません）"}">${cur?'<span class="bub">スタート</span>':""}<span class="g">${g}</span><span class="n">${t}${!op&&x.k==="cp"?"<small>飛び級できます</small>":""}</span>${d?`<i aria-label="星${d}">${"★".repeat(d)}${"☆".repeat(3-d)}</i>`:""}</button>`}
 }
 function lockMsg(){toast("前のレッスンを終えると開きます")}
 function toast(t){let e=document.getElementById("toast");if(!e){document.body.insertAdjacentHTML("beforeend",'<div id="toast" role="status" aria-live="polite"></div>');e=document.getElementById("toast")}e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),1800)}
@@ -715,7 +738,7 @@ function pick(k){
 document.addEventListener("keydown",e=>{const n=+e.key;if(n>=1&&n<=4){const b=document.querySelectorAll(".opt")[n-1];if(b&&cur&&!cur.lock)b.click()}});
 function fail(){
  beep("fail");
- show(`<div class="res"><div class="big">☽</div><h2>残りがなくなりました</h2><p>間違えた問題は「今日の復習」に入っています。<br>一覧を見直してから、もう一度どうぞ。</p><button class="btn" onclick="${cur.back||(cur.i>=0?"intro("+cur.i+")":"home()")}">${cur.back?"戻る":cur.i>=0?"一覧を見る":"ホームへ"}</button><button class="btn ghost" onclick="home()">ホームへ</button></div>`);
+ show(`<div class="res"><div class="big">☽</div><h2>${cur.i===-6?"今回は不合格":"残りがなくなりました"}</h2><p>間違えた問題は「今日の復習」に入っています。<br>${cur.node?"レッスンを見直してから、もう一度どうぞ。":"一覧を見直してから、もう一度どうぞ。"}</p><button class="btn" onclick="${cur.back||(cur.i>=0?"intro("+cur.i+")":cur.node?`nodeIntro('${cur.node}')`:"home()")}">${cur.back?"戻る":cur.i>=0||cur.node?"一覧を見る":"ホームへ"}</button><button class="btn ghost" onclick="home()">ホームへ</button></div>`);
 }
 function done(){
  const t=new Date(),d=t.toDateString(),y=new Date(t-864e5).toDateString();
@@ -724,8 +747,9 @@ function done(){
  S.xp+=cur.xp;
  if(cur.i>=0){const id=L[cur.i].id;S.done[id]=Math.max(S.done[id]||0,st)}
  if(cur.unit)S.igDone[cur.unit]=Math.max(S.igDone[cur.unit]||0,st);
+ if(cur.node)S.done[cur.node]=Math.max(S.done[cur.node]||0,st);
  save();beep(up?"bell":"done");buzz();
- show((up?`<div class="mw">${moonSvg(S.streak,1)}<small>連続 ${S.streak}日目：月がひとつ満ちました</small></div>`:`<i class="shoot" aria-hidden="true"></i>`)+`<div class="res"><div class="stars">${"★".repeat(st)}${"☆".repeat(3-st)}</div><h2>${cur.i===-3?"クイズ完了":cur.i===-4?"単元クリア":"レッスン完了"}</h2><p>+${cur.xp} XP ／ ミス ${cur.miss}回<br>連続 ${S.streak}日</p>${cur.back?`<button class="btn" onclick="${cur.back}">戻る</button><button class="btn ghost" onclick="home()">学ぶへ</button>`:`<button class="btn" onclick="home()">ホームへ</button>${cur.i>=0?`<button class="btn ghost" onclick="start(${cur.i})">もう一度</button>${dueQs().length?`<button class="btn ghost" onclick="review()">今日の復習（${dueQs().length}問）</button>`:""}`:""}`}</div>`);
+ show((up?`<div class="mw">${moonSvg(S.streak,1)}<small>連続 ${S.streak}日目：月がひとつ満ちました</small></div>`:`<i class="shoot" aria-hidden="true"></i>`)+`<div class="res"><div class="stars">${"★".repeat(st)}${"☆".repeat(3-st)}</div><h2>${cur.i===-3?"クイズ完了":cur.i===-4?"単元クリア":cur.i===-5?"ユニットの復習 完了":cur.i===-6?"チェックポイント合格":"レッスン完了"}</h2><p>+${cur.xp} XP ／ ミス ${cur.miss}回<br>連続 ${S.streak}日</p>${cur.back?`<button class="btn" onclick="${cur.back}">戻る</button><button class="btn ghost" onclick="home()">学ぶへ</button>`:`<button class="btn" onclick="home()">ホームへ</button>${cur.node?`<button class="btn ghost" onclick="nodeQuiz('${cur.node}')">もう一度</button>`:""}${cur.i>=0?`<button class="btn ghost" onclick="start(${cur.i})">もう一度</button>${dueQs().length?`<button class="btn ghost" onclick="review()">今日の復習（${dueQs().length}問）</button>`:""}`:""}`}</div>`);
  try{document.querySelector(".moon animate")?.beginElement?.()}catch(e){}
 }
 
