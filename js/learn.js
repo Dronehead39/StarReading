@@ -7,7 +7,7 @@ function home(){
  show(`<header><div><b>星読みレッスン</b><small>${dn}/${L.length} レッスン完了</small></div><div class="stats"><span>連続 ${streakNow()}日</span><button class="skyb" onclick="starSky()" aria-label="あなたの星空：灯った星 ${litN()}">✦ ${litN()}</button></div></header>
  ${hint?`<div class="card hint" role="note"><h2>ホーム画面に追加しよう</h2><p>アプリのように全画面で使えます。</p><ol><li>画面下（または上）の ${SHARE} 共有ボタンを押す</li><li>「ホーム画面に追加」を選ぶ</li><li>右上の「追加」を押す</li></ol><button class="btn" onclick="hideHint()">わかった</button></div>`:""}
  ${moonCard()}${goalCard()}${skyCard()}
- <div class="tools"><div class="igw"><button class="tool wide ig" onclick="igHome()">インテグラル理論コース<small>4象限と発達段階で、自分の星を深く読む</small></button><button class="qbtn" onclick="igAbout()" aria-label="インテグラル理論とは？">？</button></div><button class="tool" onclick="kigo(0)">記号のなりたち<small>○☾＋で読み解く</small></button><button class="tool" onclick="cards()">記号カード<small>めくって覚える</small></button>${S.me?`<button class="tool wide" onclick="myQuiz('home')">マイチャートで学ぶ<small>自分の星の配置をクイズで覚えよう</small></button>`:`<button class="tool wide" onclick="chartV()">自分のチャートを作る<small>生まれた日の星の配置から学べます</small></button>`}<button class="tool wide prc" onclick="practice()">練習<small>${wk?`今日の復習 ${wk}問・`:""}弱点・ランダム復習</small></button></div>
+ <div class="tools"><div class="igw"><button class="tool wide ig" onclick="igHome()">インテグラル理論コース<small>4象限と発達段階で、自分の星を深く読む</small></button><button class="qbtn" onclick="igAbout()" aria-label="インテグラル理論とは？">？</button></div><button class="tool" onclick="kigo(0)">記号のなりたち<small>○☾＋で読み解く</small></button><button class="tool" onclick="cards()">記号カード<small>めくって覚える</small></button>${S.me?`<button class="tool wide" onclick="myQuiz('home')">マイチャートで学ぶ<small>自分の星の配置をクイズで覚えよう</small></button>`:`<button class="tool wide" onclick="chartV()">自分のチャートを作る<small>生まれた日の星の配置から学べます</small></button>`}<button class="tool wide prc" onclick="practice()">練習<small>${wk?`今日の復習 ${wk}問・`:""}弱点・チェックしたカード・ランダム復習</small></button></div>
  <div class="mapbar"><button class="btn ghost" onclick="courseMap()">コース全体を見る</button></div>
  ${pathMap()}<button class="nowb" onclick="goNow()" aria-label="いまのレッスンの場所へ移動">いまの場所へ</button>
  <div class="set"><button onclick="openSet()">設定（効果音・振動・演出・テーマ）</button><button id="rs" onclick="reset()">進捗をリセット</button></div>`+tabs(0));
@@ -155,6 +155,7 @@ function practice(){
  show(head("練習","学んだことを、くり返して身につける")+`<div class="plist">
  ${it("review()","今日の復習","間違えた問題と、復習の日が来た問題（間隔をあけた反復）",dq,"#7563C2")}
  ${it("weakRev()","弱点の復習",wq?"よく間違える問題から順に":"間違えた問題が、ここにたまります",wq,"#C4457A")}
+ ${it("chkRev()","チェックしたカード",chkKeys().length?"記号カードで印をつけたカードだけを、めくって復習":"記号カードの「☆ チェック」で印をつけると、ここにたまります",chkKeys().length,"#E3A21A")}
  ${it("randRev()","ランダム復習",nl?`★を取った${nl}レッスンから12問`:"全レッスンから12問",null,"#3B4CCA")}
  </div><button class="btn ghost" onclick="home()">戻る</button>`);
 }

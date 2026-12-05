@@ -145,7 +145,8 @@ await run.RDP;{const R=run.RD;if(!R)ng("読み物（learn/reads.json）が読み
   if(run.cur()){const q=run.cur().q[0];run.pick(q.opts.findIndex(o=>o!==q.a));chk("wrong"+i);run.ask()}playAll("lesson"+i,/レッスン完了/)}
  if(!Object.keys(run.S.srs).length)ng("復習の予定が記録されない");
  const due=run.dueQs().length;if(!due)ng("間違えた問題が今日の復習に入らない");
- run.practice();chk("practice");if(!/弱点の復習/.test(out())||!/ランダム復習/.test(out()))ng("練習の画面に項目が出ない");
+ run.practice();chk("practice");if(!/弱点の復習/.test(out())||!/ランダム復習/.test(out())||!/チェックしたカード/.test(out()))ng("練習の画面に項目が出ない");
+ {const k=run.S.chk;run.S.chk={s1:1};run.practice();if(!/onclick="chkRev\(\)" >/.test(out()))ng("チェックしたカードがあるのに練習から復習できない");run.S.chk=k}
 if(!run.weakQs().length)ng("間違えた問題が弱点に入っていない");
 run.weakRev();playAll("weak review",/レッスン完了|クイズ完了/);if(!/practice\(\)/.test(out()))ng("弱点の復習のあと練習に戻れない");
 run.randRev();playAll("random review",/レッスン完了|クイズ完了/);
