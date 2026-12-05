@@ -368,7 +368,11 @@ const COURSE=[
  {id:"s7",t:"関係を読む",d:"2人のチャートを重ねて、関係を読みます。",units:[
   {id:"s7-syn",t:"シナストリー",ls:["synastry"]},
   {id:"s7-theme",t:"相性のテーマ別の読み方",ls:["syn-theme"]},
-  {id:"s7-comp",t:"コンポジット",ls:["composite"]}]}
+  {id:"s7-comp",t:"コンポジット",ls:["composite"]}]},
+ {id:"s8",t:"統合の地図",d:"インテグラル理論の4象限と発達段階で、チャートを深く読みます。",units:[
+  {id:"s8-intro",t:"インテグラル入門",ls:["ig-map","ig-lines"]},
+  {id:"s8-quad",t:"象限で読む",ls:["ig-quad","ig-astro"]},
+  {id:"s8-stage",t:"段階で読む",ls:["ig-stage"]}]}
 ];
 const LX=id=>L.findIndex(l=>l.id===id);// レッスンの id → L の番号
 // ===== チャート・占い用のデータ =====
@@ -681,7 +685,7 @@ function igUnit(id){
 function igQuiz(id){const u=IG.co.units.find(x=>x.id===id);run(sh(u.qs),-4,"#2A8F88",u.qs.length,"igHome()");if(cur)cur.unit=id}
 
 // ===== 学ぶタブ =====
-const allQs=()=>L.flatMap(l=>l.qs).concat(IG?IG.co.units.flatMap(u=>u.qs):[]);
+const allQs=()=>L.flatMap(l=>l.qs).concat(IG?IG.co.units.filter(u=>!L.some(l=>l.ig===u.id)).flatMap(u=>u.qs):[]);
 function home(){
  idle(home);
  const wk=dueQs().length,dn=L.filter(l=>S.done[l.id]).length;
@@ -701,7 +705,7 @@ const steps=()=>{let n=0;return COURSE.flatMap(sc=>[...sc.units.flatMap(u=>[...u
 const FLAG='<svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21V4"/><path d="M6 4h11l-2.5 4L17 12H6"/></svg>';
 const RVG='<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg>';
 // 復習・チェックポイントの問題：範囲のレッスンの問題を混ぜる（自分のチャートのレッスンは、出生データがあるときだけ）
-const nodeLs=x=>(x.k==="rv"?x.u.ls:x.sc.units.flatMap(u=>u.ls)).map(id=>L[LX(id)]).filter(l=>!l.my||S.me);
+const nodeLs=x=>(x.k==="rv"?x.u.ls:x.sc.units.flatMap(u=>u.ls)).map(id=>L[LX(id)]).filter(l=>(!l.my||S.me)&&l.qs.length);
 // 特別レッスンの問題：自分のチャートの問題のうち、ここまでの道で習ったレッスンの分だけ
 const learnedTo=id=>{const st=steps(),k=st.findIndex(y=>y.id===id);return new Set(st.slice(0,k).filter(y=>y.k==="l").map(y=>y.id))};
 const nodeQs=x=>x.k==="my"?(S.me?myQs(myChart()).filter(q=>learnedTo(x.id).has(q.tp)):[]):nodeLs(x).flatMap(l=>l.qs);
@@ -713,7 +717,7 @@ function nodeIntro(id){
  const what=x.k==="rv"?`ユニット「${x.u.t}」`:`セクション${x.sc.id.slice(1)}「${x.sc.t}」`;
  show(`<div class="card"><h2>${x.k==="cp"&&!op?"飛び級試験":N.t}</h2><p>${what}のレッスンから、${N.n}問が混ざって出ます。${x.k==="cp"?`<br>ミスが${N.hp-1}回までなら合格。${op?"合格すると次のセクションへ進めます。":"<b>合格すると、ここまでのレッスンがすべて開きます。</b>"}`:`<br>このユニットで学んだことを、まとめて確かめましょう。`}</p>
  ${ls.map(l=>`<div class="row"><span>${l.t}</span><span>${S.done[l.id]?"★".repeat(S.done[l.id]):"まだ"}</span></div>`).join("")}</div>
- ${ls.length?`<button class="btn" style="background:${c}" onclick="nodeQuiz('${id}')">${x.k==="cp"&&!op?"飛び級試験を受ける":"始める"}</button>`:`<p>このユニットは、あなたのチャートから問題を作ります。まず出生データを入力しましょう。</p><button class="btn" onclick="entry('me')">出生データを入力する</button>`}<button class="btn ghost" onclick="home()">戻る</button>`);
+ ${ls.length?`<button class="btn" style="background:${c}" onclick="nodeQuiz('${id}')">${x.k==="cp"&&!op?"飛び級試験を受ける":"始める"}</button>`:x.sc.id==="s8"&&!IG?`<p>インテグラル理論の文章を読み込めませんでした。インターネットにつないで開き直してください。</p>`:`<p>このユニットは、あなたのチャートから問題を作ります。まず出生データを入力しましょう。</p><button class="btn" onclick="entry('me')">出生データを入力する</button>`}<button class="btn ghost" onclick="home()">戻る</button>`);
 }
 function myIntro(id){
  const x=findStep(id),n=COURSE.flatMap(sc=>sc.units).indexOf(x.u)+1,qs=nodeQs(x);
@@ -752,6 +756,7 @@ const readFor=id=>{const u=COURSE.flatMap(sc=>sc.units).find(u=>u.ls[0]===id);re
 const readCard=r=>r?`<div class="card read"><small>${r.k}</small><h3>${r.t}</h3><p>${r.b}</p></div>`:"";
 function intro(i){
  idle(()=>intro(i));const l=L[i],rd=readCard(readFor(l.id));
+ if(l.ig&&!IG){show(rd+`<div class="card"><h2>${l.t}</h2><p>インテグラル理論の文章を読み込めませんでした。インターネットにつないで開き直してください。</p></div><button class="btn ghost" onclick="home()">戻る</button>`);return}
  if(l.my&&!S.me){show(rd+`<div class="card"><h2>${l.t}</h2><p>この単元は、あなたのチャートから問題を作ります。まず出生データを入力しましょう。</p></div><button class="btn" onclick="entry('me')">出生データを入力する</button><button class="btn ghost" onclick="home()">戻る</button>`);return}
  show(rd+`<div class="card"><h2>${l.t}</h2><p>まず目を通してから、クイズに挑戦しましょう。</p>${l.cards.map(c=>`<div class="row"><span>${c[0]}</span><span>${c[1]}</span></div>`).join("")}</div><button class="btn" style="background:${l.c}" onclick="start(${i})">クイズを始める</button><button class="btn ghost" onclick="home()">戻る</button>`);
 }
@@ -815,8 +820,8 @@ function done(){
  const st=cur.miss===0?3:cur.miss<=2?2:1;
  S.xp+=cur.xp;
  const g=S.goal||100,b4=todayXP();S.dxp={d,x:b4+cur.xp};const hit=b4<g&&S.dxp.x>=g;
- if(cur.i>=0){const id=L[cur.i].id;S.done[id]=Math.max(S.done[id]||0,st)}
- if(cur.unit)S.igDone[cur.unit]=Math.max(S.igDone[cur.unit]||0,st);
+ if(cur.i>=0){const l=L[cur.i];S.done[l.id]=Math.max(S.done[l.id]||0,st);if(l.ig)S.igDone[l.ig]=Math.max(S.igDone[l.ig]||0,st)}
+ if(cur.unit){S.igDone[cur.unit]=Math.max(S.igDone[cur.unit]||0,st);const l=L.find(l=>l.ig===cur.unit);if(l)S.done[l.id]=Math.max(S.done[l.id]||0,st)}
  if(cur.node)S.done[cur.node]=Math.max(S.done[cur.node]||0,st);
  save();beep(up?"bell":"done");buzz();
  show((up?`<div class="mw">${moonSvg(S.streak,1)}<small>連続 ${S.streak}日目：月がひとつ満ちました</small></div>`:`<i class="shoot" aria-hidden="true"></i>`)+`<div class="res"><div class="stars">${"★".repeat(st)}${"☆".repeat(3-st)}</div><h2>${cur.i===-3?"クイズ完了":cur.i===-4?"単元クリア":cur.i===-5?"ユニットの復習 完了":cur.i===-6?"チェックポイント合格":cur.i===-7?"特別レッスン完了":"レッスン完了"}</h2><p>+${cur.xp} XP ／ ミス ${cur.miss}回<br>連続 ${S.streak}日 ／ 今日 ${S.dxp.x}/${g} XP</p>${hit?`<p class="ghit">今日の目標を達成しました</p>`:""}${cur.back?`<button class="btn" onclick="${cur.back}">戻る</button><button class="btn ghost" onclick="home()">学ぶへ</button>`:`<button class="btn" onclick="home()">ホームへ</button>${cur.node?`<button class="btn ghost" onclick="nodeQuiz('${cur.node}')">もう一度</button>`:""}${cur.i>=0?`<button class="btn ghost" onclick="start(${cur.i})">もう一度</button>${dueQs().length?`<button class="btn ghost" onclick="review()">今日の復習（${dueQs().length}問）</button>`:""}`:""}`}</div>`);
@@ -1664,6 +1669,12 @@ L.push(
    ["中間点はどちらの弧で取る？","","短いほうの弧",["短いほうの弧","長いほうの弧","いつも牡羊座から数える","太陽のある側"],"2つの位置の短いほうの弧のまん中を使います"]]
   .concat(MIDS.map(([a,b])=>{const m=mid(a,b),far=(m+180)%360;return[`${dsg(a)}と${dsg(b)}の中間点は？`,"",dsg(m),[dsg(m),dsg(far),dsg((m+30)%360),dsg((m+330)%360)],`短いほうの弧は${Math.round(Math.min(((b-a)%360+360)%360,((a-b)%360+360)%360))}°。そのまん中は${dsg(m)}（反対側の${dsg(far)}ではない）`]}))}
 );
+
+// ----- セクション8：統合の地図 -----
+// 文章は integral/course.json のはじめてコース（A1〜A5）をそのまま使う（ig＝単元の id）。IG が読めないときは中身が空になる
+const igU=id=>IG&&IG.co.units.find(u=>u.id===id)||{cards:[],qs:[]};
+const igL=(id,t,g,ig)=>({id,t,g,c:"#2A8F88",ig,get cards(){return igU(ig).cards},get qs(){return igU(ig).qs}});
+L.push(igL("ig-map","なぜ「地図」が必要か","◇","A1"),igL("ig-quad","4象限","⊞","A2"),igL("ig-stage","段階（色）","◔","A3"),igL("ig-lines","ライン・ステート・タイプ","≡","A4"),igL("ig-astro","ホロスコープとつなげる","⊕","A5"));
 
 // ===== 起動 =====
 setCalm();skyBg();matchMedia("(prefers-reduced-motion: reduce)").addEventListener?.("change",setCalm);

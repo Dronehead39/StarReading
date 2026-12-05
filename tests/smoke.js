@@ -116,6 +116,14 @@ for(const x of run.steps().filter(x=>x.k!=="l")){run.nodeIntro(x.id);chk("node "
  // インテグラル理論コース：レベル判定 → 単元 → クイズ
  run.igSet(null);run.igHome();chk("ig placement");for(let i=1;i<=3;i++){run.igPlace(i,i===3?2:1);chk("ig place"+i)}
  if(run.S.igc!=="B")ng("レベル判定で2問正解なのに中級にならない");
+ // セクション8：インテグラルの単元をレッスンとして使う。★は道とインテグラルコースで共有し、復習の問題は重ならない
+ {const Lr=run.L(),il=Lr.filter(l=>l.ig);if(il.length!==5)ng("インテグラルのレッスンが5つでない",il.length);
+  for(const l of il)if(!l.qs.length||!l.cards.length)ng("インテグラルのレッスンが空",l.id);
+  const ks=run.allQs().map(q=>q[0]+q[1]+q[2]);if(new Set(ks).size!==ks.length)ng("復習の問題が重なっている",ks.length-new Set(ks).size);
+  const keep={d:run.S.done,i:run.S.igDone};run.S.done={};run.S.igDone={};
+  run.start(Lr.indexOf(il[0]));playAll("ig lesson",/レッスン完了/);if(!run.S.igDone[il[0].ig])ng("道で終えても、インテグラルコースに★が付かない");
+  run.igQuiz(il[1].ig);playAll("ig unit",/単元クリア/);if(!run.S.done[il[1].id])ng("インテグラルコースで終えても、道に★が付かない");
+  run.S.done=keep.d;run.S.igDone=keep.i}
  for(const u of run.IG.co.units){pool(u.qs,"unit "+u.id);run.igUnit(u.id);chk("unit "+u.id);run.igQuiz(u.id);playAll("unit quiz "+u.id,/単元クリア/);if(!run.S.igDone[u.id])ng("単元の★が記録されない",u.id)}
  for(const c of ["A","B"]){run.igSet(c);chk("ig home "+c)}
  pool(run.allQs(),"allQs");
