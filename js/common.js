@@ -97,6 +97,8 @@ function ptap(el,k){beep("p"+k);haptic("tap");if(!fxLv())return;el.classList.rem
 //  ・Android など navigator.vibrate がある端末は、その長さ・パターンで
 //  ・iPhone の Safari は navigator.vibrate が無いので、スイッチ型チェックボックス（iOS 18 以降）を押したときの軽い振動を使う
 let HAP=null;
+// アプリ版（Capacitor で包んだ iOS アプリ）かどうか。アプリ版では「ホーム画面に追加」の案内と、更新のための再読み込みをしない
+const isNative=()=>{try{return!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())}catch(e){return false}};
 const capH=()=>{try{return window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.Haptics||null}catch(e){return null}};
 // この端末で使える振動の方法："native"（アプリ版）／"vibrate"（Android など）／"ios"（iPhone の Safari）／""（使えない）
 const vibKind=()=>capH()?"native":typeof navigator.vibrate==="function"?"vibrate":/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>0?"ios":"";
@@ -190,7 +192,7 @@ function setupGear(){
 const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 const standalone=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
 let hint=false;
-try{if(iOS&&!standalone&&!localStorage.getItem("hoshi-a2hs")){hint=true;localStorage.setItem("hoshi-a2hs","1")}}catch(e){}
+try{if(iOS&&!standalone&&!isNative()&&!localStorage.getItem("hoshi-a2hs")){hint=true;localStorage.setItem("hoshi-a2hs","1")}}catch(e){}
 function hideHint(){hint=false;home()}
 const SHARE=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="共有ボタン"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M7 10H5v11h14V10h-2"/></svg>`;
 

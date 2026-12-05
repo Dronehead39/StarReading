@@ -46,6 +46,12 @@ for(const{f,code}of src)if(/import\(\s*["'`]\.{0,2}\/?(?!http)[\w.]/.test(code))
   if(/(?:src|href|url\()\s*=?\s*["']?(?:https?:)?\/\/|fetch\(\s*["'`]https?:|import\(\s*["'`]https?:/.test(t))ng(f,"に外部の URL がある（アプリは外部に通信しない）")}
  const css=fs.readFileSync(path.join(root,"css/app.css"),"utf8");for(const m of css.matchAll(/url\("\.\.\/(fonts\/[^"]+)"\)/g)){if(!fs.existsSync(path.join(root,m[1])))ng("フォントのファイルがない",m[1]);if(!fs.readFileSync(path.join(root,"sw.js"),"utf8").includes("./"+m[1]))ng("sw.js の CORE にフォントがない",m[1])}
  if(!/Zen Maru Gothic/.test(css)||!/@font-face/.test(css))ng("フォントの @font-face がない");if(!fs.existsSync(path.join(root,"fonts/OFL.txt")))ng("フォントのライセンス文 fonts/OFL.txt がない")}
+// アプリ版（Capacitor）：「ホーム画面に追加」の案内も、更新のための再読み込みも出さない
+{const C={isNativePlatform:()=>true};global.Capacitor=C;global.window={Capacitor:C};const keepL=global.location;global.location={protocol:"https:"};
+ const cl=[];const kd=global.document.addEventListener;global.document.addEventListener=(t)=>cl.push(t);delete store["hoshi-a2hs"];
+ const m=make();m.home();if(/ホーム画面に追加/.test(out()))ng("アプリ版なのに「ホーム画面に追加」の案内が出る");if(cl.includes("visibilitychange"))ng("アプリ版なのに更新チェック（再読み込み）をしている");
+ global.document.addEventListener=kd;global.location=keepL;delete global.Capacitor;delete global.window;
+ delete store["hoshi-a2hs"];const w=make();w.home();if(!/ホーム画面に追加/.test(out()))ng("Web 版の iPhone で「ホーム画面に追加」の案内が出ない");delete store.hoshi2;delete store["hoshi-a2hs"]}
 // 保存形式の移行テスト：v1（★をレッスンの並び順で保存）のデータを入れて起動し、id で同じレッスンに★が付くか確かめる
 {const V1={done:{0:3,5:2,7:1,9:1},weak:{"この記号の星座は？♈牡羊座":2},srs:{"x":{b:2,d:1}},xp:50,streak:3,last:"",me:{n:"移行",d:"1990-05-12",t:"",p:12}};
  const T1=["星座の記号","4エレメント","3モダリティ","対向星座","支配星","10天体","12ハウス","アスペクト","ホロスコープ用語","自分のホロスコープを読む","相性（シナストリー）"];// v1 の並び

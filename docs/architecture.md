@@ -133,6 +133,7 @@ A bottom tab bar has three parts.
   - `lib/astronomy.browser.min.js` is precached. three.js is cached the first time the 3D view opens.
 - `icons/`: full-bleed PNGs at 180, 192, and 512, with the artwork inside the maskable safe zone.
 - **Updates:** iOS often resumes a home-screen app instead of relaunching it. So `latest()` refetches `./`, `lib/astronomy.browser.min.js`, `css/app.css`, every `js/*.js`, and the five JSON files with `cache: "no-store"` when the page loads and on each `visibilitychange` to visible. If anything changed, the page calls `location.reload()`, but only when `cur` is null (no quiz running) and `editing` is false (the birth-data form or the placement quiz is not open).
+- **Native app:** `isNative()` is true inside the Capacitor app. There the install hint, the service worker and the `latest()` reload are all skipped (updates come from the App Store).
 - **Install hint:** on iOS outside standalone mode, `home()` shows a one-time "共有ボタン→ホーム画面に追加" card. The `localStorage` key `"hoshi-a2hs"` records that it was shown.
 
 ## Tests in detail
