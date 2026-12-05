@@ -6,7 +6,8 @@ const{html,js,src}=require("./load.js")(file);
 const els={};const el=id=>els[id]||(els[id]={value:"",checked:false,textContent:"",dataset:{},classList:{add(){}},focus(){},style:{},innerHTML:""});
 const store={};
 const FX=[];// 画面に足された演出の要素（class 名）
-global.document={body:{insertAdjacentHTML(){},appendChild:e=>FX.push(e.className)},createElement:()=>({style:{},setAttribute(){},remove(){},classList:{add(){},remove(){}}}),getElementById:id=>id==="app"?APP:el(id),documentElement:{dataset:{}},addEventListener(){},querySelectorAll:()=>[0,1,2,3].map(()=>({classList:{add(){},remove(){}},click(){}})),querySelector:()=>({style:{},focus(){},textContent:""}),visibilityState:"visible"};
+const INS=[];// body に足した HTML
+global.document={body:{insertAdjacentHTML:(w,h)=>INS.push(h),appendChild:e=>FX.push(e.className)},createElement:()=>({style:{},setAttribute(){},remove(){},classList:{add(){},remove(){}}}),getElementById:id=>id==="app"?APP:el(id),documentElement:{dataset:{}},addEventListener(){},querySelectorAll:()=>[0,1,2,3].map(()=>({classList:{add(){},remove(){}},click(){}})),querySelector:()=>({style:{},focus(){},textContent:""}),visibilityState:"visible"};
 const APP={innerHTML:""};global.localStorage={getItem:k=>store[k]??null,setItem:(k,v)=>store[k]=v};
 global.navigator={userAgent:"iPhone",platform:"",maxTouchPoints:5};global.matchMedia=()=>({matches:false});global.scrollTo=(x,y)=>{global.LASTSCROLL=y};global.addEventListener=()=>{};global.location={protocol:"file:"};
 global.Astronomy=require(path.join(root,"lib/astronomy.browser.min.js"));
@@ -100,6 +101,8 @@ await run.RDP;{const R=run.RD;if(!R)ng("読み物（learn/reads.json）が読み
   if(!FX.some(c=>/cft/.test(c))||!FX.some(c=>/shoot/.test(c)))ng("はなやかでレッスンを終えても、流れ星・星くずが出ない");if(!FX.some(c=>/aur/.test(c)))ng("ユニットを終えてもオーロラが出ない");
   FX.length=0;run.S.fx=0;run.start(0);playAll("fx calm",/レッスン完了/);if(FX.length)ng("しずかなのに演出が出る",FX.join());
   run.S.fx=2;run.home();if(!/演出：/.test(out())||!/はなやか/.test(out()))ng("演出の強さの設定がない");run.S.done=keep}
+ // 背景の星：奥・中・手前の3層（スクロールで速さが違う）
+ {const sk=INS.find(h=>/id="sky"/.test(h));if(!sk)ng("背景の星がない");else if((sk.match(/class="skl"/g)||[]).length!==3)ng("背景の星が3層になっていない")}
  run.home();chk("home-empty");run.chartV();chk("chart-empty");run.fort();chk("fort-empty");
  for(const me of people){run.S.me=me;run.S.people=people.filter(p=>p!==me);
   for(const lv of [0,1,2]){run.setLv(lv);run.chartV();chk(me.n+" chart lv"+lv);run.S.minor=!run.S.minor;run.chartV();chk(me.n+" chart minor lv"+lv);

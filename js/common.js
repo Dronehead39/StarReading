@@ -111,10 +111,17 @@ function moonSvg(n,anim){
  return`<svg class="moon" viewBox="0 0 60 60" aria-label="月の満ち欠け"><circle cx="30" cy="30" r="20" fill="#2A2550"/><path fill="#FFF3C4" d="${d(b)}">${anim&&!calm()?`<animate attributeName="d" from="${d(a)}" to="${d(b)}" dur=".4s" begin="indefinite"/>`:""}</path></svg>`;
 }
 // 背景：星のゆっくりしたまたたき。はなやかでは、ときどき遠くを流れ星が横切る（画面が見えていないときは出さない）
+// 星は奥・中・手前の3層。ばらばらのタイミング・速さ・明るさでまたたき、スクロールすると手前の層ほど速く上へ流れて、奥行きが出る。
+// 各層は画面2枚分の高さで、上半分と下半分に同じ星を並べておき、ずらす量を画面1枚分で折り返す（つなぎ目が見えない）
+const SKYL=[[18,7,.04,.12,.4],[12,9,.1,.18,.6],[7,12,.2,.25,.8]];// [星の数, 大きさpx, スクロールの速さ, 最小の明るさ, 最大の明るさ]
 function skyBg(){
  if(document.getElementById("sky"))return;
- let h="";for(let i=0;i<22;i++)h+=`<i style="left:${(i*47%100)}%;top:${(i*29%100)}%;animation-delay:${(i*0.7%6).toFixed(1)}s;animation-duration:${4+i%4}s;color:${PASTEL[i%4]}">✦</i>`;
+ let sd=3;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+ const h=SKYL.map(([n,sz,,o0,o1],j)=>`<div class="skl" data-k="${j}">`+[...Array(n)].map((_,i)=>{const x=(rnd()*100).toFixed(1),y=rnd()*50,st=`left:${x}%;font-size:${(sz*(.7+rnd()*.6)).toFixed(1)}px;color:${PASTEL[(i+j)%4]};--o0:${o0};--o1:${(o0+(o1-o0)*(.5+rnd()*.5)).toFixed(2)};animation-delay:-${(rnd()*8).toFixed(1)}s;animation-duration:${(3+rnd()*5).toFixed(1)}s`;
+  return`<i style="top:${y.toFixed(1)}%;${st}">✦</i><i style="top:${(y+50).toFixed(1)}%;${st}">✦</i>`}).join("")+`</div>`).join("");
  document.body.insertAdjacentHTML("afterbegin",`<div id="sky" aria-hidden="true">${h}</div>`);
+ let tk=false;const par=()=>{tk=false;const L=document.querySelectorAll("#sky .skl"),H=innerHeight||800,y=calm()?0:sy();L.forEach((e,j)=>{e.style.transform=`translate3d(0,${-((y*SKYL[j][2])%H)}px,0)`})};
+ addEventListener("scroll",()=>{if(!tk){tk=true;requestAnimationFrame(par)}},{passive:true});
  setInterval(()=>{if(fxLv()<2||document.visibilityState!=="visible"||Math.random()<.4)return;const k=document.getElementById("sky"),m=document.createElement("b");m.className="met";m.style.cssText=`top:${(Math.random()*45).toFixed(0)}%;left:${(30+Math.random()*60).toFixed(0)}%`;k.appendChild(m);setTimeout(()=>m.remove(),1700)},6000);
 }
 // ----- 1日の目標XPと連続日数 -----
