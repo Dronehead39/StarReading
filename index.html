@@ -1340,7 +1340,7 @@ if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWork
 // 更新チェック：iPhone はアプリを裏で待たせておくので、画面に戻るたびにサーバーの index.html と見比べる。
 // 中身が変わっていて、クイズ中・入力中でなければ読み込み直して新しい版にする。
 let base=null;
-const latest=()=>Promise.all(["./","integral/planet_quadrant.json","integral/aspect_quadrant.json","integral/planet_stage.json","integral/course.json"].map(u=>fetch(u,{cache:"no-store"}).then(r=>r.ok?r.text():""))).then(a=>a.join("\n")).catch(()=>null);
+const latest=()=>Promise.all(["./","lib/astronomy.browser.min.js","integral/planet_quadrant.json","integral/aspect_quadrant.json","integral/planet_stage.json","integral/course.json"].map(u=>fetch(u,{cache:"no-store"}).then(r=>r.ok?r.text():""))).then(a=>a.join("\n")).catch(()=>null);
 if(location.protocol.startsWith("http")){
  latest().then(t=>{base=t});
  document.addEventListener("visibilitychange",()=>{
