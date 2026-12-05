@@ -80,7 +80,9 @@ A bottom tab bar has three parts:
 
 **Lesson data → questions:**
 - **Raw tables:** `SG` (signs: `[glyph, name, element, modality, ruler, keyword]`), `PL`, `HS`, `AS` (order ☌⚹□△☍ matches `DEG`/`ORB`/`HK`; minor aspects are in `MINA`), and `TM`.
-- **Lessons:** `L` derives the lessons from these tables. `L[9]` (自分のチャートを読む) builds its cards and questions from `myQs` through getters. `UNITS` sets the display order and the unit headings. The order of `L` itself must never change, because `S.done` is keyed by array index.
+- **Lessons:** `L` derives the lessons from these tables. Every lesson has a stable `id`. The `my-chart` lesson builds its cards and questions from `myQs` through getters.
+- **Course structure:** `COURSE` is a separate table of sections → units → lesson ids, and it decides what is learned in which order. `LX(id)` maps an id to its index in `L`. The smoke test checks that every lesson appears in `COURSE` exactly once.
+- **Progress keys:** `S.done` is keyed by lesson id (save format `S.v=2`). `migrate()` converts v1 data, which was keyed by array index, using the old order in `LID1`. Never change an existing lesson id.
 - **Question tuple:** `[prompt, bigGlyph, answer, pool, explanation, noWeak]`. `mk()` builds 4 options (the answer plus 3 distinct distractors). Answers are compared as strings, so the answer must be in its pool. The explanation is shown as なぜ？.
 - **Runtime questions:** fortune, era, and compatibility questions set `noWeak=1`. `allQs()` = lessons (including `myQs`) + integral course units.
 - **Spaced repetition:** `srs(q, ok)` stores `S.srs[key] = {b: box, d: dueDay}` with intervals `SRI` = 1/3/7/14/30/60 days. `dueQs()` (weak items plus items that are due) feeds `review()`.

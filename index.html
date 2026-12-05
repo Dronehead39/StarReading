@@ -305,8 +305,29 @@ const L=[
   ["相性の緊張のアスペクトの受け止め方は？","","成長の課題として活かす",["成長の課題として活かす","相性が悪い証拠","すぐに離れるべきサイン","気にしなくてよい"],"緊張は刺激と成長のきっかけ。どう活かすかが大切"]]}
 ];
 
-// 表示の順番（単元）。進捗（S.done）はレッスンの id で保存するので、L の並びを変えても★はずれない
-const UNITS=[["天体",[5]],["星座",[0,1,2,3,4]],["ハウス",[6,8]],["アスペクト",[7]],["自分のチャートを読む",[9]],["相性",[10]]];
+// ===== コースの構造：セクション → ユニット → レッスン（TASK.md 13章）=====
+// ここは「どの順番で何を学ぶか」だけの表。レッスンの中身（カード・問題）は上の L にあり、id でつなぐ。
+// 進捗（S.done）はレッスンの id で保存するので、ここで並べ替えても★はずれない。
+const COURSE=[
+ {id:"s1",t:"星のアルファベット",d:"10の天体と12の星座。占星術の文字を覚えます。",units:[
+  {id:"s1-planet",t:"10天体",ls:["planet"]},
+  {id:"s1-sign",t:"12星座",ls:["sign-glyph"]}]},
+ {id:"s2",t:"星座の文法",d:"エレメント・クオリティ・支配星・向かい合う星座。星座どうしの関係を学びます。",units:[
+  {id:"s2-element",t:"エレメント",ls:["element"]},
+  {id:"s2-modality",t:"クオリティ",ls:["modality"]},
+  {id:"s2-ruler",t:"支配星",ls:["ruler"]},
+  {id:"s2-pair",t:"向かい合う星座",ls:["opposite"]}]},
+ {id:"s3",t:"人生の12の部屋",d:"ハウスと、ASC・MC。星が「人生のどの場面」に表れるかを学びます。",units:[
+  {id:"s3-house",t:"12ハウス",ls:["house"]},
+  {id:"s3-angle",t:"ASCとMC",ls:["term"]}]},
+ {id:"s4",t:"天体どうしの会話",d:"アスペクト（天体どうしの角度）を学びます。",units:[
+  {id:"s4-aspect",t:"メジャーアスペクト",ls:["aspect"]}]},
+ {id:"s5",t:"文章にして読む",d:"学んだことを組み合わせて、チャートを文章で読みます。",units:[
+  {id:"s5-my",t:"自分のチャートを読む",ls:["my-chart"]}]},
+ {id:"s7",t:"関係を読む",d:"2人のチャートを重ねて、関係を読みます。",units:[
+  {id:"s7-syn",t:"シナストリー",ls:["synastry"]}]}
+];
+const LX=id=>L.findIndex(l=>l.id===id);// レッスンの id → L の番号
 // ===== チャート・占い用のデータ =====
 const EL4=["火","地","風","水"],HN=HS.map((_,j)=>"第"+(j+1)+"ハウス"),ASN=AS.map(x=>x[1]);
 const BN=["太陽","月","水星","金星","火星","木星","土星","天王星","海王星","冥王星","ノースノード","ASC","MC"];
@@ -610,7 +631,7 @@ function home(){
  show(`<header><div><b>星読みレッスン</b><small>${dn}/${L.length} レッスン完了</small></div><div class="stats"><span>連続 ${S.streak}日</span><span>${S.xp} XP</span></div></header>
  ${hint?`<div class="card hint" role="note"><h2>ホーム画面に追加しよう</h2><p>アプリのように全画面で使えます。</p><ol><li>画面下（または上）の ${SHARE} 共有ボタンを押す</li><li>「ホーム画面に追加」を選ぶ</li><li>右上の「追加」を押す</li></ol><button class="btn" onclick="hideHint()">わかった</button></div>`:""}
  <div class="tools"><button class="tool wide ig" onclick="igHome()">インテグラル理論コース<small>4象限と発達段階で、自分の星を深く読む</small></button><button class="tool" onclick="kigo(0)">記号のなりたち<small>○☾＋で読み解く</small></button><button class="tool" onclick="cards()">記号カード<small>めくって覚える</small></button>${S.me?`<button class="tool wide" onclick="myQuiz()">マイチャートで学ぶ<small>自分の星の配置をクイズで覚えよう</small></button>`:`<button class="tool wide" onclick="chartV()">自分のチャートを作る<small>生まれた日の星の配置から学べます</small></button>`}<button class="tool" onclick="review()" ${wk?"":"disabled"}>今日の復習<small>${wk?wk+"問（間違えた問題と、復習の日が来た問題）":"解いた問題が、間隔をあけてここに戻ってきます"}</small></button><button class="tool" onclick="mix()">総合チャレンジ<small>全レッスンから12問</small></button></div>
- <div class="path">${(()=>{let n=0;return UNITS.map(([u,ix],ui)=>`<h3 class="unit">単元${ui+1}　${u}</h3>`+ix.map(i=>{const l=L[i];return`<button class="node" style="--c:${l.c};transform:translateX(${off[n++%7]}px)" onclick="intro(${i})"><span class="g">${l.g}</span><span class="n">${l.t}</span>${S.done[l.id]?`<i aria-label="星${S.done[l.id]}">${"★".repeat(S.done[l.id])}${"☆".repeat(3-S.done[l.id])}</i>`:""}</button>`}).join("")).join("")})()}</div>
+ <div class="path">${(()=>{let n=0,ui=0;return COURSE.map(sc=>sc.units.map(u=>`<h3 class="unit">単元${++ui}　${u.t}</h3>`+u.ls.map(id=>{const i=LX(id),l=L[i];return`<button class="node" style="--c:${l.c};transform:translateX(${off[n++%7]}px)" onclick="intro(${i})"><span class="g">${l.g}</span><span class="n">${l.t}</span>${S.done[l.id]?`<i aria-label="星${S.done[l.id]}">${"★".repeat(S.done[l.id])}${"☆".repeat(3-S.done[l.id])}</i>`:""}</button>`}).join("")).join("")).join("")})()}</div>
  <div class="set"><button onclick="tgSnd()">効果音・振動：${S.snd?"オン":"オフ"}</button><button onclick="tgMot()">動き：${calm()?(S.mot===false?"減らす":"減らす（端末の設定）"):"ふつう"}</button><button onclick="theme()">表示を切り替え</button><button id="rs" onclick="reset()">進捗をリセット</button></div>`+tabs(0));
 }
 function theme(){const n=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=n;S.theme=n;save()}
