@@ -13,7 +13,7 @@ global.navigator={userAgent:"iPhone",platform:"",maxTouchPoints:5};global.matchM
 global.Astronomy=require(path.join(root,"lib/astronomy.browser.min.js"));
 // fetch はディスク上のファイルを返す（integral/*.json の読み込み用）
 global.fetch=u=>{try{const t=fs.readFileSync(path.join(root,u),"utf8");return Promise.resolve({ok:true,json:()=>Promise.resolve(JSON.parse(t)),text:()=>Promise.resolve(t)})}catch(e){return Promise.resolve({ok:false})}};
-const make=()=>new Function(js+`;return{get S(){return S},set S(v){S=v},get IG(){return IG},IGP,home,chartV,fort,compat,compatR,entry,saveP,kigo,cards,flip,fcNext,glyphQuiz,myQs,myChart,myQuizGo,starSky,moonGo,haptic,sparkle,celebrate,aurora,setLv,setQd,setIgp,sky3d,set3d,info3,V3,setEp,eraData,intro,start,dueQs,L:()=>L,migrate,COURSE:()=>COURSE,lockMsg,steps,nodeIntro,nodeQuiz,setGoal,todayXP,streakNow,practice,weakRev,randRev,weakQs,RDP,get RD(){return RD},igHome,igPlace,igUnit,igQuiz,igSet,run,pick,ask,cur:()=>cur,FQ:()=>FQ,fq,fq2,myQuiz,review,allQs,chart,explain,rDay,rWeek,rMonth,rYear,fail}`)();
+const make=()=>new Function(js+`;return{get S(){return S},set S(v){S=v},get IG(){return IG},IGP,home,chartV,fort,compat,compatR,entry,saveP,kigo,cards,flip,fcNext,glyphQuiz,myQs,myChart,myQuizGo,openSet,closeSet,setSnd,setTheme,setFx,starSky,moonGo,haptic,sparkle,celebrate,aurora,setLv,setQd,setIgp,sky3d,set3d,info3,V3,setEp,eraData,intro,start,dueQs,L:()=>L,migrate,COURSE:()=>COURSE,lockMsg,steps,nodeIntro,nodeQuiz,setGoal,todayXP,streakNow,practice,weakRev,randRev,weakQs,RDP,get RD(){return RD},igHome,igPlace,igUnit,igQuiz,igSet,run,pick,ask,cur:()=>cur,FQ:()=>FQ,fq,fq2,myQuiz,review,allQs,chart,explain,rDay,rWeek,rMonth,rYear,fail}`)();
 
 const out=()=>APP.innerHTML;const bad=h=>/undefined|NaN|\[object|\{[AB]\}/.test(h)?h.match(/.{0,60}(undefined|NaN|\[object|\{[AB]\}).{0,40}/)[0]:null;
 // onclick="名前(...)" の名前が、ボタンや document に元からある名前（form など）と同じだと、
@@ -93,24 +93,29 @@ await run.RDP;{const R=run.RD;if(!R)ng("読み物（learn/reads.json）が読み
  // 効果音と振動は別々の設定。古い「効果音・振動：オフ」は振動もオフで引き継ぐ。Android はパターンで区別
  {store.hoshi2=JSON.stringify({snd:false,mot:false});const m=make();if(m.S.vib!==false)ng("古い設定の振動オフが引き継がれない");if(m.S.fx!==0)ng("古い「動き：減らす」が しずか に引き継がれない");delete store.hoshi2;
   const vlog=[];global.navigator.vibrate=p=>vlog.push(JSON.stringify(p));run.haptic("tap");run.haptic("complete");if(vlog.join()!=='30,[80,60,80,60,120]')ng("Android の振動パターン",vlog.join());
-  run.home();if(!/振動：オン/.test(out())||!/振動をテスト/.test(out()))ng("振動の設定・テストボタンがない");delete global.navigator.vibrate;
-  run.S.snd=false;run.home();if(!/効果音：オフ/.test(out())||!/振動：オン/.test(out()))ng("効果音と振動が別々に切り替わらない");run.S.snd=true}
+  const P=()=>(run.openSet(),el("setp").innerHTML),on=(lab,t)=>new RegExp(lab+'[\\s\\S]*?class="on" aria-pressed="true"[^>]*>'+t).test(P());if(!on("振動","オン")||!/振動をテスト/.test(P()))ng("振動の設定・テストボタンがない");delete global.navigator.vibrate;
+  run.setSnd(false);if(!on("効果音","オフ")||!on("振動","オン"))ng("効果音と振動が別々に切り替わらない");run.S.snd=true}
  // 演出の強さ：はなやかでレッスンを終えると流れ星と星くず。ユニットを終えるとオーロラ。しずかでは何も出さない
  {const keep=run.S.done;run.S.done={};run.S.fx=2;FX.length=0;const u=run.COURSE()[0].units[0];u.ls.slice(0,-1).forEach(id=>run.S.done[id]=1);
   run.start(run.L().findIndex(l=>l.id===u.ls[u.ls.length-1]));playAll("fx lesson",/レッスン完了/);
   if(!FX.some(c=>/cft/.test(c))||!FX.some(c=>/shoot/.test(c)))ng("はなやかでレッスンを終えても、流れ星・星くずが出ない");if(!FX.some(c=>/aur/.test(c)))ng("ユニットを終えてもオーロラが出ない");
   FX.length=0;run.S.fx=0;run.start(0);playAll("fx calm",/レッスン完了/);if(FX.length)ng("しずかなのに演出が出る",FX.join());
-  run.S.fx=2;run.home();if(!/演出：/.test(out())||!/はなやか/.test(out()))ng("演出の強さの設定がない");run.S.done=keep}
+  run.S.fx=2;run.openSet();if(!/演出/.test(el("setp").innerHTML)||!/はなやか/.test(el("setp").innerHTML))ng("演出の強さの設定がない");run.S.done=keep}
  // 背景の星：奥・中・手前の3層（スクロールで速さが違う）
  {const gi=document.getElementById;document.getElementById=id=>id==="sky"?null:gi(id);INS.length=0;const si=global.setInterval;global.setInterval=()=>0;make();global.setInterval=si;document.getElementById=gi;const sk=INS.find(h=>/id="sky"/.test(h));if(!sk)ng("背景の星がない");else if((sk.match(/class="skl"/g)||[]).length!==3)ng("背景の星が3層になっていない")}
  // 端末の「視差効果を減らす」がオンなら、設定が はなやか でも しずか（演出を出さない）
  {const mm=global.matchMedia;global.matchMedia=q=>({matches:/reduce/.test(q)});run.S.fx=2;FX.length=0;run.sparkle({getBoundingClientRect:()=>({left:0,top:0,width:10,height:10})},3);run.celebrate();run.aurora("a","b");
-  if(FX.length)ng("視差効果を減らす設定なのに演出が出る",FX.join());run.home();if(!/しずかになっています/.test(out()))ng("端末の設定で しずか になっていることが表示されない");global.matchMedia=mm;
+  if(FX.length)ng("視差効果を減らす設定なのに演出が出る",FX.join());run.openSet();if(!/しずかになっています/.test(el("setp").innerHTML))ng("端末の設定で しずか になっていることが表示されない");global.matchMedia=mm;
   run.sparkle({getBoundingClientRect:()=>({left:0,top:0,width:10,height:10})},3);if(!FX.length)ng("はなやかなのに正解の星が出ない");FX.length=0}
  {const css=fs.readFileSync(path.join(root,"css/app.css"),"utf8");if(!/\[data-calm="1"\] \*[^{]*\{animation:none!important;transition:none!important/.test(css))ng("しずかのとき、すべてのアニメーションを止める CSS がない")}
  // トップの今日の月：月齢・月の星座・次の新月と満月。タップで月齢周期（出生データがなければ月の満ち欠けのレッスン）
  {run.home();const o=out();if(!/月齢 \d+\.\d/.test(o)||!/次の新月 \d+月\d+日 \d\d:\d\d/.test(o)||!/満月 \d+月\d+日/.test(o)||!/月は.+にいます/.test(o))ng("トップに今日の月が出ない");
   const keep=run.S.me;run.S.me=null;run.moonGo();if(!/月の満ち欠け/.test(out()))ng("出生データがないとき、月の満ち欠けのレッスンへ行かない");run.S.me=people[0];run.moonGo();if(!/月齢周期/.test(out()))ng("今日の月から月齢周期へ行かない");run.S.me=keep;run.S.fp="d"}
+ // 設定パネル：クイズ中に開いて切り替えても、クイズの画面はそのまま。テーマは 自動／ライト／ダーク
+ {run.start(0);const q=out();run.openSet();chk("panel");run.setFx(1);run.setTheme("light");if(document.documentElement.dataset.theme!=="light")ng("テーマをライトにできない");
+  run.setTheme("");if("theme" in document.documentElement.dataset)ng("テーマを自動に戻せない");if(run.S.theme!=="")ng("テーマの自動が保存されない");
+  if(out()!==q||!run.cur())ng("設定を切り替えると、クイズの画面が変わってしまう");if(!/自動/.test(el("setp").innerHTML))ng("テーマの3択がない");run.closeSet();run.setFx(2);
+  for(const f of ["home","chartV","fort","practice","starSky"]){run[f]&&run[f]()}}
  run.home();chk("home-empty");run.chartV();chk("chart-empty");run.fort();chk("fort-empty");
  for(const me of people){run.S.me=me;run.S.people=people.filter(p=>p!==me);
   for(const lv of [0,1,2]){run.setLv(lv);run.chartV();chk(me.n+" chart lv"+lv);run.S.minor=!run.S.minor;run.chartV();chk(me.n+" chart minor lv"+lv);

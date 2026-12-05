@@ -48,9 +48,8 @@ function beep(n){
 const calm=()=>S.fx===0||matchMedia("(prefers-reduced-motion: reduce)").matches;
 const fxLv=()=>calm()?0:S.fx===1?1:2;
 function setCalm(){const d=document.documentElement.dataset;d.calm=calm()?"1":"";d.fx=String(fxLv())}
-function setFx(n){S.fx=n;save();setCalm();redo()}
+function setFx(n){S.fx=n;save();setCalm();setPanel()}
 const FXN=["しずか","ふつう","はなやか"];
-const fxSel=()=>`<span class="fxs" role="group" aria-label="演出の強さ">演出：${FXN.map((t,n)=>`<button class="${(S.fx??2)===n?"on":""}" aria-pressed="${(S.fx??2)===n}" onclick="setFx(${n})">${t}</button>`).join("")}</span>${matchMedia("(prefers-reduced-motion: reduce)").matches?`<small class="fxn">端末の「視差効果を減らす」がオンなので、しずかになっています</small>`:""}`;
 const PASTEL=["#B9A7F2","#8FE0C4","#F7B3CB","#9CD3F5"];
 // 粒は画面に一度に出しすぎない（iPhone で重くならないように上限を決める）
 const fxAdd=(cls,css,txt,ms)=>{if(document.querySelectorAll(".fxp").length>90)return null;const s=document.createElement("i");s.className="fxp "+cls;s.setAttribute("aria-hidden","true");s.style.cssText=css;if(txt)s.innerHTML=txt;document.body.appendChild(s);setTimeout(()=>s.remove(),ms);return s};
@@ -98,7 +97,7 @@ function haptic(kind,force){
   const[n,gap]=IOSN[kind]||[1,0];HAP.click();for(let i=1;i<n;i++)setTimeout(()=>{try{HAP.click()}catch(e){}},i*gap);
  }catch(e){}
 }
-function tgVib(){S.vib=!S.vib;save();if(S.vib)haptic("success");redo()}
+function tgVib(){S.vib=!S.vib;save();if(S.vib)haptic("success");setPanel()}
 // 「振動をテスト」：完了のパターンで鳴らし、鳴らないときに考えられる理由を出す
 function vibTest(){
  const v=vibKind();haptic("complete",true);
@@ -142,7 +141,29 @@ function goalCard(){
  <small class="gmsg">${ok?"今日の目標を達成しました":`あと およそ${Math.max(.5,Math.ceil((g-x)/80*2)/2)}レッスン`}</small>
  <div class="gsel" role="group" aria-label="1日の目標">${GOALS.map(([v,n,d])=>`<button class="${v===g?"on":""}" aria-pressed="${v===g}" onclick="setGoal(${v})">${n}<small>${d}</small></button>`).join("")}</div></div>`;
 }
-function tgSnd(){S.snd=!S.snd;save();if(S.snd)beep("ok");redo()}
+function tgSnd(){S.snd=!S.snd;save();if(S.snd)beep("ok");setPanel()}
+// ===== 設定パネル：画面の右上の歯車から、どの画面でも開ける。中身を切り替えても、いまの画面（クイズ中でも）とスクロール位置はそのまま =====
+// テーマ S.theme：""＝自動（端末に合わせる）／"light"／"dark"
+function setTheme(t){S.theme=t;save();if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;setPanel()}
+const pseg=(lab,opts,on,fn)=>`<div class="prow"><span>${lab}</span><div class="seg pseg" role="group" aria-label="${lab}">${opts.map(([k,t])=>`<button class="${k===on?"on":""}" aria-pressed="${k===on}" onclick="${fn}(${JSON.stringify(k).replace(/"/g,"'")})">${t}</button>`).join("")}</div></div>`;
+const panelHTML=()=>{const vk=vibKind(),os=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ return`<div class="pbox" role="dialog" aria-modal="true" aria-label="設定"><div class="phead"><b>設定</b><button class="pclose" onclick="closeSet()" aria-label="閉じる">×</button></div>
+ ${pseg("効果音",[[true,"オン"],[false,"オフ"]],!!S.snd,"setSnd")}
+ ${vk?pseg("振動",[[true,"オン"],[false,"オフ"]],!!S.vib,"setVib")+`<button class="btn ghost ptest" onclick="vibTest()">振動をテスト</button>`:`<div class="prow"><span>振動</span><small>この端末では振動を使えません</small></div>`}
+ ${pseg("演出",FXN.map((t,n)=>[n,t]),S.fx??2,"setFx")}${os?`<small class="fxn">端末の「視差効果を減らす」がオンなので、しずかになっています</small>`:""}
+ ${pseg("テーマ",[["","自動"],["light","ライト"],["dark","ダーク"]],S.theme||"","setTheme")}<small class="fxn">自動は端末の設定（ライト・ダーク）に合わせます</small></div>`};
+function setSnd(v){if(!!S.snd!==v)tgSnd()}
+function setVib(v){if(!!S.vib!==v)tgVib()}
+let PANEL=false;
+function setPanel(){const p=document.getElementById("setp");if(p&&PANEL)p.innerHTML=panelHTML()}
+function openSet(){const p=document.getElementById("setp");if(!p)return;PANEL=true;p.hidden=false;p.innerHTML=panelHTML();haptic("tap");try{p.querySelector(".pclose").focus()}catch(e){}}
+function closeSet(){const p=document.getElementById("setp");PANEL=false;if(p){p.hidden=true;p.innerHTML=""}try{document.getElementById("gear").focus()}catch(e){}}
+const GEAR='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
+function setupGear(){
+ if(document.getElementById("gear"))return;
+ document.body.insertAdjacentHTML("beforeend",`<button id="gear" onclick="openSet()" aria-label="設定を開く">${GEAR}</button><div id="setp" hidden onclick="if(event.target===this)closeSet()"></div>`);
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&PANEL)closeSet()});
+}
 
 // ===== iPhone 向け「ホーム画面に追加」の案内（一度だけ）=====
 const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);

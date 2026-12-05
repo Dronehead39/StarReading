@@ -1,6 +1,6 @@
 // 起動と更新チェック。いちばん最後に読み込む
 // ===== 起動 =====
-setCalm();skyBg();matchMedia("(prefers-reduced-motion: reduce)").addEventListener?.("change",setCalm);
+setCalm();skyBg();setupGear();matchMedia("(prefers-reduced-motion: reduce)").addEventListener?.("change",setCalm);
 home();
 IGP.then(()=>{if(!cur&&!editing)again()});
 if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));

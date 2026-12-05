@@ -319,3 +319,15 @@ body{position:relative;z-index:0}
 .skysvg{display:block;width:100%;height:auto}
 .skyt{font-size:9px;fill:#8A93A6;font-weight:700}.skyt.on{fill:#FFF3C4}
 .skyb{border:0;font:inherit;cursor:pointer}
+/* 設定ボタン（右上に固定）とパネル */
+#gear{position:fixed;z-index:40;top:calc(env(safe-area-inset-top,0px) + 12px);right:max(10px,calc((100vw - 480px)/2 + 10px));width:38px;height:38px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--mute);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+header,.top{padding-right:46px}
+#setp{position:fixed;inset:0;z-index:70;background:#0006;display:flex;align-items:flex-start;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 56px) 12px 12px}
+#setp[hidden]{display:none}
+.pbox{width:100%;max-width:420px;background:var(--card);color:var(--ink);border-radius:18px;padding:14px 16px 16px;box-shadow:0 12px 40px #0005;max-height:calc(100vh - 80px);overflow:auto}
+.phead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.phead b{font-size:17px}
+.pclose{border:0;background:none;color:var(--mute);font-size:22px;cursor:pointer;padding:2px 8px}
+.prow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}.prow>span{font-weight:700;font-size:14px;flex:none}
+.pseg{flex:1;max-width:260px;margin:0}
+.ptest{margin:8px 0 0;padding:8px}
+.pseg{background:var(--bg)}
