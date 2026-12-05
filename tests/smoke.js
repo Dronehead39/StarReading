@@ -11,7 +11,7 @@ global.navigator={userAgent:"iPhone",platform:"",maxTouchPoints:5};global.matchM
 global.Astronomy=require(path.join(root,"lib/astronomy.browser.min.js"));
 // fetch はディスク上のファイルを返す（integral/*.json の読み込み用）
 global.fetch=u=>{try{const t=fs.readFileSync(path.join(root,u),"utf8");return Promise.resolve({ok:true,json:()=>Promise.resolve(JSON.parse(t)),text:()=>Promise.resolve(t)})}catch(e){return Promise.resolve({ok:false})}};
-const make=()=>new Function(js+`;return{get S(){return S},set S(v){S=v},get IG(){return IG},IGP,home,chartV,fort,compat,compatR,entry,saveP,kigo,cards,flip,fcNext,glyphQuiz,myQs,myChart,setLv,setQd,setIgp,sky3d,set3d,info3,V3,setEp,eraData,intro,start,dueQs,L:()=>L,migrate,COURSE:()=>COURSE,lockMsg,steps,nodeIntro,nodeQuiz,setGoal,todayXP,streakNow,practice,weakRev,randRev,weakQs,RDP,get RD(){return RD},igHome,igPlace,igUnit,igQuiz,igSet,run,pick,ask,cur:()=>cur,FQ:()=>FQ,fq,fq2,myQuiz,review,allQs,chart,explain,rDay,rWeek,rMonth,rYear,fail}`)();
+const make=()=>new Function(js+`;return{get S(){return S},set S(v){S=v},get IG(){return IG},IGP,home,chartV,fort,compat,compatR,entry,saveP,kigo,cards,flip,fcNext,glyphQuiz,myQs,myChart,myQuizGo,setLv,setQd,setIgp,sky3d,set3d,info3,V3,setEp,eraData,intro,start,dueQs,L:()=>L,migrate,COURSE:()=>COURSE,lockMsg,steps,nodeIntro,nodeQuiz,setGoal,todayXP,streakNow,practice,weakRev,randRev,weakQs,RDP,get RD(){return RD},igHome,igPlace,igUnit,igQuiz,igSet,run,pick,ask,cur:()=>cur,FQ:()=>FQ,fq,fq2,myQuiz,review,allQs,chart,explain,rDay,rWeek,rMonth,rYear,fail}`)();
 
 const out=()=>APP.innerHTML;const bad=h=>/undefined|NaN|\[object|\{[AB]\}/.test(h)?h.match(/.{0,60}(undefined|NaN|\[object|\{[AB]\}).{0,40}/)[0]:null;
 // onclick="名前(...)" の名前が、ボタンや document に元からある名前（form など）と同じだと、
@@ -94,7 +94,10 @@ await run.RDP;{const R=run.RD;if(!R)ng("読み物（learn/reads.json）が読み
   for(const v of [0,1,3]){run.set3d(v);chk(me.n+" 3d "+v)}for(let k=-1;k<10;k++){run.V3.sel=k;const h=run.info3(run.myChart());if(bad(h))ng("3d info",k,bad(h))}run.V3.sel=-1;
   pool(run.myQs(run.myChart()),"myQs");
   run.home();chk("home "+me.n);
-  run.myQuiz();playAll("myquiz",/クイズ完了/);
+  {const keep=run.S.done;run.S.done={};run.myQuiz();chk("myquiz none");if(run.cur()||!/まだ出せる問題がありません/.test(out()))ng("何も学んでいないのに、マイホロスコープのクイズが始まる");
+   run.S.done={"sign-glyph":1,element:1};run.myQuiz();if(run.cur()&&run.cur().q.length){const bad=run.cur().q.filter(q=>!/何座|エレメント/.test(q.p));if(bad.length)ng("まだ学んでいない単元の問題が出る",bad[0].p)}else if(!/まだ問題が少ない/.test(out()))ng("学んだ単元の問題が出ない");
+   run.S.done={"sign-glyph":1};run.myQuiz();if(!/まだ問題が少ない|この\d+問で解く/.test(out())&&!run.cur())ng("問題が少ないときの案内が出ない");
+   run.S.done=Object.fromEntries(run.L().map(l=>[l.id,1]));run.myQuiz();playAll("myquiz",/クイズ完了/);run.S.done=keep}
   run.fort("d");run.fq();chk("fq");
  }
  // 単元：全レッスンを開いて解く。1問わざと間違えて、復習（間隔をあけた反復）に入るか確かめる

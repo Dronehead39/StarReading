@@ -7,7 +7,7 @@ function home(){
  show(`<header><div><b>星読みレッスン</b><small>${dn}/${L.length} レッスン完了</small></div><div class="stats"><span>連続 ${streakNow()}日</span><span>${S.xp} XP</span></div></header>
  ${hint?`<div class="card hint" role="note"><h2>ホーム画面に追加しよう</h2><p>アプリのように全画面で使えます。</p><ol><li>画面下（または上）の ${SHARE} 共有ボタンを押す</li><li>「ホーム画面に追加」を選ぶ</li><li>右上の「追加」を押す</li></ol><button class="btn" onclick="hideHint()">わかった</button></div>`:""}
  ${goalCard()}
- <div class="tools"><button class="tool wide ig" onclick="igHome()">インテグラル理論コース<small>4象限と発達段階で、自分の星を深く読む</small></button><button class="tool" onclick="kigo(0)">記号のなりたち<small>○☾＋で読み解く</small></button><button class="tool" onclick="cards()">記号カード<small>めくって覚える</small></button>${S.me?`<button class="tool wide" onclick="myQuiz()">マイチャートで学ぶ<small>自分の星の配置をクイズで覚えよう</small></button>`:`<button class="tool wide" onclick="chartV()">自分のチャートを作る<small>生まれた日の星の配置から学べます</small></button>`}<button class="tool wide prc" onclick="practice()">練習<small>${wk?`今日の復習 ${wk}問・`:""}弱点・ランダム復習</small></button></div>
+ <div class="tools"><button class="tool wide ig" onclick="igHome()">インテグラル理論コース<small>4象限と発達段階で、自分の星を深く読む</small></button><button class="tool" onclick="kigo(0)">記号のなりたち<small>○☾＋で読み解く</small></button><button class="tool" onclick="cards()">記号カード<small>めくって覚える</small></button>${S.me?`<button class="tool wide" onclick="myQuiz('home')">マイチャートで学ぶ<small>自分の星の配置をクイズで覚えよう</small></button>`:`<button class="tool wide" onclick="chartV()">自分のチャートを作る<small>生まれた日の星の配置から学べます</small></button>`}<button class="tool wide prc" onclick="practice()">練習<small>${wk?`今日の復習 ${wk}問・`:""}弱点・ランダム復習</small></button></div>
  ${pathMap()}
  <div class="set"><button onclick="tgSnd()">効果音・振動：${S.snd?"オン":"オフ"}</button><button onclick="tgMot()">動き：${calm()?(S.mot===false?"減らす":"減らす（端末の設定）"):"ふつう"}</button><button onclick="theme()">表示を切り替え</button><button id="rs" onclick="reset()">進捗をリセット</button></div>`+tabs(0));
  SCR="home";if(HY)scrollTo(0,HY);
@@ -102,7 +102,15 @@ function practice(){
  ${it("randRev()","ランダム復習",nl?`★を取った${nl}レッスンから12問`:"全レッスンから12問",null,"#3B4CCA")}
  </div><button class="btn ghost" onclick="home()">戻る</button>`);
 }
-function myQuiz(){run(sh(myQs(myChart())),-3,"#7A4FC4",8,"chartV()")}
+// マイホロスコープのクイズ：すでに★を取った単元（問題の tp＝レッスン id）の内容だけを出す
+const myLearned=()=>{const all=myQs(myChart());return{qs:all.filter(q=>S.done[q.tp]),todo:[...new Set(all.filter(q=>!S.done[q.tp]).map(q=>q.tp))].map(id=>L[LX(id)].t)}};
+function myQuiz(b){
+ const{qs,todo}=myLearned(),back=b==="home"?"home()":"chartV()";
+ if(qs.length>=4)return run(sh(qs),-3,"#7A4FC4",8,back);
+ idle(()=>myQuiz(b));
+ show(`<div class="card"><h2>マイホロスコープで学ぶ</h2><p>${qs.length?`まだ問題が少ないです（いま出せるのは${qs.length}問）。`:"まだ出せる問題がありません。"}学んだ単元の内容だけを、あなたのホロスコープで出題します。</p>${todo.length?`<p>「${todo.slice(0,3).join("」「")}」の単元を進めると増えます。</p>`:""}</div>${qs.length?`<button class="btn" style="background:#7A4FC4" onclick="myQuizGo('${b||""}')">この${qs.length}問で解く</button>`:""}<button class="btn${qs.length?" ghost":""}" onclick="home()">学ぶタブで単元を進める</button><button class="btn ghost" onclick="${back}">戻る</button>`);
+}
+function myQuizGo(b){run(sh(myLearned().qs),-3,"#7A4FC4",8,b==="home"?"home()":"chartV()")}
 function fq(){run(sh(FQ),-3,"#16806B",6,"fort()")}
 function topbar(){return `<div class="top"><button class="btn ghost" style="width:auto;margin:0;padding:4px 8px" onclick="${cur.back||"home()"}" aria-label="やめる">×</button><div class="bar"><div style="--c:${cur.c};width:${cur.ok/cur.n*100}%"></div></div><span class="hp">残 ${cur.hp}</span></div>`}
 function ask(){
