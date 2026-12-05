@@ -138,7 +138,8 @@ for(const x of run.steps().filter(x=>x.k!=="l")){run.nodeIntro(x.id);chk("node "
  for(const u of run.IG.co.units){pool(u.qs,"unit "+u.id);run.igUnit(u.id);chk("unit "+u.id);run.igQuiz(u.id);playAll("unit quiz "+u.id,/単元クリア/);if(!run.S.igDone[u.id])ng("単元の★が記録されない",u.id)}
  for(const c of ["A","B"]){run.igSet(c);chk("ig home "+c)}
  pool(run.allQs(),"allQs");
- for(let i=0;i<11;i++){run.kigo(i);chk("kigo"+i)}run.cards();chk("cards");for(let i=0;i<30;i++){run.flip();chk("flip");run.fcNext(i%5?1:0);chk("fcNext")}if(!/記号カード完了/.test(out()))ng("cards did not finish");run.glyphQuiz();chk("glyphQuiz");
+ for(let i=0;i<11;i++){run.kigo(i);chk("kigo"+i);const o=out();if(!/<svg class="build"/.test(o)||!/<g class="part"[^>]*><(path|circle)/.test(o))ng("記号のなりたちに絵（SVG）が出ない",i);if(!/class="pl"/.test(o))ng("記号のなりたちに部品の説明が出ない",i)}
+ {const css=fs.readFileSync(path.join(root,"css/app.css"),"utf8");if(!/\[data-calm="1"\] \.build \.part[^{]*\{opacity:1/.test(css)||!/\[data-calm="1"\] \.build \.part>\*\{stroke-dashoffset:0/.test(css))ng("動きを減らすとき、記号のなりたちの絵が透明のままになる（css/app.css）")}run.cards();chk("cards");for(let i=0;i<30;i++){run.flip();chk("flip");run.fcNext(i%5?1:0);chk("fcNext")}if(!/記号カード完了/.test(out()))ng("cards did not finish");run.glyphQuiz();chk("glyphQuiz");
  run.entry("me");chk("entry");run.entry("pp");chk("entry-pp");
  console.log("onclick で使う関数:",[...seen].sort().join(" "));
  console.log("時代のホロスコープの計算時間（ms・初回ぶんの合計）:",JSON.stringify(tm));
