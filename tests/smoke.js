@@ -129,7 +129,7 @@ await run.RDP;{const R=run.RD;if(!R)ng("読み物（learn/reads.json）が読み
  {run.home();const o=out();if(!/courseMap\(\)/.test(o)||!/goNow\(\)/.test(o))ng("全体を見る・いまの場所へのボタンがない");run.courseMap();const h=el("setp").innerHTML,us=run.COURSE().flatMap(sc=>sc.units);
   for(const u of us){if(!h.includes(`goUnit('${u.id}')`))ng("地図にユニットがない",u.id);if(!o.includes(`id="u-${u.id}"`))ng("道にユニットの印がない",u.id)}if(!/▶/.test(h))ng("地図にいまのユニットが出ない");run.closeSet()}
  // 言い換え：同じ人・同じ配置なら開くたびに同じ文。1つの画面で複数の言い回しが使われている
- {const keep=run.S.me;run.S.me=people[0];run.setLv(1);const a=out();run.chartV();if(a!==out())ng("開き直すと文が変わる");const P=run.PHR(),t=out();if(P.hm.filter(x=>t.includes(x)).length<2)ng("調和の言い回しが言い換えられていない");run.setLv(0);run.S.me=keep}
+ {const keep=run.S.me;run.S.me=people[0];run.S.lv=1;run.chartV();const a=out().replace(" appear","");run.chartV();if(a!==out()){const b=out();let i=0;while(a[i]===b[i])i++;ng("開き直すと文が変わる",a.slice(i-60,i+40),"｜",b.slice(i-60,i+40))}const P=run.PHR(),t=out();if(P.hm.filter(x=>t.includes(x)).length<2)ng("調和の言い回しが言い換えられていない");run.setLv(0);run.S.me=keep}
  run.home();chk("home-empty");run.chartV();chk("chart-empty");run.fort();chk("fort-empty");
  for(const me of people){run.S.me=me;run.S.people=people.filter(p=>p!==me);
   for(const lv of [0,1,2]){run.setLv(lv);run.chartV();chk(me.n+" chart lv"+lv);run.S.minor=!run.S.minor;run.chartV();chk(me.n+" chart minor lv"+lv);
