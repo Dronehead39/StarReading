@@ -25,7 +25,7 @@ A bottom tab bar has three parts.
 **チャート (chart)** `chartV()`:
 - The natal chart: an SVG wheel plus accordions whose content changes with the 初心者/中級/上級 level (`S.lv`).
 - Quadrant tabs (`S.qd`) add an integral-quadrant reading to each placement.
-- A 発達段階で読む accordion and a 3D view `sky3d()`. The 3D view draws with a 2D canvas first, then `build3()` switches to three.js once it loads. If loading fails, the canvas drawing stays.
+- A 発達段階で読む accordion and a 3D view `sky3d()`. The 3D view draws with a 2D canvas first, then `build3()` switches to three.js once it loads. If loading fails, the canvas drawing stays. If WebGL fails or its context is lost (iOS does this under memory pressure), `lost3()` swaps back to the canvas for the rest of the session. three.js is imported through `new URL(..., document.baseURI)`, because a relative `import()` in `js/sky3d.js` would resolve against `js/`. The view is labeled ベータ for v1.0.
 
 **占い (fortune)** `fort(period)`:
 - Personal transits for day, week, month, or year.

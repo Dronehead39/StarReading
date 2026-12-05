@@ -34,6 +34,8 @@ const playAll=(name,re)=>{let n=0;while(run.cur()&&run.cur().q.length&&n<80){con
 {const own=[...html.matchAll(/(?:src|href)="((?:js|css|lib)\/[^"]+)"/g)].map(m=>m[1]);
  const sw=fs.readFileSync(path.join(root,"sw.js"),"utf8"),main=src.find(x=>x.f==="js/main.js").code;
  for(const f of own){if(!sw.includes(`"./${f}"`))ng("sw.js の CORE に",f,"がない");if(!main.includes(`"${f}"`))ng("latest() の一覧に",f,"がない")}}
+// import() の相対パスは、そのファイル（js/…）から数えられてしまう。ページから数えるように document.baseURI を使う（3D の three.js が読み込めなくなった原因）
+for(const{f,code}of src)if(/import\(\s*["'`]\.{0,2}\/?(?!http)[\w.]/.test(code))ng(f,"の import() が相対パスです。new URL(…, document.baseURI) を使ってください");
 // 保存形式の移行テスト：v1（★をレッスンの並び順で保存）のデータを入れて起動し、id で同じレッスンに★が付くか確かめる
 {const V1={done:{0:3,5:2,7:1,9:1},weak:{"この記号の星座は？♈牡羊座":2},srs:{"x":{b:2,d:1}},xp:50,streak:3,last:"",me:{n:"移行",d:"1990-05-12",t:"",p:12}};
  const T1=["星座の記号","4エレメント","3モダリティ","対向星座","支配星","10天体","12ハウス","アスペクト","チャート用語","自分のチャートを読む","相性（シナストリー）"];// v1 の並び
@@ -91,7 +93,7 @@ await run.RDP;{const R=run.RD;if(!R)ng("読み物（learn/reads.json）が読み
    for(let i=0;i<run.S.people.length;i++){run.compatR(i);chk(me.n+" compatR"+i+" lv"+lv);pool(run.FQ(),"compat")}
   }
   for(let k=0;k<10;k++){run.setIgp(k);chk(me.n+" stage "+k)}
-  for(const v of [0,1,3]){run.set3d(v);chk(me.n+" 3d "+v)}for(let k=-1;k<10;k++){run.V3.sel=k;const h=run.info3(run.myChart());if(bad(h))ng("3d info",k,bad(h))}run.V3.sel=-1;
+  for(const v of [0,1,3]){run.set3d(v);chk(me.n+" 3d "+v);if(!/ベータ/.test(out()))ng("3D にベータの表示がない")}for(let k=-1;k<10;k++){run.V3.sel=k;const h=run.info3(run.myChart());if(bad(h))ng("3d info",k,bad(h))}run.V3.sel=-1;
   pool(run.myQs(run.myChart()),"myQs");
   run.home();chk("home "+me.n);
   {const keep=run.S.done;run.S.done={};run.myQuiz();chk("myquiz none");if(run.cur()||!/まだ出せる問題がありません/.test(out()))ng("何も学んでいないのに、マイホロスコープのクイズが始まる");

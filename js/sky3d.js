@@ -7,7 +7,7 @@ function sky3d(){
  if(!S.me)return chartV();
  idle(sky3d);
  const c=myChart(),lt=V3.lat;
- show(head("3Dホロスコープ",`${esc(c.n)}の生まれた瞬間の空`)+`<p class="lvl">天体の高さ（黄緯：黄道からの上下のずれ）</p>`+seg([[0,"平面"],[1,"実際の黄緯"],[3,"黄緯×3（強調）"]],lt,"set3d")+`<div class="card c3w"><div id="c3b"><canvas id="c3" aria-label="3Dホロスコープ。ドラッグで回転、ピンチで拡大"></canvas></div><div class="c3i" id="c3i">${info3(c)}</div></div><p class="lg">1本指でドラッグすると回転、2本指でつまむと拡大・縮小します。天体をタップすると説明が出ます。中心が地球で、光る輪が黄道（太陽の通り道）です。${c.known?"内側の色の扇がハウスです。":"出生時間が不明なので、ハウスは表示していません。"}</p><button class="btn ghost" onclick="V3.yaw=0;V3.pitch=58;V3.zoom=1;draw3d()">向きをもとに戻す</button><button class="btn ghost" onclick="chartV()">チャートに戻る</button>`+tabs(1));
+ show(head("3Dホロスコープ <span class=\"beta\">ベータ</span>",`${esc(c.n)}の生まれた瞬間の空`)+`<p class="lg">3D表示はベータ版です。表示が乱れたり重かったりするときは「チャートに戻る」で平面の図をご覧ください。</p>`+`<p class="lvl">天体の高さ（黄緯：黄道からの上下のずれ）</p>`+seg([[0,"平面"],[1,"実際の黄緯"],[3,"黄緯×3（強調）"]],lt,"set3d")+`<div class="card c3w"><div id="c3b"><canvas id="c3" aria-label="3Dホロスコープ。ドラッグで回転、ピンチで拡大"></canvas></div><div class="c3i" id="c3i">${info3(c)}</div></div><p class="lg">1本指でドラッグすると回転、2本指でつまむと拡大・縮小します。天体をタップすると説明が出ます。中心が地球で、光る輪が黄道（太陽の通り道）です。${c.known?"内側の色の扇がハウスです。":"出生時間が不明なので、ハウスは表示していません。"}</p><button class="btn ghost" onclick="V3.yaw=0;V3.pitch=58;V3.zoom=1;draw3d()">向きをもとに戻す</button><button class="btn ghost" onclick="chartV()">チャートに戻る</button>`+tabs(1));
  init3d();
 }
 function set3d(v){V3.lat=v;sky3d()}
@@ -42,13 +42,22 @@ function init3d(){
  bx.onpointerup=bx.onpointercancel=e=>{if(pts.size===1&&!moved&&e.type==="pointerup")tap3d(e);pts.delete(e.pointerId)};
  bx.onwheel=e=>{e.preventDefault();V3.zoom=Math.max(0.6,Math.min(2.5,V3.zoom*(e.deltaY<0?1.1:0.9)));draw3d()};
  draw3d();
- three().then(T=>{if(T&&C3&&C3.cv.isConnected)try{build3(T)}catch(e){}});
+ three().then(T=>{if(T&&!G3off&&C3&&C3.cv.isConnected)try{build3(T)}catch(e){lost3()}});
+}
+// WebGL が使えない・途中で失われた（iPhone はメモリが足りないと WebGL を止めることがある）ときは、
+// 真っ黒のままにせず canvas の絵に戻す。この起動中はもう WebGL を使わない
+let G3off=false;
+function lost3(){
+ G3off=true;try{G3&&G3.r.dispose()}catch(e){}G3=null;if(C3)C3.three=false;
+ const o=document.getElementById("c3");if(!o||!o.isConnected)return;
+ const cv=document.createElement("canvas");cv.id="c3";cv.setAttribute("aria-label",o.getAttribute("aria-label")||"");o.replaceWith(cv);init3d();
 }
 // ----- Three.js（3Dモードを開いたときだけ読み込む。読み込めないときは上の canvas の絵のまま）-----
 let T3P=null,G3=null;
-const three=()=>T3P||(T3P=import("./lib/three.module.js").catch(()=>null));
+// import() の相対パスは、このファイル（js/sky3d.js）ではなくページから数えたいので、document.baseURI から作る
+const three=()=>T3P||(T3P=import(new URL("lib/three.module.js",document.baseURI).href).catch(()=>null));
 function build3(T){
- if(!G3){const r=new T.WebGLRenderer({antialias:true});G3={r,cam:new T.PerspectiveCamera(38,1,.01,100)}}
+ if(!G3){const r=new T.WebGLRenderer({antialias:true});r.domElement.addEventListener("webglcontextlost",e=>{e.preventDefault();lost3()});G3={r,cam:new T.PerspectiveCamera(38,1,.01,100)}}
  const{W,H}=C3,g=G3,c=myChart(),old=C3.cv,cv=g.r.domElement;
  g.r.setPixelRatio(Math.min(window.devicePixelRatio||1,2));g.r.setSize(W,H,false);g.cam.aspect=W/H;g.cam.updateProjectionMatrix();
  if(old!==cv){cv.id="c3";cv.setAttribute("aria-label",old.getAttribute("aria-label"));cv.style.height=H+"px";old.replaceWith(cv);C3.cv=cv}
@@ -97,11 +106,11 @@ function tap3d(e){
  const r=C3.cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
  let best=-1,bd=26;for(const b of C3.pl||[]){const d=Math.hypot(b.x-x,b.y-y);if(d<bd){bd=d;best=b.k}}
  V3.sel=best;if(best>=0){beep("p"+best);buzz()}
- document.getElementById("c3i").innerHTML=G(info3(myChart()));if(C3.three&&T3P)T3P.then(T=>T&&build3(T));else draw3d();
+ document.getElementById("c3i").innerHTML=G(info3(myChart()));if(C3.three&&T3P)T3P.then(T=>{try{T&&build3(T)}catch(e){lost3()}});else draw3d();
 }
 function draw3d(){
  if(!C3)return;
- if(C3.three&&G3)return render3();
+ if(C3.three&&G3){try{return render3()}catch(e){return lost3()}}
  const{ctx,W,H,bg}=C3,c=myChart(),cs=getComputedStyle(document.documentElement),P=(l,r,z)=>p3(l,r,z,W,H);
  // 夜空
  const g=ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,W*0.8);g.addColorStop(0,"#26214A");g.addColorStop(1,"#0E0C22");
@@ -145,7 +154,7 @@ function chartV(){
  const fresh=again!==chartV;idle(chartV);
  if(!S.me){show(head("マイチャート","生まれた瞬間の星の配置")+`<div class="card"><h2>あなたのホロスコープを作ろう</h2><p>生年月日・出生時間・出生地から、生まれた瞬間の星の配置（ネイタルチャート）を計算します。一度入力すれば保存され、学習と占いに使われます。</p></div><button class="btn" onclick="entry('me')">出生データを入力する</button>`+tabs(1));return}
  const c=myChart(),p=S.me;
- show(head("マイチャート",`${esc(c.n)}・${p.d.replace(/-/g,"/")} ${p.t||"（時間不明）"}・${p.p>=0?PF[p.p][0]:"その他"}`)+lvSel()+qSel()+`<div class="card wheel${fresh?" appear":""}"><div class="hlc" id="hlc" hidden><span></span><button onclick="hlBack()">解除して戻る</button></div>${wheel(c)}<button class="btn ghost" onclick="sky3d()">3Dで見る（回転・拡大できます）</button></div>`+explain(c)+`<button class="btn" onclick="myQuiz()">自分のチャートでクイズ</button><button class="btn ghost" onclick="entry('me')">出生データを編集</button>`+tabs(1));
+ show(head("マイチャート",`${esc(c.n)}・${p.d.replace(/-/g,"/")} ${p.t||"（時間不明）"}・${p.p>=0?PF[p.p][0]:"その他"}`)+lvSel()+qSel()+`<div class="card wheel${fresh?" appear":""}"><div class="hlc" id="hlc" hidden><span></span><button onclick="hlBack()">解除して戻る</button></div>${wheel(c)}<button class="btn ghost" onclick="sky3d()">3Dで見る（ベータ・回転・拡大できます）</button></div>`+explain(c)+`<button class="btn" onclick="myQuiz()">自分のチャートでクイズ</button><button class="btn ghost" onclick="entry('me')">出生データを編集</button>`+tabs(1));
 }
 function counts(c){
  const ec={},mc={};for(let k=0;k<10;k++){const x=sgn(c.lon[k]);ec[x[2]]=(ec[x[2]]||0)+1;mc[x[3]]=(mc[x[3]]||0)+1}
