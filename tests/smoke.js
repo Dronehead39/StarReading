@@ -216,6 +216,11 @@ for(const x of run.steps().filter(x=>x.k!=="l")){run.nodeIntro(x.id);chk("node "
   run.S.me=keep}
  for(const c of ["A","B"]){run.igSet(c);chk("ig home "+c)}
  pool(run.allQs(),"allQs");
+ // 問題の形式：逆向き（意味→記号）・場面問題・仲間はずれ。仲間はずれは選択肢がちょうど4つで、正解以外の3つが同じグループ
+ {const Q=run.allQs(),odd=Q.filter(q=>/^仲間はずれ/.test(q[0])),rev=Q.filter(q=>/の記号は？$/.test(q[0])&&/^(「|キーワード)/.test(q[0])),scn=Q.filter(q=>/^(ある人の|Aさんの)/.test(q[0]));
+  if(odd.length<16)ng("仲間はずれの問題が少ない",odd.length);if(rev.length<20)ng("逆向き（意味→記号）の問題が少ない",rev.length);if(scn.length<10)ng("場面問題が少ない",scn.length);
+  for(const q of odd)if(new Set(q[3]).size!==4)ng("仲間はずれの選択肢が4つでない",q[0],q[3].join());
+  const ks=Q.map(q=>q[0]+q[1]+q[2]);if(new Set(ks).size!==ks.length)ng("同じ記録のキーになる問題がある")}
  for(let i=0;i<11;i++){run.kigo(i);chk("kigo"+i);const o=out();if(!/<svg class="build"/.test(o)||!/<g class="part"[^>]*><(path|circle)/.test(o))ng("記号のなりたちに絵（SVG）が出ない",i);if(!/class="pl"/.test(o))ng("記号のなりたちに部品の説明が出ない",i)}
  {const css=fs.readFileSync(path.join(root,"css/app.css"),"utf8");if(!/\[data-calm="1"\] \.build \.part[^{]*\{opacity:1/.test(css)||!/\[data-calm="1"\] \.build \.part>\*\{stroke-dashoffset:0/.test(css))ng("動きを減らすとき、記号のなりたちの絵が透明のままになる（css/app.css）")}run.cards();chk("cards");for(let i=0;i<30;i++){run.flip();chk("flip");run.fcNext(i%5?1:0);chk("fcNext")}if(!/記号カード完了/.test(out()))ng("cards did not finish");run.glyphQuiz();chk("glyphQuiz");
  // 記号カード：あとでもう一回／OK、チェック（もう一度押すと外れる）、チェック一覧、チェック復習。リセットでも消えない
