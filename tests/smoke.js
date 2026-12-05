@@ -13,7 +13,7 @@ global.navigator={userAgent:"iPhone",platform:"",maxTouchPoints:5};global.matchM
 global.Astronomy=require(path.join(root,"lib/astronomy.browser.min.js"));
 // fetch はディスク上のファイルを返す（integral/*.json の読み込み用）
 global.fetch=u=>{try{const t=fs.readFileSync(path.join(root,u),"utf8");return Promise.resolve({ok:true,json:()=>Promise.resolve(JSON.parse(t)),text:()=>Promise.resolve(t)})}catch(e){return Promise.resolve({ok:false})}};
-const make=()=>new Function(js+`;return{get S(){return S},set S(v){S=v},get IG(){return IG},IGP,home,chartV,fort,compat,compatR,entry,saveP,kigo,cards,flip,fcNext,glyphQuiz,myQs,myChart,myQuizGo,courseMap,igAbout,openSet,closeSet,setSnd,setTheme,setFx,starSky,moonGo,haptic,sparkle,celebrate,aurora,setLv,setQd,setIgp,sky3d,set3d,info3,V3,setEp,eraData,intro,start,dueQs,L:()=>L,migrate,COURSE:()=>COURSE,lockMsg,steps,nodeIntro,nodeQuiz,setGoal,todayXP,streakNow,practice,weakRev,randRev,weakQs,RDP,get RD(){return RD},igHome,igPlace,igUnit,igQuiz,igSet,run,pick,ask,cur:()=>cur,FQ:()=>FQ,fq,fq2,myQuiz,review,allQs,chart,explain,rDay,rWeek,rMonth,rYear,fail}`)();
+const make=()=>new Function(js+`;return{get S(){return S},set S(v){S=v},get IG(){return IG},IGP,home,chartV,fort,compat,compatR,entry,saveP,kigo,cards,flip,fcNext,glyphQuiz,myQs,myChart,myQuizGo,tgChk,chkList,chkRev,reset,courseMap,igAbout,openSet,closeSet,setSnd,setTheme,setFx,starSky,moonGo,haptic,sparkle,celebrate,aurora,setLv,setQd,setIgp,sky3d,set3d,info3,V3,setEp,eraData,intro,start,dueQs,L:()=>L,migrate,COURSE:()=>COURSE,lockMsg,steps,nodeIntro,nodeQuiz,setGoal,todayXP,streakNow,practice,weakRev,randRev,weakQs,RDP,get RD(){return RD},igHome,igPlace,igUnit,igQuiz,igSet,run,pick,ask,cur:()=>cur,FQ:()=>FQ,fq,fq2,myQuiz,review,allQs,chart,explain,rDay,rWeek,rMonth,rYear,fail}`)();
 
 const out=()=>APP.innerHTML;const bad=h=>/undefined|NaN|\[object|\{[AB]\}/.test(h)?h.match(/.{0,60}(undefined|NaN|\[object|\{[AB]\}).{0,40}/)[0]:null;
 // onclick="名前(...)" の名前が、ボタンや document に元からある名前（form など）と同じだと、
@@ -208,6 +208,11 @@ for(const x of run.steps().filter(x=>x.k!=="l")){run.nodeIntro(x.id);chk("node "
  pool(run.allQs(),"allQs");
  for(let i=0;i<11;i++){run.kigo(i);chk("kigo"+i);const o=out();if(!/<svg class="build"/.test(o)||!/<g class="part"[^>]*><(path|circle)/.test(o))ng("記号のなりたちに絵（SVG）が出ない",i);if(!/class="pl"/.test(o))ng("記号のなりたちに部品の説明が出ない",i)}
  {const css=fs.readFileSync(path.join(root,"css/app.css"),"utf8");if(!/\[data-calm="1"\] \.build \.part[^{]*\{opacity:1/.test(css)||!/\[data-calm="1"\] \.build \.part>\*\{stroke-dashoffset:0/.test(css))ng("動きを減らすとき、記号のなりたちの絵が透明のままになる（css/app.css）")}run.cards();chk("cards");for(let i=0;i<30;i++){run.flip();chk("flip");run.fcNext(i%5?1:0);chk("fcNext")}if(!/記号カード完了/.test(out()))ng("cards did not finish");run.glyphQuiz();chk("glyphQuiz");
+ // 記号カード：あとでもう一回／OK、チェック（もう一度押すと外れる）、チェック一覧、チェック復習。リセットでも消えない
+ {run.cards();run.flip();if(!/>OK</.test(out())||!/あとでもう一回/.test(out()))ng("記号カードのボタンが「あとでもう一回」「OK」になっていない");
+  run.S.chk={};run.tgChk("p3");run.tgChk("s5");run.tgChk("s7");run.tgChk("s7");if(Object.keys(run.S.chk).sort().join()!=="p3,s5")ng("チェックが付け外しできない",JSON.stringify(run.S.chk));
+  run.chkList();chk("chkList");if(!/チェック復習（2枚）/.test(out()))ng("チェック一覧が出ない");run.chkRev();let n=0;while(!/完了/.test(out())&&n<10){run.flip();run.fcNext(1);n++}if(n!==2||!/チェック復習 完了/.test(out()))ng("チェック復習が、チェックしたカードだけで回らない",n);
+  const keep={...run.S};run.home();run.reset();run.reset();if(!run.S.chk||!run.S.chk.p3)ng("進捗のリセットでチェックが消える");Object.assign(run.S,keep)}
  run.entry("me");chk("entry");run.entry("pp");chk("entry-pp");
  console.log("onclick で使う関数:",[...seen].sort().join(" "));
  console.log("時代のホロスコープの計算時間（ms・初回ぶんの合計）:",JSON.stringify(tm));

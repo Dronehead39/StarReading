@@ -21,7 +21,7 @@ A bottom tab bar has three parts.
 - `practice()` gathers 今日の復習, 弱点の復習 `weakRev()` and ランダム復習 `randRev()`.
 - The first lesson of each unit opens with a reading card from `learn/reads.json` (`RD`, keyed by unit id; `readFor(id)`).
 - Section 8 lessons (`l.ig`) read their cards and questions from the integral course units A1–A5 through getters. Their stars are shared with `S.igDone`, and `allQs()` skips those units so review questions are not doubled.
-- Glyph tools: `kigo()` builds glyphs from their parts, `cards()` is flashcards, `glyphQuiz()` is a quiz.
+- Glyph tools: `kigo()` builds glyphs from their parts, `cards()` is flashcards (あとでもう一回 / OK), `glyphQuiz()` is a quiz. `tgChk(k)` marks a card in `S.chk` (kept by progress reset); `chkList()` lists marked cards and `chkRev()` runs flashcards with only those.
 - The インテグラル理論コース `igHome()`: a 3-question placement quiz, then 5 beginner units or 6 intermediate units.
 
 **チャート (chart)** `chartV()`:
@@ -109,7 +109,7 @@ A bottom tab bar has three parts.
   - `theme`, `snd`, `vib`, `mot`, `lv`, `minor`, `goal`
   - `fp` (fortune period), `ep` (era period)
   - `qd`/`qseen` (quadrant tab and how often each was viewed), `igp` (planet in the stage reading), `igc` (course A/B)
-  - `me` (the user's birth data), `people` (compatibility partners)
+  - `me` (the user's birth data), `people` (compatibility partners), `chk` (checked glyph cards)
 - Progress reset keeps `me`, `people`, and the settings.
 - iOS keeps a home-screen app's `localStorage` separate from Safari's.
 

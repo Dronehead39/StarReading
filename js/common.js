@@ -237,14 +237,26 @@ function kigo(i){
 }
 // 記号カード（タップで裏返すフラッシュカード）→ 最後に記号クイズ
 let FC=null;
-function cards(){FC={d:sh([...KIGO.slice(0,10),...SG.map((_,i)=>"s"+i)]),f:false,n:0,again:0};card()}
+// チェック：あとで集中して覚えたいカードの印。S.chk に保存し、進捗のリセットでは消さない
+const ALLC=()=>[...KIGO.slice(0,10),...SG.map((_,i)=>"s"+i)];
+const chkKeys=()=>ALLC().filter(k=>S.chk&&S.chk[k]);
+const cname=k=>k[0]==="p"?PL[+k.slice(1)][1]:SG[+k.slice(1)][1];
+function cards(){FC={d:sh(ALLC()),f:false,n:0,again:0};card()}
+// チェック復習：チェックしたカードだけで回す
+function chkRev(){const d=chkKeys();if(!d.length)return chkList();FC={d:sh(d),f:false,n:0,again:0,chk:1};card()}
+function tgChk(k){S.chk=S.chk||{};if(S.chk[k])delete S.chk[k];else S.chk[k]=1;save();haptic("tap");hold();again()}
+function chkList(){
+ idle(chkList);const ks=chkKeys();
+ show(head("チェックしたカード",`${ks.length}枚`)+`<div class="card">${ks.length?ks.map(k=>`<div class="row"><span>${ico(k,"sm")} ${cname(k)}</span><button class="lk" onclick="tgChk('${k}')">チェックを外す</button></div>`).join(""):`<p>まだチェックしたカードはありません。記号カードで「☆ チェック」を押すと、ここに集まります。</p>`}</div>${ks.length?`<button class="btn" onclick="chkRev()">チェック復習（${ks.length}枚）</button>`:""}<button class="btn ghost" onclick="cards()">記号カード（全部）</button><button class="btn ghost" onclick="home()">学ぶへ</button>`);
+}
 function card(){
  idle(card);
- if(!FC||!FC.d.length){show(`<div class="res"><div class="big">${ico("p1")}</div><h2>記号カード完了</h2><p>${FC?FC.n:0}枚を覚えました（もう一度：${FC?FC.again:0}回）。<br>仕上げに記号クイズで確かめましょう。</p><button class="btn" onclick="glyphQuiz()">記号クイズ（10問）</button><button class="btn ghost" onclick="home()">学ぶへ</button></div>`);return}
+ if(!FC||!FC.d.length){show(`<div class="res"><div class="big">${ico("p1")}</div><h2>${FC&&FC.chk?"チェック復習 完了":"記号カード完了"}</h2><p>${FC?FC.n:0}枚 OK（あとでもう一回：${FC?FC.again:0}回）。<br>仕上げに記号クイズで確かめましょう。</p><button class="btn" onclick="glyphQuiz()">記号クイズ（10問）</button>${chkKeys().length?`<button class="btn ghost" onclick="chkList()">チェックしたカード（${chkKeys().length}枚）</button>`:""}<button class="btn ghost" onclick="home()">学ぶへ</button></div>`);return}
  const k=FC.d[0],pl=k[0]==="p",i=+k.slice(1),back=pl?`<b>${PL[i][1]}</b><small>${PL[i][2]}</small>`:`<b>${SG[i][1]}</b><small>${SG[i][2]}・${SG[i][3]}・支配星 ${SG[i][4]}／${SG[i][5]}</small>`;
  show(`<div class="top"><button class="btn ghost" style="width:auto;margin:0;padding:4px 8px" onclick="home()" aria-label="やめる">×</button><div class="bar"><div style="width:${FC.n/(FC.n+FC.d.length)*100}%"></div></div><span class="hp">残り ${FC.d.length}</span></div>
  <button class="fc ${FC.f?"on":""}" style="--gc:${gcol(k)}" onclick="flip()" aria-label="カードを裏返す"><span class="fr">${ico(k)}<small>タップで答え</small></span><span class="bk">${ico(k,"sm")}${back}<em>${GSTORY[k]}</em></span></button>
- ${FC.f?`<div class="two"><button class="btn ghost" onclick="fcNext(0)">もう一度</button><button class="btn" onclick="fcNext(1)">覚えた</button></div>`:""}`);
+ ${FC.f?`<div class="two"><button class="btn ghost" onclick="fcNext(0)">あとでもう一回</button><button class="btn" onclick="fcNext(1)">OK</button></div>`:""}
+ <div class="fcsub"><button class="chkb${S.chk&&S.chk[k]?" on":""}" onclick="tgChk('${k}')" aria-pressed="${!!(S.chk&&S.chk[k])}">${S.chk&&S.chk[k]?"★ チェック済み":"☆ チェック"}</button><button class="lk" onclick="chkList()">チェック一覧（${chkKeys().length}）</button></div>`);
 }
 function flip(){FC.f=!FC.f;haptic("tap");card()}
 function fcNext(ok){const k=FC.d.shift();if(ok)FC.n++;else{FC.again++;FC.d.push(k)}FC.f=false;beep(ok?"ok":"ng");haptic(ok?"success":"tap");card()}
