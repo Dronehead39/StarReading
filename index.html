@@ -282,6 +282,7 @@ body{position:relative;z-index:0}
 .pitem b{display:block;font-size:16px}.pitem small{color:var(--mute);font-size:12px;line-height:1.5}
 .pitem:disabled{opacity:.55;cursor:default}
 .pn{position:absolute;right:14px;top:50%;transform:translateY(-50%);min-width:28px;height:28px;border-radius:14px;background:var(--c);color:#fff;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;padding:0 6px}
+.read{border-left:8px solid var(--ac)}.read small{display:inline-block;background:var(--ac);color:#fff;font-size:11px;font-weight:900;border-radius:8px;padding:2px 8px}.read h3{margin:8px 0 6px;font-size:17px}.read p{margin:0;font-size:14px;line-height:1.8}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head>
 <body><div id="app"></div>
@@ -722,10 +723,15 @@ function lockMsg(){toast("前のレッスンを終えると開きます")}
 function toast(t){let e=document.getElementById("toast");if(!e){document.body.insertAdjacentHTML("beforeend",'<div id="toast" role="status" aria-live="polite"></div>');e=document.getElementById("toast")}e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),1800)}
 function theme(){const n=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=n;S.theme=n;save()}
 function reset(){if(!rs){rs=1;document.getElementById("rs").textContent="もう一度押すと全て消えます（チャートは残ります）";return}S=Object.assign(S,{v:2,done:{},xp:0,streak:0,last:"",dxp:{d:"",x:0},weak:{},srs:{},igDone:{}});rs=0;save();home()}
+// ユニットの最初の読み物（learn/reads.json）。http(s) で開いたときだけ読み込み、読めなければ出さない
+let RD=null;const RDP=fetch("learn/reads.json").then(r=>r.ok?r.json():null).then(j=>{RD=j&&j.units}).catch(()=>{RD=null});
+// そのレッスンがユニットの最初なら、ユニットの読み物を返す
+const readFor=id=>{const u=COURSE.flatMap(sc=>sc.units).find(u=>u.ls[0]===id);return u&&RD&&RD[u.id]};
+const readCard=r=>r?`<div class="card read"><small>${r.k}</small><h3>${r.t}</h3><p>${r.b}</p></div>`:"";
 function intro(i){
- idle(()=>intro(i));const l=L[i];
- if(l.my&&!S.me){show(`<div class="card"><h2>${l.t}</h2><p>この単元は、あなたのチャートから問題を作ります。まず出生データを入力しましょう。</p></div><button class="btn" onclick="entry('me')">出生データを入力する</button><button class="btn ghost" onclick="home()">戻る</button>`);return}
- show(`<div class="card"><h2>${l.t}</h2><p>まず目を通してから、クイズに挑戦しましょう。</p>${l.cards.map(c=>`<div class="row"><span>${c[0]}</span><span>${c[1]}</span></div>`).join("")}</div><button class="btn" style="background:${l.c}" onclick="start(${i})">クイズを始める</button><button class="btn ghost" onclick="home()">戻る</button>`);
+ idle(()=>intro(i));const l=L[i],rd=readCard(readFor(l.id));
+ if(l.my&&!S.me){show(rd+`<div class="card"><h2>${l.t}</h2><p>この単元は、あなたのチャートから問題を作ります。まず出生データを入力しましょう。</p></div><button class="btn" onclick="entry('me')">出生データを入力する</button><button class="btn ghost" onclick="home()">戻る</button>`);return}
+ show(rd+`<div class="card"><h2>${l.t}</h2><p>まず目を通してから、クイズに挑戦しましょう。</p>${l.cards.map(c=>`<div class="row"><span>${c[0]}</span><span>${c[1]}</span></div>`).join("")}</div><button class="btn" style="background:${l.c}" onclick="start(${i})">クイズを始める</button><button class="btn ghost" onclick="home()">戻る</button>`);
 }
 
 // ===== クイズ =====
@@ -1542,7 +1548,7 @@ if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWork
 // 更新チェック：iPhone はアプリを裏で待たせておくので、画面に戻るたびにサーバーの index.html と見比べる。
 // 中身が変わっていて、クイズ中・入力中でなければ読み込み直して新しい版にする。
 let base=null;
-const latest=()=>Promise.all(["./","lib/astronomy.browser.min.js","integral/planet_quadrant.json","integral/aspect_quadrant.json","integral/planet_stage.json","integral/course.json"].map(u=>fetch(u,{cache:"no-store"}).then(r=>r.ok?r.text():""))).then(a=>a.join("\n")).catch(()=>null);
+const latest=()=>Promise.all(["./","lib/astronomy.browser.min.js","integral/planet_quadrant.json","integral/aspect_quadrant.json","integral/planet_stage.json","integral/course.json","learn/reads.json"].map(u=>fetch(u,{cache:"no-store"}).then(r=>r.ok?r.text():""))).then(a=>a.join("\n")).catch(()=>null);
 if(location.protocol.startsWith("http")){
  latest().then(t=>{base=t});
  document.addEventListener("visibilitychange",()=>{

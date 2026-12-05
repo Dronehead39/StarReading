@@ -10,7 +10,7 @@
 
 ## 概要
 
-`index.html` は、西洋占星術を学ぶ日本語のアプリ「星読みレッスン」です。アプリ自身の HTML・CSS・JS はすべてこの1ファイルに入っていて、インテグラル理論の文章は `integral/` の JSON ファイルにあります。ビルドもパッケージ管理もありません。
+`index.html` は、西洋占星術を学ぶ日本語のアプリ「星読みレッスン」です。アプリ自身の HTML・CSS・JS はすべてこの1ファイルに入っていて、インテグラル理論の文章は `integral/` の JSON ファイルに、ユニットの読み物は `learn/reads.json` にあります。ビルドもパッケージ管理もありません。
 
 使っているライブラリは次の2つだけです。どちらもネット（CDN）からではなく、`lib/` にコピーして同梱しています（ライセンスは `lib/LICENSES.md`）。
 - **astronomy-engine** 2.1.19（`lib/astronomy.browser.min.js`、MIT）：アプリ本体より先に `<script>` で読み込み、`Astronomy` として使います。
@@ -52,7 +52,7 @@
 
 - `node tests/smoke.js index.html`：ダミーの DOM の上で、すべての画面を動かします。
   - 出生データの5パターン（時間あり・なし・海外・日本のサマータイム）× 全レベル × 時代の全期間を試します。
-  - `integral/*.json` はディスクから読みます。
+  - `integral/*.json` と `learn/reads.json` はディスクから読みます。
   - レッスン・復習・インテグラルのコースを最後まで解きます。
   - 次のどれかがあると失敗です。
     - 例外が出る
@@ -66,16 +66,16 @@
 
 - `manifest.webmanifest`：パスはすべて相対パス（`./`）なので、`/StarReading/` の下でも動きます。
 - `sw.js`：
-  - このサイトのファイル（ページ・`integral/*.json`・アイコン）はネット優先で、圏外なら保存した版を使います。
+  - このサイトのファイル（ページ・`integral/*.json`・`learn/reads.json`・アイコン）はネット優先で、圏外なら保存した版を使います。
   - 外部のファイル（フォント）はキャッシュ優先です。
   - `cache: "no-store"` の通信は、そのままサーバーへ通します。
   - `lib/astronomy.browser.min.js` は最初に保存し、three.js は3D表示を初めて開いたときに保存します。
-  - `CACHE`（いまは `hoshi-v4`）の番号を上げるのは、保存するファイルの一覧かキャッシュの仕組みを変えたときだけです。
+  - `CACHE`（いまは `hoshi-v5`）の番号を上げるのは、保存するファイルの一覧かキャッシュの仕組みを変えたときだけです。
 - `icons/`：180・192・512 の PNG。角は丸めずに全面を塗り、絵柄は maskable の安全範囲に収めています。
 - 公開先は `https://dronehead39.github.io/StarReading/` です。公開リポジトリ `Dronehead39/StarReading` の `main` の一番上の階層から公開していて、`main` に push すると反映されます。区切りごとにタグを付けます（例：`v0.2-task1-4`）。
 - **更新の仕組み:**
   - iOS は、ホーム画面のアプリを起動し直さずに再開することがよくあります。
-  - そのため `latest()` が、ページを読み込んだときと画面に戻るたびに、`./`・`lib/astronomy.browser.min.js`・4つの JSON を `cache: "no-store"` で取り直して見比べます。
+  - そのため `latest()` が、ページを読み込んだときと画面に戻るたびに、`./`・`lib/astronomy.browser.min.js`・5つの JSON を `cache: "no-store"` で取り直して見比べます。
   - 何か変わっていれば `location.reload()` します。ただし、`cur` が null（クイズ中でない）で、`editing` が false（出生データの入力中・レベル判定中でない）ときだけです。
 - **ホーム画面追加の案内:** iOS でホーム画面アプリとしてではなく開いたとき、`home()` が「共有ボタン→ホーム画面に追加」のカードを一度だけ表示します。表示したことは `localStorage` のキー `"hoshi-a2hs"` に記録します。
 - iOS では、ホーム画面アプリの `localStorage` は Safari とは別に保存されます。

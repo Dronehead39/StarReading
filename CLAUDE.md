@@ -9,7 +9,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-`index.html` is a Japanese app (星読みレッスン) for learning Western astrology. All of its own HTML, CSS, and JS live in this one file, and the integral-theory texts are JSON files in `integral/`. There is no build and no package manager.
+`index.html` is a Japanese app (星読みレッスン) for learning Western astrology. All of its own HTML, CSS, and JS live in this one file, the integral-theory texts are JSON files in `integral/`, and the unit reading cards are in `learn/reads.json`. There is no build and no package manager.
 
 Only two libraries are used, and both are copied into `lib/` rather than loaded from a CDN (licenses in `lib/LICENSES.md`):
 - **astronomy-engine** 2.1.19 (`lib/astronomy.browser.min.js`, MIT): loaded by a `<script>` tag before the app script. It provides the global `Astronomy`.
@@ -45,7 +45,7 @@ A bottom tab bar has three parts:
 
 ## Check after changes
 
-- `node tests/smoke.js index.html` runs every screen against a stub DOM for several birth-data cases (time known or unknown, overseas, Japanese DST), at every level and in every era period. It reads `integral/*.json` from disk. It also plays lessons, the review, and the integral course to the end. It fails on:
+- `node tests/smoke.js index.html` runs every screen against a stub DOM for several birth-data cases (time known or unknown, overseas, Japanese DST), at every level and in every era period. It reads `integral/*.json` and `learn/reads.json` from disk. It also plays lessons, the review, and the integral course to the end. It fails on:
   - exceptions
   - `undefined`/`NaN`/`{A}` in the output
   - quiz answers missing from their option pool
@@ -57,16 +57,16 @@ A bottom tab bar has three parts:
 
 - `manifest.webmanifest`: all paths are relative (`./`), so the app works under `/StarReading/`.
 - `sw.js`:
-  - Same-origin files (the page, `integral/*.json`, icons) are network-first with a cache fallback.
+  - Same-origin files (the page, `integral/*.json`, `learn/reads.json`, icons) are network-first with a cache fallback.
   - Cross-origin files (fonts) are cache-first.
   - Requests with `cache: "no-store"` pass straight through to the network.
   - `lib/astronomy.browser.min.js` is precached. three.js is cached the first time the 3D view opens.
-  - Bump `CACHE` (now `hoshi-v4`) only when the cached file list or the caching logic changes.
+  - Bump `CACHE` (now `hoshi-v5`) only when the cached file list or the caching logic changes.
 - `icons/`: full-bleed PNGs at 180, 192, and 512, with the artwork inside the maskable safe zone.
 - The site is published at `https://dronehead39.github.io/StarReading/` from the root of `main` in the public repo `Dronehead39/StarReading`. Pushing to `main` deploys it. Milestones are tagged, for example `v0.2-task1-4`.
 - **Updates:**
   - iOS often resumes a home-screen app instead of relaunching it.
-  - So `latest()` refetches `./`, `lib/astronomy.browser.min.js`, and the four JSON files with `cache: "no-store"` when the page loads and on each `visibilitychange` to visible.
+  - So `latest()` refetches `./`, `lib/astronomy.browser.min.js`, and the five JSON files with `cache: "no-store"` when the page loads and on each `visibilitychange` to visible.
   - If anything changed, the page calls `location.reload()`, but only when `cur` is null (no quiz running) and `editing` is false (the birth-data form or the placement quiz is not open).
 - **Install hint:** on iOS outside standalone mode, `home()` shows a one-time "共有ボタン→ホーム画面に追加" card. The `localStorage` key `"hoshi-a2hs"` records that it was shown.
 - iOS keeps a home-screen app's `localStorage` separate from Safari's.

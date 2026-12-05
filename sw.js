@@ -1,11 +1,11 @@
 // オフラインでも開けるようにするための Service Worker。
-// このサイトのファイル（index.html・integral/*.json・アイコンなど）はネット優先：
+// このサイトのファイル（index.html・integral/*.json・learn/*.json・アイコンなど）はネット優先：
 //   つながっていれば最新版、圏外なら保存しておいた版を使う。
 // 外部のファイル（Google Fonts）はキャッシュ優先：一度読み込んだら保存しておいた版を使う。
 // 保存の仕組みそのものを変えたときだけ CACHE の番号を上げる（ファイルの中身の更新だけなら不要）。
-const CACHE = "hoshi-v4";
+const CACHE = "hoshi-v5";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/apple-touch-icon.png", "./icons/icon-192.png", "./icons/icon-512.png",
-  "./integral/planet_quadrant.json", "./integral/aspect_quadrant.json", "./integral/planet_stage.json", "./integral/course.json",
+  "./integral/planet_quadrant.json", "./integral/aspect_quadrant.json", "./integral/planet_stage.json", "./integral/course.json", "./learn/reads.json",
   "./lib/astronomy.browser.min.js"];
 // Three.js（lib/three.module.js・lib/three.core.js、約2MB）は、3D表示を初めて開いたときに保存する（起動を遅くしないため）
 
