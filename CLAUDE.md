@@ -9,43 +9,122 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-`index.html` is a dependency-free Japanese app (星読みレッスン) for learning Western astrology. All HTML, CSS, and JS live in this one file. There is no build and no package manager. To run it, open the file in a browser (`open index.html`). The only external resource is the Google Fonts stylesheet (Zen Maru Gothic). A bottom tab bar has three parts:
+`index.html` is a dependency-free Japanese app (星読みレッスン) for learning Western astrology. All HTML, CSS, and JS live in this one file. The only other data are the JSON files in `integral/`, which hold the integral-theory texts. There is no build and no package manager. The only external resource is the Google Fonts stylesheet (Zen Maru Gothic).
 
-- **学ぶ (learn)** `home()`: Duolingo-style lessons with XP, daily streaks, lives, and weak-point review, plus a "マイチャートで学ぶ" quiz built from the user's own chart.
-- **チャート (chart)** `chartV()`: the user's natal chart, computed from birth date, time, and place. It shows an SVG wheel and an explanation that changes with the 初心者/中級/上級 level (`S.lv`).
-- **占い (fortune)** `fort(period)`: transit readings for day, week, month, or year, plus synastry `compat()`/`compatR(i)`. Every reading ends with 学びメモ (glossary notes linking to lessons) and a quiz generated from that reading, so fortune-telling also teaches astrology.
+To run it, serve the folder over http, for example `python3 -m http.server`. Opening `index.html` directly with `file://` works too, but then the JSON cannot load and the integral features hide themselves.
 
-Sound effects are synthesized with Web Audio in `beep()`, so there are no audio files. `navigator.audioSession.type = "ambient"` makes them respect the iPhone silent switch. `S.snd` toggles them.
+`TASK.md` is the user's task list. Work through it in order, implement only what it lists, mark finished items `[x]`, and commit after each section. Ask the user before adding any external library.
+
+A bottom tab bar has three parts:
+
+- **学ぶ (learn)** `home()`:
+  - Duolingo-style lessons with XP, daily streaks, lives, and spaced-repetition review (今日の復習).
+  - Glyph tools: `kigo()` builds glyphs from their parts, `cards()` is flashcards, `glyphQuiz()` is a quiz.
+  - The インテグラル理論コース `igHome()`: a 3-question placement quiz, then 5 beginner units or 6 intermediate units.
+- **チャート (chart)** `chartV()`:
+  - The natal chart: an SVG wheel plus accordions whose content changes with the 初心者/中級/上級 level (`S.lv`).
+  - Quadrant tabs (`S.qd`) add an integral-quadrant reading to each placement.
+  - A 発達段階で読む accordion and a canvas 3D view `sky3d()`.
+- **占い (fortune)** `fort(period)`:
+  - Personal transits for day, week, month, or year.
+  - The 時代 (era) section `era()`, which reads the sky itself for 今日/今週/今月/月齢/季節/今年/10年 (`S.ep`).
+  - Synastry `compat()`/`compatR(i)`.
+  - Every reading ends with 学びメモ (glossary notes linking to lessons) and a quiz built from that reading.
+
+**Sound and motion:**
+- **Sound:** `beep(name)` synthesizes all sounds with Web Audio. The names are `ok`, `ng`, `done`, `bell`, `fail`, and `p0`–`p9` (one pitch per planet). There are no audio files. `navigator.audioSession.type="ambient"` makes sounds respect the iPhone silent switch.
+- **Haptics:** `buzz()` gives haptic feedback. It uses `navigator.vibrate`, or on iOS it clicks a hidden `<input type="checkbox" switch>`.
+- **Motion:** all motion is CSS. `calm()` (`S.mot===false` or the OS reduced-motion setting) sets `data-calm` on `<html>`, which stops every animation.
+- **Settings:** `S.snd` turns sound and haptics on or off.
 
 ## Check after changes
 
-`node tests/smoke.js index.html` runs every screen against a stub DOM for several birth-data cases (time known or unknown, overseas, Japanese DST), then plays a quiz to the end. It fails on exceptions, on `undefined`/`NaN` in the output, and on quiz answers missing from their option pool. Also open the page at an iPhone-sized width.
+- `node tests/smoke.js index.html` runs every screen against a stub DOM for several birth-data cases (time known or unknown, overseas, Japanese DST), at every level and in every era period. It reads `integral/*.json` from disk. It also plays lessons, the review, and the integral course to the end. It fails on:
+  - exceptions
+  - `undefined`/`NaN`/`{A}` in the output
+  - quiz answers missing from their option pool
+  - onclick names that collide with browser built-ins (`tests/builtin-names.txt`)
+- `node tests/astro.js index.html` compares planets, ASC/MC, and Placidus cusps with Swiss Ephemeris reference values (`tests/reference.json`).
+- Also open the page at an iPhone-sized width. Headless Chrome needs a window at least 500 px wide.
 
 ## PWA and publishing
 
 - `manifest.webmanifest`: all paths are relative (`./`), so the app works under `/StarReading/`.
-- `sw.js`: navigations are network-first with `cache: "no-cache"`. Everything else is cache-first. Requests with `cache: "no-store"` pass straight through to the network. Bump `CACHE` only when the icons or the caching logic change.
+- `sw.js`:
+  - Same-origin files (the page, `integral/*.json`, icons) are network-first with a cache fallback.
+  - Cross-origin files (fonts) are cache-first.
+  - Requests with `cache: "no-store"` pass straight through to the network.
+  - Bump `CACHE` (now `hoshi-v3`) only when the cached file list or the caching logic changes.
 - `icons/`: full-bleed PNGs at 180, 192, and 512, with the artwork inside the maskable safe zone.
-- The site is published at `https://dronehead39.github.io/StarReading/` from the root of `main` in the public repo `Dronehead39/StarReading`. Pushing to `main` deploys it.
-- **Updates:** iOS often resumes a home-screen app instead of relaunching it. So `index.html` fetches `./` with `cache: "no-store"` when it loads and again on each `visibilitychange` to visible. If the text has changed, it calls `location.reload()`, but only when `cur` is null (no quiz running) and `editing` is false (the birth-data form is not open).
+- The site is published at `https://dronehead39.github.io/StarReading/` from the root of `main` in the public repo `Dronehead39/StarReading`. Pushing to `main` deploys it. Milestones are tagged, for example `v0.2-task1-4`.
+- **Updates:**
+  - iOS often resumes a home-screen app instead of relaunching it.
+  - So `latest()` refetches `./` and the four JSON files with `cache: "no-store"` when the page loads and on each `visibilitychange` to visible.
+  - If anything changed, the page calls `location.reload()`, but only when `cur` is null (no quiz running) and `editing` is false (the birth-data form or the placement quiz is not open).
 - **Install hint:** on iOS outside standalone mode, `home()` shows a one-time "共有ボタン→ホーム画面に追加" card. The `localStorage` key `"hoshi-a2hs"` records that it was shown.
 - iOS keeps a home-screen app's `localStorage` separate from Safari's.
 
 ## Architecture
 
-**Rendering:** `<div id="app">` (`A`) is rebuilt by each screen function through `show(html)`, which also scrolls to the top. Handlers are inline `onclick="fn(...)"`, so screen functions must stay global. Each tab screen calls `idle(rerenderFn)`. That clears `cur` and `editing` and stores `again`, which `setLv()` and `tgSnd()` call to re-render the current screen.
+**Rendering:**
+- `<div id="app">` (`A`) is rebuilt by each screen function through `show(html)`. `show` also runs `G()`, which swaps astro glyph characters for SVG `<use href="#g-…">` icons from the `GSPRITE` sprite, and scrolls to the top.
+- Handlers are inline `onclick="fn(...)"`, so screen functions must stay global. Their names must not shadow element properties such as `form`.
+- Each tab screen calls `idle(rerenderFn)`. That clears `cur` and `editing` and stores `again`, which settings toggles call to re-render the current screen.
 
-**Lesson data → questions:** the raw tables are `SG` (signs: `[glyph, name, element, modality, ruler, keyword]`), `PL`, `HS`, `AS` (order ☌⚹□△☍ matches `DEG`/`ORB`/`HK`), and `TM`. `L` derives the lessons from them. A question is `[prompt, bigGlyph, answer, pool, explanation, noWeak]`. `mk()` builds 4 options (the answer plus 3 distinct distractors), and answers are compared as strings, so the answer must be in its pool. Chart, fortune, and compatibility questions are generated at runtime (`myQs`, `r*().qs`, `compatR`). Fortune questions set `noWeak=1` because they change with the date. `myQs` questions do go into `weak`, and `review()` draws from `allQs()` = lessons + `myQs`.
+**Lesson data → questions:**
+- **Raw tables:** `SG` (signs: `[glyph, name, element, modality, ruler, keyword]`), `PL`, `HS`, `AS` (order ☌⚹□△☍ matches `DEG`/`ORB`/`HK`; minor aspects are in `MINA`), and `TM`.
+- **Lessons:** `L` derives the lessons from these tables. `L[9]` (自分のチャートを読む) builds its cards and questions from `myQs` through getters. `UNITS` sets the display order and the unit headings. The order of `L` itself must never change, because `S.done` is keyed by array index.
+- **Question tuple:** `[prompt, bigGlyph, answer, pool, explanation, noWeak]`. `mk()` builds 4 options (the answer plus 3 distinct distractors). Answers are compared as strings, so the answer must be in its pool. The explanation is shown as なぜ？.
+- **Runtime questions:** fortune, era, and compatibility questions set `noWeak=1`. `allQs()` = lessons (including `myQs`) + integral course units.
+- **Spaced repetition:** `srs(q, ok)` stores `S.srs[key] = {b: box, d: dueDay}` with intervals `SRI` = 1/3/7/14/30/60 days. `dueQs()` (weak items plus items that are due) feeds `review()`.
 
 **Astro engine** (between `/*ASTRO*/` markers, pure functions):
 - `plon(k, jd)` gives the tropical longitude of body `k`: 0 Sun, 1 Moon, 2–9 Mercury–Pluto, 10 mean north node. Planets use the JPL approximate Keplerian elements (Table 1, valid 1800–2050) plus precession. The Moon uses Meeus ch. 47 main terms.
+- `plat(k, jd)` gives the ecliptic latitude, used by the 3D view.
 - `angles(jd, lat, lon)` gives ASC, MC, and Placidus cusps, falling back to equal houses near the poles.
-- Checked against Swiss Ephemeris: planets within about 0.25° (worst for Jupiter and Saturn), the Moon within about 1′, angles and cusps within about 1′. Keep birth dates within 1900–2049 (the form enforces this).
+- Accuracy against Swiss Ephemeris (`tests/astro.js`): planets within about 0.2° (worst for Saturn and Jupiter), the Moon, angles, and cusps within about 1′, latitudes within about 1′.
+- Keep birth dates within 1900–2049 (the form enforces this). Era calculations stop at `ERA_END` (2049-12-31).
 
-**Charts:** `chart(person)` returns `{P, h, known, dst, lon, n}`. `lon` is indexed like `BN`: 0–10 are bodies, 11 is ASC, 12 is MC (11 and 12 exist only when the birth time is known). A Japanese birthplace is an index into `PF` (prefecture capitals, UTC+9), and dates in Japan's 1948–51 summer time are shifted by an hour. `p:-1` means custom `lat`/`lon`/`tz`. An unknown time uses noon and leaves out houses, ASC, and MC. `myChart()` memoizes the chart for `S.me`.
+**Event detection** (just above `// ===== 占うタブ`):
+- **Core:** `zeros(f, j0, j1, step)` samples a signed angle and bisects (`bis`) each sign change, skipping ±180° wraps.
+- **Built on `zeros`:**
+  - `ingr` (sign ingresses) and `stat` (stations)
+  - `mutual` (exact sky-to-sky aspects)
+  - `lun` (8 lunar phases) and `seasons` (equinoxes and solstices)
+  - `ecl` (eclipses: syzygy with Moon latitude under 1.45° for solar and 1.55° for lunar, including penumbral; checked against 2024–31)
+  - `voidOf` (void-of-course Moon)
+- **Transits:** `hits()` finds transits to the natal chart.
+- **Caching:** results are memoized in `EMC` (per period and birth data) and `SKYM` (shared sky events).
+- **Categories:** `cat()` sorts transits into 試練/暁光/落とし穴.
 
-**Session state:** `cur` holds the active quiz. `cur.i` is the lesson index: `-1` is the mixed challenge, `-2` is review, and `-3` is a chart/fortune quiz (no stars). `cur.back` is the onclick string that returns to the screen the quiz came from.
+**Charts:**
+- `chart(person)` returns `{jd, P, h, known, dst, lon, n}`. `lon` is indexed like `BN`: 0–10 are bodies, 11 is ASC, 12 is MC (11 and 12 exist only when the birth time is known).
+- A Japanese birthplace is an index into `PF` (prefecture capitals, UTC+9). Dates in Japan's 1948–51 summer time are shifted by an hour. `p:-1` means custom `lat`/`lon`/`tz`.
+- An unknown time uses noon and leaves out houses, ASC, and MC.
+- `myChart()` memoizes the chart for `S.me`, keyed by `MKY`.
+- `wheel(c, outer, lines)` draws a single wheel, or a bi-wheel when `outer` (`{n, P}`) is given. The bi-wheel is used for synastry and the era sky.
 
-**Persistence:** `S` is saved to `localStorage` under `"hoshi2"`. Learning fields: `done`, `xp`, `streak`, `last`, `weak`. Other fields: `theme`, `snd`, `lv`, `fp` (last fortune period), `me` (the user's birth data), and `people` (compatibility partners). Progress reset keeps `me`, `people`, and the settings. `weak` is keyed by prompt+glyph+answer, so rewording a question orphans its entries, and reordering `L` shifts the saved stars.
+**Integral theory:**
+- `IGP` fetches `integral/planet_quadrant.json`, `aspect_quadrant.json`, `planet_stage.json`, and `course.json` into `IG`. `IG` stays null on `file://` or when offline before the first load, and every integral UI checks `IG` first.
+- The text lives in the JSON, not in the JS. `aspect_quadrant.json` templates use `{A}`/`{B}`, filled from `planet_quadrant.json` phrases.
 
-**Theming:** colors are CSS custom properties on `:root`, with dark mode through `prefers-color-scheme` or `data-theme`. Glyphs inside the SVG wheel get `︎` so iOS draws them as text instead of emoji.
+**Session state:** `cur` holds the active quiz. `cur.back` is the onclick string that returns to the screen the quiz came from. `cur.i` is the lesson index, with these special values:
+- `-1`: mixed challenge
+- `-2`: review
+- `-3`: chart/fortune quiz (no stars)
+- `-4`: integral unit (`cur.unit`, stars go to `S.igDone`)
+
+**Persistence:** `S` is saved to `localStorage` under `"hoshi2"`.
+- **Learning fields:** `done`, `xp`, `streak`, `last`, `weak`, `srs`, `igDone`.
+- **Settings and other fields:**
+  - `theme`, `snd`, `mot`, `lv`, `minor`
+  - `fp` (fortune period), `ep` (era period)
+  - `qd`/`qseen` (quadrant tab and how often each was viewed), `igp` (planet in the stage reading), `igc` (course A/B)
+  - `me` (the user's birth data), `people` (compatibility partners)
+- Progress reset keeps `me`, `people`, and the settings.
+- `weak` and `srs` are keyed by prompt+glyph+answer, so rewording a question orphans its entries.
+
+**Theming:**
+- Colors are CSS custom properties on `:root`, with dark mode through `prefers-color-scheme` or `data-theme`. Planet colors are `--pc0`…`--pc9`.
+- Wrong answers use the soft `--sf` lavender, not red.
+- Glyphs drawn as text (canvas, SVG `<text>`) get `︎` so iOS draws them as text instead of emoji. Strip glyphs with `GRX` before putting labels into SVG `<text>`, because `G()` would otherwise insert nested SVG.
