@@ -112,7 +112,7 @@ function hl(ids,label,from){
  if(list.length){cap.querySelector("span").innerHTML=G("<span>図で表示中："+esc(label)+"</span>");HLBACK=from||null;document.querySelector(".wheel").scrollIntoView({behavior:"smooth",block:"start"})}
 }
 function hlBack(){const e=HLBACK&&document.getElementById(HLBACK);hl("");if(e)e.scrollIntoView({behavior:"smooth",block:"center"})}
-function tgMinor(){S.minor=!S.minor;save();ACC["a-as"]=true;again()}
+function tgMinor(){S.minor=!S.minor;save();ACC["a-as"]=true;redo()}
 
 // ===== チャートタブ（要約 → 折りたたみの詳細。中身はレベルで変わる）=====
 const ACC={};

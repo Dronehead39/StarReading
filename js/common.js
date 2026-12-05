@@ -15,7 +15,13 @@ const A=document.getElementById("app");
 const key=q=>q[0]+q[1]+q[2];
 let cur=null,rs=0,editing=false,again=()=>home(),FQ=[];
 if(S.theme)document.documentElement.dataset.theme=S.theme;
-const show=h=>{A.innerHTML=G(h);scrollTo(0,0)};
+// 画面の描き直し。別の画面に切り替えるときだけ一番上へ。同じ画面の中の切り替え（レベル・象限・期間など）は redo()/hold() でスクロール位置を保つ。
+// 学ぶタブ（home）を離れるときはスクロール位置を HY に覚えておき、戻ったときにそこへ戻す（レッスンの「×」で元のユニットへ）
+let KEEPY=false,SCR="",HY=0;
+const sy=()=>typeof scrollY==="number"?scrollY:0;
+const show=h=>{if(SCR==="home")HY=sy();SCR="";A.innerHTML=G(h);if(KEEPY)KEEPY=false;else scrollTo(0,0)};
+function hold(){KEEPY=true}
+const redo=()=>{const y=sy();KEEPY=true;again();KEEPY=false;scrollTo(0,y)};
 const idle=f=>{cur=null;editing=false;again=f};
 
 // ===== 効果音（Web Audio でその場で音を作る。音声ファイルは不要）=====
@@ -38,7 +44,7 @@ function beep(n){
 // 動きは CSS アニメーションだけ。設定の「動きを減らす」か、端末の「視差効果を減らす」で止まる。
 const calm=()=>S.mot===false||matchMedia("(prefers-reduced-motion: reduce)").matches;
 function setCalm(){document.documentElement.dataset.calm=calm()?"1":""}
-function tgMot(){S.mot=S.mot===false;save();setCalm();again()}
+function tgMot(){S.mot=S.mot===false;save();setCalm();redo()}
 const PASTEL=["#B9A7F2","#8FE0C4","#F7B3CB","#9CD3F5"];
 // 正解：押したボタンから小さな星がふわっと散る
 function sparkle(el){
@@ -81,7 +87,7 @@ const GOALS=[[50,"気軽に"],[100,"ふつう"],[200,"しっかり"]];
 const todayXP=()=>S.dxp&&S.dxp.d===new Date().toDateString()?S.dxp.x:0;
 // 連続日数：最後に学んだ日が今日か昨日なら続いている。それより前なら途切れている（0日）
 const streakNow=()=>{const t=new Date(),y=new Date(t-864e5).toDateString();return S.last===t.toDateString()||S.last===y?S.streak:0};
-function setGoal(g){S.goal=g;save();again()}
+function setGoal(g){S.goal=g;save();redo()}
 function goalCard(){
  const x=todayXP(),g=S.goal||100,ok=x>=g,sk=streakNow(),td=S.last===new Date().toDateString();
  return`<div class="card goal"><div class="gl1"><div class="gm">${moonSvg(Math.max(sk,1))}</div><div><b>連続 ${sk}日</b><small>${td?"今日も学びました":sk?"今日学ぶと、連続が続きます":"今日から始めましょう"}</small></div></div>
@@ -89,7 +95,7 @@ function goalCard(){
  <small class="gmsg">${ok?"今日の目標を達成しました":`あと ${g-x} XP（およそ${Math.ceil((g-x)/80*2)/2}レッスン）`}</small>
  <div class="gsel" role="group" aria-label="1日の目標">${GOALS.map(([v,n])=>`<button class="${v===g?"on":""}" aria-pressed="${v===g}" onclick="setGoal(${v})">${n}<small>${v} XP</small></button>`).join("")}</div></div>`;
 }
-function tgSnd(){S.snd=!S.snd;save();if(S.snd)beep("ok");again()}
+function tgSnd(){S.snd=!S.snd;save();if(S.snd)beep("ok");redo()}
 
 // ===== iPhone 向け「ホーム画面に追加」の案内（一度だけ）=====
 const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
@@ -102,9 +108,9 @@ const SHARE=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 // ===== 共通パーツ =====
 const head=(t,s)=>`<header><div><b>${t}</b><small>${s}</small></div><div class="stats"><span>連続 ${streakNow()}日</span><span>${S.xp} XP</span></div></header>`;
 const tabs=n=>`<nav class="tabs">${[["✦","学ぶ","home()"],["◎","チャート","chartV()"],["☾","占い","fort()"]].map((x,i)=>`<button class="${i===n?"on":""}" onclick="${x[2]}" ${i===n?'aria-current="page"':""}><span>${x[0]}</span>${x[1]}</button>`).join("")}</nav>`;
-const seg=(opts,on,fn)=>`<div class="seg">${opts.map(([k,t])=>`<button class="${k===on?"on":""}" onclick="${fn}(${JSON.stringify(k).replace(/"/g,"'")})">${t}</button>`).join("")}</div>`;
+const seg=(opts,on,fn)=>`<div class="seg">${opts.map(([k,t])=>`<button class="${k===on?"on":""}" onclick="hold();${fn}(${JSON.stringify(k).replace(/"/g,"'")})">${t}</button>`).join("")}</div>`;
 const lvSel=()=>`<p class="lvl">説明のレベル</p>`+seg([[0,"初心者"],[1,"中級"],[2,"上級"]],S.lv,"setLv");
-function setLv(n){S.lv=n;save();again()}
+function setLv(n){S.lv=n;save();redo()}
 const memo=m=>m.length?`<div class="card memo"><h3>学びメモ</h3>${m.map(([t,l])=>`<p>${t}${l>=0?` <button class="lk" onclick="intro(${l})">レッスン「${L[l].t}」へ</button>`:""}</p>`).join("")}</div>`:"";
 const items=(t,s,its)=>`<div class="card"><h2>${t}</h2>${s?`<p>${s}</p>`:""}${its.map(it=>`<div class="it"><b>${it.h}</b><div>${it.b}</div>${it.x?`<small><b class="why">根拠</b>${it.x}</small>`:""}</div>`).join("")}</div>`;
 

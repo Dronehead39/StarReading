@@ -5,7 +5,7 @@ const IGP=Promise.all(["planet_quadrant","aspect_quadrant","planet_stage","cours
 const QN={UL:"内面",UR:"行動・体",LL:"関係・文化",LR:"環境・仕組み"};
 const qOn=()=>IG&&S.qd&&S.qd!=="all";
 const qSel=()=>IG?`<p class="lvl">見る角度（インテグラルの4象限：内面・行動と体・関係と文化・環境と仕組み）</p>`+seg([["all","ふつう"],["UL","内面"],["UR","行動"],["LL","関係"],["LR","環境"]],S.qd||"all","setQd")+qHint():"";
-function setQd(k){S.qd=k;if(k!=="all")S.qseen[k]=(S.qseen[k]||0)+1;save();again()}
+function setQd(k){S.qd=k;if(k!=="all")S.qseen[k]=(S.qseen[k]||0)+1;save();redo()}
 // 同じ象限ばかり見ていたら、まだ見ていない象限をすすめる
 function qHint(){
  const q=S.qd||"all";if(q==="all")return"";
@@ -21,7 +21,7 @@ function stageAcc(c){
  const k=S.igp||0,ps=IG.ps,x=sgn(c.lon[k]);
  return acc("a-ig","発達段階で読む（インテグラル）",`<p class="lg">チャートは「どんな性質を持って生まれたか」＝タイプ（横軸）。インテグラル理論の段階は「その性質をどう使うか」（縦軸）。同じ配置でも、段階によって表れ方が変わります。</p><div class="pchips">${[...Array(10).keys()].map(j=>`<button class="${j===k?"on":""}" onclick="setIgp(${j})">${BG[j]}${BN[j]}</button>`).join("")}</div><h3>${BG[k]}${BN[k]}（${x[1]}）　ホームの象限：${QN[IG.pq.planets[k].home]}</h3>${ps.stages.map((s,j)=>`<div class="stg"><span class="sc" style="background:${s.c}">${s.n}</span><div>${ps.planets[k][j]}<small>${s.kw}</small></div></div>`).join("")}<p class="lg">${x[1]}の${BN[k]}なら、どの段階でも「${x[5]}」のスタイルが土台になります。いまの自分に近い言葉と、次に試したい言葉を探してみましょう。上の段階は下の段階を「含んで超える」もので、優劣ではありません。</p><p class="warn">${ps.disclaimer}</p><button class="btn ghost" onclick="igHome()">インテグラル理論コースへ</button>`,false);
 }
-function setIgp(k){S.igp=k;ACC["a-ig"]=true;save();again()}
+function setIgp(k){S.igp=k;ACC["a-ig"]=true;save();redo()}
 
 // ----- 学習コース -----
 function igHome(){

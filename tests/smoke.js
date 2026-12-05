@@ -7,7 +7,7 @@ const els={};const el=id=>els[id]||(els[id]={value:"",checked:false,textContent:
 const store={};
 global.document={body:{insertAdjacentHTML(){}},getElementById:id=>id==="app"?APP:el(id),documentElement:{dataset:{}},addEventListener(){},querySelectorAll:()=>[0,1,2,3].map(()=>({classList:{add(){},remove(){}},click(){}})),querySelector:()=>({style:{},focus(){},textContent:""}),visibilityState:"visible"};
 const APP={innerHTML:""};global.localStorage={getItem:k=>store[k]??null,setItem:(k,v)=>store[k]=v};
-global.navigator={userAgent:"iPhone",platform:"",maxTouchPoints:5};global.matchMedia=()=>({matches:false});global.scrollTo=()=>{};global.addEventListener=()=>{};global.location={protocol:"file:"};
+global.navigator={userAgent:"iPhone",platform:"",maxTouchPoints:5};global.matchMedia=()=>({matches:false});global.scrollTo=(x,y)=>{global.LASTSCROLL=y};global.addEventListener=()=>{};global.location={protocol:"file:"};
 global.Astronomy=require(path.join(root,"lib/astronomy.browser.min.js"));
 // fetch はディスク上のファイルを返す（integral/*.json の読み込み用）
 global.fetch=u=>{try{const t=fs.readFileSync(path.join(root,u),"utf8");return Promise.resolve({ok:true,json:()=>Promise.resolve(JSON.parse(t)),text:()=>Promise.resolve(t)})}catch(e){return Promise.resolve({ok:false})}};
@@ -20,7 +20,7 @@ const BUILTIN=new Set(fs.readFileSync(path.join(__dirname,"builtin-names.txt"),"
 const seen=new Set();
 let fails=0;const ng=(...a)=>{fails++;console.log("NG",...a)};
 const chk=(name)=>{const b=bad(out());if(b)ng(name,"→",b);
- for(const m of out().matchAll(/on(?:click|toggle|change)="(\w+)\(/g)){seen.add(m[1]);if(BUILTIN.has(m[1]))ng(name,"→ onclick の関数名",m[1],"はブラウザ組み込みの名前とぶつかります")}};
+ for(const m of out().matchAll(/on(?:click|toggle|change)="(?:hold\(\);)?(\w+)\(/g)){seen.add(m[1]);if(BUILTIN.has(m[1]))ng(name,"→ onclick の関数名",m[1],"はブラウザ組み込みの名前とぶつかります")}};
 const pool=(qs,name)=>{for(const q of qs){if(!q[3].includes(q[2]))ng(name,"正解が選択肢に無い",q[0]);if(new Set(q[3]).size<2)ng(name,"選択肢が少ない",q[0])}};
 const playAll=(name,re)=>{let n=0;while(run.cur()&&run.cur().q.length&&n<80){const q=run.cur().q[0];run.pick(q.opts.indexOf(q.a));run.ask();n++}chk(name);if(!re.test(out()))ng(name,"クイズが最後まで進まない")};
 // ファイルを分けて読み込む順番のテスト：ブラウザと同じく1ファイルずつ別の <script> として動かす。
@@ -70,6 +70,9 @@ await run.RDP;{const R=run.RD;if(!R)ng("読み物（learn/reads.json）が読み
  for(const u of us){const r=R[u.id];if(!r||!r.k||!r.t||!r.b)ng("読み物がない",u.id);else{run.intro(run.L().findIndex(l=>l.id===u.ls[0]));chk("read "+u.id);if(!out().includes(r.b.slice(0,8)))ng("読み物が出ない",u.id)}}
  for(const k in R)if(!us.some(u=>u.id===k))ng("使われていない読み物",k);
  const second=us.find(u=>u.ls.length>1);run.intro(run.L().findIndex(l=>l.id===second.ls[1]));if(/class="card read"/.test(out()))ng("ユニットの2つ目のレッスンにも読み物が出る")}}
+ // スクロール位置：レッスンの「×」で学ぶタブの元の位置へ戻る。同じ画面の中の切り替え（レベル・象限・段階の天体）では上に戻らない
+ {run.home();global.scrollY=1234;run.intro(3);if(global.LASTSCROLL!==0)ng("別の画面に切り替えても一番上へ行かない");global.scrollY=0;run.home();if(global.LASTSCROLL!==1234)ng("レッスンから戻ったとき、学ぶタブの元の位置に戻らない",global.LASTSCROLL);
+  const keep=run.S.me;run.S.me=people[0];run.chartV();global.scrollY=800;run.setIgp(3);if(global.LASTSCROLL!==800)ng("段階で読むの天体をタップすると上に戻る");run.setLv(1);if(global.LASTSCROLL!==800)ng("レベルを切り替えると上に戻る");run.setQd("UL");if(global.LASTSCROLL!==800)ng("象限を切り替えると上に戻る");run.setQd("all");run.setLv(0);run.S.me=keep;global.scrollY=0}
  run.home();chk("home-empty");run.chartV();chk("chart-empty");run.fort();chk("fort-empty");
  for(const me of people){run.S.me=me;run.S.people=people.filter(p=>p!==me);
   for(const lv of [0,1,2]){run.setLv(lv);run.chartV();chk(me.n+" chart lv"+lv);run.S.minor=!run.S.minor;run.chartV();chk(me.n+" chart minor lv"+lv);
