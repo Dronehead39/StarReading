@@ -5,7 +5,7 @@ function scan(c,ts,j0,days,step,mx){
  for(let d=0;d<=days;d+=step){const j=j0+d;for(const t of ts){const tl=plon(t,j);for(const n of pts(c)){const a=asp(tl,c.lon[n],mx(t));if(a){const k=t+"-"+n+"-"+a.i;if(!best[k]||a.o<best[k].o)best[k]={t,n,i:a.i,o:a.o,j}}}}}
  return Object.values(best).sort((a,b)=>a.o-b.o);
 }
-const nat=(t,n,i)=>HK[i]>0?`${TH[n]}に追い風。${TH[t].split("・")[0]}の力がスムーズに働きます。`:HK[i]<0?`${TH[n]}に刺激が入りやすいとき。あせらず向き合えば成長のチャンスに。`:`${TH[n]}が強調されるとき。${TH[t].split("・")[0]}のテーマと重なります。`;
+const nat=(t,n,i)=>phr(HK[i]>0?"thm":HK[i]<0?"ttn":"tfu",t+"-"+n+"-"+i,{N:TH[n],T:TH[t].split("・")[0]});
 const tItem=(h,showDay)=>({h:`${nb(h.t)} ${AS[h.i][0]} あなたの${BN[h.n]} <span class="st">ステート</span>`,b:`${AS[h.i][1]}（${AS[h.i][2]}・${AS[h.i][3]}）。${nat(h.t,h.n,h.i)}`,x:`オーブ ${h.o.toFixed(1)}°${showDay?`／いちばん近づく日：${md(h.j)}`:""}`});
 const tQ=h=>[`空の${BN[h.t]}とあなたの${BN[h.n]}の角度は約${DEG[h.i]}°。このアスペクトは？`,"",AS[h.i][1],ASN,`${AS[h.i][0]} ${AS[h.i][1]}（${AS[h.i][2]}）：${AS[h.i][3]}`,1];
 const MEMO_T=["<b>トランジット</b>：いま空を動いている天体のこと。生まれたときの天体（ネイタル）と比べて読むのが、占いの基本です。",-1];
@@ -210,7 +210,9 @@ function tline(d,list){
 }
 function era(){
  const p=S.ep||"d",c=myChart(),d=eraData(c,p),lv=S.lv,lim=[4,7,12][lv];
- const per=d.per.filter(x=>x.c).concat(d.per.filter(x=>!x.c).slice(0,lim)),cats=[...d.sky.filter(x=>x.c),...per.filter(x=>x.c)].sort((a,b)=>a.j-b.j),plain=per.filter(x=>!x.c);
+ const per=d.per.filter(x=>x.c).concat(d.per.filter(x=>!x.c).slice(0,lim)),cats=[...d.sky.filter(x=>x.c),...per.filter(x=>x.c)].sort((a,b)=>a.j-b.j),plain0=per.filter(x=>!x.c);
+ // 計算結果は期間ごとに保存しているので、言い換え（phr）は画面に出す項目だけで、出す順に選び直す（同じ画面で同じ言い回しを重ねない）
+ PU={};const re=x=>x.x&&x.x.n!==undefined?{...x,body:hitItem(c,x.x).body}:x,catsR=cats.map(re),plain=plain0.map(re);
  const sky=d.sky.filter(x=>!x.c).slice(0,[10,16,30][lv]);
  const it=x=>`<div class="it${x.c==="dw"?" dwi":""}">${x.c==="dw"?FEATHER:""}${x.c?`<span class="cat" style="background:${CAT[x.c][1]}">${CAT[x.c][0]}</span>`:""}<b>${x.h}</b><div>${x.body}</div>${x.m?`<small class="meta">${x.m}</small>`:""}</div>`;
  FQ=d.qs;
@@ -220,7 +222,7 @@ function era(){
  +(p==="l"?`<div class="card">${lunar(d)}</div>`:"")
  +`<div class="card wheel"><p class="lg">内側＝あなたのホロスコープ（個の象限 UL・UR）、外側＝${d.o.n}（集合の象限 LL・LR）。線は、2つの重なり（2°以内）です。</p>${wheel(c,d.o,d.lines)}</div>`
  +`<div class="card"><h2>タイムライン</h2><p class="lg">横にスクロールできます。帯は続く期間、丸はその日の出来事です。</p><div class="tlw">${tline(d,tlist)}</div></div>`
- +`<div class="card"><h2>試練・幸運の羽・落とし穴</h2>${cats.length?cats.map(it).join(""):`<p>この期間に目立つものはありません。おだやかに過ごせそうです。</p>`}</div>`
+ +`<div class="card"><h2>試練・幸運の羽・落とし穴</h2>${catsR.length?catsR.map(it).join(""):`<p>この期間に目立つものはありません。おだやかに過ごせそうです。</p>`}</div>`
  +`<div class="card"><h2>空の出来事</h2>${sky.length?sky.map(it).join(""):"<p>大きな動きはありません。</p>"}</div>`
  +(plain.length?`<div class="card"><h2>あなたの星との角度</h2>${plain.map(it).join("")}</div>`:"")
  +memo([["<b>時代のホロスコープ</b>：個人ではなく「いまの空」そのものを読む見方（マンデン占星術）。自分のホロスコープとの角度（トランジット）を見ると、時代のテーマが自分のどこに入ってくるかがわかります。",-1],
@@ -270,7 +272,7 @@ function compatR(i){
  const hs=[];SA.forEach(x=>SB.forEach(y=>{const o=asp(a.lon[x],b.lon[y],x<2||y<2?6:4);if(o)hs.push({x,y,...o,id:"s"+x+"_"+y,card:SYN.find(s=>s.f({x,y})).k})}));hs.sort((p,q)=>p.o-q.o);
  const e0=[sgn(a.lon[0])[2],sgn(b.lon[0])[2]],e1=[sgn(a.lon[1])[2],sgn(b.lon[1])[2]],n=[2,4,99][S.lv];
  const pk=(x,y)=>{const k=Math.min(x,y)+"-"+Math.max(x,y);return PNOTE[k]||(x===6||y===6?PNOTE.s:x===11||y===11?PNOTE.a:"")};
- const it=h=>`<div class="it tap" id="sy${h.id}" onclick="hl('${h.id}','${esc(a.n)}の${nb(h.x)}${AS[h.i][0]}${bn}の${nb(h.y)}','sy${h.id}')"><b><i class="dot" style="background:${GCOL[GRP(h.i)]}"></i>${an}の${nb(h.x)} ${AS[h.i][0]} ${bn}の${nb(h.y)} <span class="st">${STR(h.o)}</span></b><div>${AS[h.i][1]}（${AS[h.i][2]}）：${HK[h.i]>0?"自然に支え合える関係。":HK[h.i]<0?"ぶつかりやすいけれど、向き合うほど関係が深まるポイント。":"テーマが重なり、強く影響し合う関係。"}${pk(h.x,h.y)}</div>${S.lv>=1?`<small>オーブ ${h.o.toFixed(1)}°</small>`:""}</div>`;
+ const it=h=>`<div class="it tap" id="sy${h.id}" onclick="hl('${h.id}','${esc(a.n)}の${nb(h.x)}${AS[h.i][0]}${bn}の${nb(h.y)}','sy${h.id}')"><b><i class="dot" style="background:${GCOL[GRP(h.i)]}"></i>${an}の${nb(h.x)} ${AS[h.i][0]} ${bn}の${nb(h.y)} <span class="st">${STR(h.o)}</span></b><div>${AS[h.i][1]}（${AS[h.i][2]}）：${phr(HK[h.i]>0?"shm":HK[h.i]<0?"stn":"sfu",h.id)}${pk(h.x,h.y)}</div>${S.lv>=1?`<small>オーブ ${h.o.toFixed(1)}°</small>`:""}</div>`;
  const cards=SYNORD.map(k=>SYN.find(s=>s.k===k)).map(s=>{
   const l=hs.filter(h=>h.card===s.k),hm=l.filter(h=>HK[h.i]>=0),tn=l.filter(h=>HK[h.i]<0);
   const ex=s.k==="sun"?`太陽どうし（${sgn(a.lon[0])[1]}×${sgn(b.lon[0])[1]}）：${erel(...e0)}`:s.k==="moon"?`月どうし（${sgn(a.lon[1])[1]}×${sgn(b.lon[1])[1]}）：${erel(...e1)}`:"";

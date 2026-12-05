@@ -32,7 +32,15 @@ const sy=()=>typeof scrollY==="number"?scrollY:0;
 const show=h=>{if(SCR==="home")HY=sy();SCR="";A.innerHTML=G(h);if(KEEPY)KEEPY=false;else scrollTo(0,0);typeof ugSet==="function"&&ugSet("")};
 function hold(){KEEPY=true}
 const redo=()=>{const y=sy();KEEPY=true;again();KEEPY=false;scrollTo(0,y)};
-const idle=f=>{cur=null;editing=false;again=f};
+const idle=f=>{cur=null;editing=false;again=f;PU={}};
+// 言い換え：kind の候補から、seed（配置から決まる文字列）で選ぶ。この画面ですでに使った候補は飛ばす（全部使ったら重なってよい）
+let PU={};
+const hsh=t=>{let h=7;for(const c of String(t))h=(h*31+c.charCodeAt(0))>>>0;return h};
+function phr(kind,seed,v){
+ const L=PHR[kind],u=PU[kind]=PU[kind]||new Set;let i=hsh(seed)%L.length;
+ if(u.size<L.length)while(u.has(i))i=(i+1)%L.length;u.add(i);
+ return L[i].replace(/\{N\}/g,v&&v.N||"").replace(/\{T\}/g,v&&v.T||"");
+}
 
 // ===== 効果音（Web Audio でその場で音を作る。音声ファイルは不要）=====
 let AC=null;

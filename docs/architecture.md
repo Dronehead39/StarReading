@@ -59,6 +59,10 @@ A bottom tab bar has three parts.
 - **Rewording questions:** add `[old, new]` to `RENAME` in `js/common.js`. `renameKeys()` rewrites `S.weak`/`S.srs` keys once (`S.rn` counts the pairs already applied), so the records follow the new wording.
 - **Spaced repetition:** `srs(q, ok)` stores `S.srs[key] = {b: box, d: dueDay}` with intervals `SRI` = 1/3/7/14/30/60 days. `dueQs()` (weak items plus items that are due) feeds `review()`.
 
+## Paraphrases
+
+`PHR` in `js/data.js` holds 4–7 wordings per meaning (aspect groups, transit readings, synastry). `phr(kind, seed, vars)` picks one from a hash of the placement, skipping wordings already used on the current screen (`PU`, reset by `idle()`), so a screen never repeats a phrase while another is unused, and the same chart always gets the same text. The era view caches its data, so `era()` re-picks the wordings for the items it shows. The smoke test fails a screen that repeats a wording while another is unused.
+
 ## Session state
 
 `cur` holds the active quiz, started by `run(qs, i, color, n, back)`. `cur.back` is the onclick string that returns to the screen the quiz came from. `cur.i` is the lesson index, with these special values:

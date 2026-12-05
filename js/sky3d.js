@@ -180,7 +180,7 @@ function summary(c){
   if(Math.max(Math.abs(ns),Math.abs(ew))>=4)r.push(Math.abs(ns)>=Math.abs(ew)?(ns>0?`天体が南半球（7〜12室）に${n.So}つ集中 → 人との関わりや社会の中で自分が育つタイプ。`:`天体が北半球（1〜6室）に${n.N}つ集中 → 自分の内面や身近な暮らしを土台に育つタイプ。`):(ew>0?`天体が東半球（ASC側）に${n.E}つ集中 → 自分の意志で道を切り開くタイプ。`:`天体が西半球（DSC側）に${n.W}つ集中 → 人との出会いが道を開くタイプ。`));
  }
  const a=allAsp(c).find(a=>a.i<5&&a.y<10);
- if(a)r.push(lv>=2?`いちばん強いアスペクトは${BN[a.x]}${AX(a.i)[0]}${BN[a.y]}（${AX(a.i)[1]}・オーブ${a.o.toFixed(1)}°） → ${TH[a.x]}と${TH[a.y]}が${GVERB[GRP(a.i)]}。`:`いちばん強いアスペクトは${BN[a.x]}と${BN[a.y]}の${AX(a.i)[1]} → ${TH[a.x]}と${TH[a.y]}が${GVERB[GRP(a.i)]}。`);
+ if(a)r.push(lv>=2?`いちばん強いアスペクトは${BN[a.x]}${AX(a.i)[0]}${BN[a.y]}（${AX(a.i)[1]}・オーブ${a.o.toFixed(1)}°） → ${TH[a.x]}と${TH[a.y]}が${phr(GRP(a.i),a.id)}。`:`いちばん強いアスペクトは${BN[a.x]}と${BN[a.y]}の${AX(a.i)[1]} → ${TH[a.x]}と${TH[a.y]}が${phr(GRP(a.i),a.id)}。`);
  const p=patterns(c)[0];if(p)r.push(`${p.n}（${p.t}）を持つホロスコープ → 詳しくは「全体のパターン」へ。`);
  if(lv<2)return r.slice(0,qOn()?6:5);
  const dg=[0,1,2,3,4,5,6].map(k=>[k,dign(k,c.lon[k])]).filter(x=>x[1]>=0);
@@ -214,7 +214,7 @@ function explain(c){
  }
  // アスペクト
  const AA=allAsp(c).filter(a=>a.i<5||S.minor),lab=a=>`${nb(a.x)}${AX(a.i)[0]}${nb(a.y)}`;
- const item=(a,p)=>`<div class="it tap" id="${p}${a.id}" onclick="hl('${a.id}','${lab(a)}','${p}${a.id}')"><b><i class="dot" style="background:${GCOL[GRP(a.i)]}"></i>${nb(a.x)} ${AX(a.i)[0]} ${nb(a.y)} <span class="st">${STR(a.o)}</span></b>${qOn()&&a.x<10&&a.y<10?qAs(a):`<div>${lv===0?`${GNAME[GRP(a.i)]}の関係：`:`${AX(a.i)[1]}（${AX(a.i)[2]}・${GNAME[GRP(a.i)]}）：`}${TH[a.x]}と${TH[a.y]}が${GVERB[GRP(a.i)]}。</div>`}${lv>=1?`<small>オーブ ${a.o.toFixed(1)}°${lv>=2?`（${AX(a.i)[2]}から${a.o.toFixed(1)}°ずれ・${a.o<1?"ほぼぴったりで、とても強く働く":a.o<3?"はっきり働く":"ゆるやかに働く"}）`:""}</small>`:""}</div>`;
+ const item=(a,p)=>`<div class="it tap" id="${p}${a.id}" onclick="hl('${a.id}','${lab(a)}','${p}${a.id}')"><b><i class="dot" style="background:${GCOL[GRP(a.i)]}"></i>${nb(a.x)} ${AX(a.i)[0]} ${nb(a.y)} <span class="st">${STR(a.o)}</span></b>${qOn()&&a.x<10&&a.y<10?qAs(a):`<div>${lv===0?`${GNAME[GRP(a.i)]}の関係：`:`${AX(a.i)[1]}（${AX(a.i)[2]}・${GNAME[GRP(a.i)]}）：`}${TH[a.x]}と${TH[a.y]}が${phr(GRP(a.i),a.id)}。</div>`}${lv>=1?`<small>オーブ ${a.o.toFixed(1)}°${lv>=2?`（${AX(a.i)[2]}から${a.o.toFixed(1)}°ずれ・${a.o<1?"ほぼぴったりで、とても強く働く":a.o<3?"はっきり働く":"ゆるやかに働く"}）`:""}</small>`:""}</div>`;
  let ab=`<div class="chips">${["hm","tn","fu"].concat(S.minor?["mn"]:[]).map(g=>`<span style="background:${GCOL[g]}">${GNAME[g]}</span>`).join("")}</div><p class="lg">調和＝トライン・セクスタイル、緊張＝スクエア・オポジション、融合＝コンジャンクション。オーブ（ぴったりの角度からのずれ）が小さいほど強く働き、図の線も太くなります。「強・中・弱」はオーブ1°未満・3°未満・それ以上。タップすると図の同じ線が光ります。</p><h3>このホロスコープで強いアスペクト TOP3</h3>`+AA.slice(0,3).map(a=>item(a,"t")).join("");
  if(lv>=1){
   ab+=["hm","tn","fu","mn"].map(g=>{const l=AA.filter(a=>GRP(a.i)===g);return l.length?`<h3><i class="dot" style="background:${GCOL[g]}"></i>${GNAME[g]}（${l.length}）</h3>`+l.map(a=>item(a,"g")).join(""):""}).join("");

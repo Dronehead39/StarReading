@@ -13,7 +13,7 @@ global.navigator={userAgent:"iPhone",platform:"",maxTouchPoints:5};global.matchM
 global.Astronomy=require(path.join(root,"lib/astronomy.browser.min.js"));
 // fetch はディスク上のファイルを返す（integral/*.json の読み込み用）
 global.fetch=u=>{try{const t=fs.readFileSync(path.join(root,u),"utf8");return Promise.resolve({ok:true,json:()=>Promise.resolve(JSON.parse(t)),text:()=>Promise.resolve(t)})}catch(e){return Promise.resolve({ok:false})}};
-const make=()=>new Function(js+`;return{get S(){return S},set S(v){S=v},get IG(){return IG},IGP,home,chartV,fort,compat,compatR,entry,saveP,kigo,cards,flip,fcNext,glyphQuiz,myQs,myChart,myQuizGo,renameKeys,tgChk,chkList,chkRev,reset,courseMap,igAbout,openSet,closeSet,setSnd,setTheme,setFx,starSky,moonGo,haptic,sparkle,celebrate,aurora,setLv,setQd,setIgp,sky3d,set3d,info3,V3,setEp,eraData,intro,start,dueQs,L:()=>L,migrate,COURSE:()=>COURSE,lockMsg,steps,nodeIntro,nodeQuiz,setGoal,todayXP,streakNow,practice,weakRev,randRev,weakQs,RDP,get RD(){return RD},igHome,igPlace,igUnit,igQuiz,igSet,run,pick,ask,cur:()=>cur,FQ:()=>FQ,fq,fq2,myQuiz,review,allQs,chart,explain,rDay,rWeek,rMonth,rYear,fail}`)();
+const make=()=>new Function(js+`;return{get S(){return S},set S(v){S=v},get IG(){return IG},IGP,home,chartV,fort,compat,compatR,entry,saveP,kigo,cards,flip,fcNext,glyphQuiz,myQs,myChart,myQuizGo,PHR:()=>PHR,renameKeys,tgChk,chkList,chkRev,reset,courseMap,igAbout,openSet,closeSet,setSnd,setTheme,setFx,starSky,moonGo,haptic,sparkle,celebrate,aurora,setLv,setQd,setIgp,sky3d,set3d,info3,V3,setEp,eraData,intro,start,dueQs,L:()=>L,migrate,COURSE:()=>COURSE,lockMsg,steps,nodeIntro,nodeQuiz,setGoal,todayXP,streakNow,practice,weakRev,randRev,weakQs,RDP,get RD(){return RD},igHome,igPlace,igUnit,igQuiz,igSet,run,pick,ask,cur:()=>cur,FQ:()=>FQ,fq,fq2,myQuiz,review,allQs,chart,explain,rDay,rWeek,rMonth,rYear,fail}`)();
 
 const out=()=>APP.innerHTML;const bad=h=>/undefined|NaN|\[object|\{[AB]\}/.test(h)?h.match(/.{0,60}(undefined|NaN|\[object|\{[AB]\}).{0,40}/)[0]:null;
 // onclick="名前(...)" の名前が、ボタンや document に元からある名前（form など）と同じだと、
@@ -21,7 +21,10 @@ const out=()=>APP.innerHTML;const bad=h=>/undefined|NaN|\[object|\{[AB]\}/.test(
 const BUILTIN=new Set(fs.readFileSync(path.join(__dirname,"builtin-names.txt"),"utf8").split("\n").filter(Boolean));
 const seen=new Set();
 let fails=0;const ng=(...a)=>{fails++;console.log("NG",...a)};
-const chk=(name)=>{const b=bad(out());if(b)ng(name,"→",b);{const t=out().replace(/<[^>]*>/g,"").replace(/チャートルーラー|ネイタルチャート/g,"");if(/チャート/.test(t))ng(name,"→ 画面に「チャート」が残っている（ホロスコープに統一）",t.match(/.{0,20}チャート.{0,10}/)[0])}
+// 言い換え：1つの画面で同じ言い回しが2回出ているのに、まだ使っていない候補がある → NG
+const phrDup=h=>{let P;try{P=run.PHR()}catch(e){return null}if(!P)return null;const t=h.replace(/<[^>]*>/g,"");
+ for(const k in P){const lit=P[k].map(x=>x.split(/\{[NT]\}/).sort((a,b)=>b.length-a.length)[0].replace(/。$/,"")),c=lit.map(x=>t.split(x).length-1);if(c.some(n=>n>1)&&c.some(n=>n===0))return k+"："+lit[c.findIndex(n=>n>1)]}return null};
+const chk=(name)=>{const b=bad(out());if(b)ng(name,"→",b);{const d=phrDup(out());if(d)ng(name,"→ 同じ言い回しが2回",d)}{const t=out().replace(/<[^>]*>/g,"").replace(/チャートルーラー|ネイタルチャート/g,"");if(/チャート/.test(t))ng(name,"→ 画面に「チャート」が残っている（ホロスコープに統一）",t.match(/.{0,20}チャート.{0,10}/)[0])}
  for(const m of out().matchAll(/on(?:click|toggle|change)="(?:hold\(\);)?(\w+)\(/g)){seen.add(m[1]);if(BUILTIN.has(m[1]))ng(name,"→ onclick の関数名",m[1],"はブラウザ組み込みの名前とぶつかります")}};
 const pool=(qs,name)=>{for(const q of qs){if(!q[3].includes(q[2]))ng(name,"正解が選択肢に無い",q[0]);if(new Set(q[3]).size<2)ng(name,"選択肢が少ない",q[0])}};
 const playAll=(name,re)=>{let n=0;while(run.cur()&&run.cur().q.length&&n<80){const q=run.cur().q[0];run.pick(q.opts.indexOf(q.a));run.ask();n++}chk(name);if(!re.test(out()))ng(name,"クイズが最後まで進まない")};
@@ -125,6 +128,8 @@ await run.RDP;{const R=run.RD;if(!R)ng("読み物（learn/reads.json）が読み
  // コース全体の地図：全セクション・全ユニットが並び、タップでユニットの位置へ。「いまの場所へ」ボタン
  {run.home();const o=out();if(!/courseMap\(\)/.test(o)||!/goNow\(\)/.test(o))ng("全体を見る・いまの場所へのボタンがない");run.courseMap();const h=el("setp").innerHTML,us=run.COURSE().flatMap(sc=>sc.units);
   for(const u of us){if(!h.includes(`goUnit('${u.id}')`))ng("地図にユニットがない",u.id);if(!o.includes(`id="u-${u.id}"`))ng("道にユニットの印がない",u.id)}if(!/▶/.test(h))ng("地図にいまのユニットが出ない");run.closeSet()}
+ // 言い換え：同じ人・同じ配置なら開くたびに同じ文。1つの画面で複数の言い回しが使われている
+ {const keep=run.S.me;run.S.me=people[0];run.setLv(1);const a=out();run.chartV();if(a!==out())ng("開き直すと文が変わる");const P=run.PHR(),t=out();if(P.hm.filter(x=>t.includes(x)).length<2)ng("調和の言い回しが言い換えられていない");run.setLv(0);run.S.me=keep}
  run.home();chk("home-empty");run.chartV();chk("chart-empty");run.fort();chk("fort-empty");
  for(const me of people){run.S.me=me;run.S.people=people.filter(p=>p!==me);
   for(const lv of [0,1,2]){run.setLv(lv);run.chartV();chk(me.n+" chart lv"+lv);run.S.minor=!run.S.minor;run.chartV();chk(me.n+" chart minor lv"+lv);
