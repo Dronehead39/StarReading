@@ -5,7 +5,8 @@ const file=process.argv[2]||"index.html",root=path.dirname(path.resolve(file));
 const{html,js,src}=require("./load.js")(file);
 const els={};const el=id=>els[id]||(els[id]={value:"",checked:false,textContent:"",dataset:{},classList:{add(){}},focus(){},style:{},innerHTML:""});
 const store={};
-global.document={body:{insertAdjacentHTML(){}},getElementById:id=>id==="app"?APP:el(id),documentElement:{dataset:{}},addEventListener(){},querySelectorAll:()=>[0,1,2,3].map(()=>({classList:{add(){},remove(){}},click(){}})),querySelector:()=>({style:{},focus(){},textContent:""}),visibilityState:"visible"};
+const FX=[];// 画面に足された演出の要素（class 名）
+global.document={body:{insertAdjacentHTML(){},appendChild:e=>FX.push(e.className)},createElement:()=>({style:{},setAttribute(){},remove(){},classList:{add(){},remove(){}}}),getElementById:id=>id==="app"?APP:el(id),documentElement:{dataset:{}},addEventListener(){},querySelectorAll:()=>[0,1,2,3].map(()=>({classList:{add(){},remove(){}},click(){}})),querySelector:()=>({style:{},focus(){},textContent:""}),visibilityState:"visible"};
 const APP={innerHTML:""};global.localStorage={getItem:k=>store[k]??null,setItem:(k,v)=>store[k]=v};
 global.navigator={userAgent:"iPhone",platform:"",maxTouchPoints:5};global.matchMedia=()=>({matches:false});global.scrollTo=(x,y)=>{global.LASTSCROLL=y};global.addEventListener=()=>{};global.location={protocol:"file:"};
 global.Astronomy=require(path.join(root,"lib/astronomy.browser.min.js"));
@@ -89,10 +90,16 @@ await run.RDP;{const R=run.RD;if(!R)ng("読み物（learn/reads.json）が読み
   log.length=0;run.S.vib=false;run.haptic("success");if(log.length)ng("振動をオフにしても振動する");run.S.vib=true;
   delete global.Capacitor;delete global.window}
  // 効果音と振動は別々の設定。古い「効果音・振動：オフ」は振動もオフで引き継ぐ。Android はパターンで区別
- {store.hoshi2=JSON.stringify({snd:false});const m=make();if(m.S.vib!==false)ng("古い設定の振動オフが引き継がれない");delete store.hoshi2;
+ {store.hoshi2=JSON.stringify({snd:false,mot:false});const m=make();if(m.S.vib!==false)ng("古い設定の振動オフが引き継がれない");if(m.S.fx!==0)ng("古い「動き：減らす」が しずか に引き継がれない");delete store.hoshi2;
   const vlog=[];global.navigator.vibrate=p=>vlog.push(JSON.stringify(p));run.haptic("tap");run.haptic("complete");if(vlog.join()!=='30,[80,60,80,60,120]')ng("Android の振動パターン",vlog.join());
   run.home();if(!/振動：オン/.test(out())||!/振動をテスト/.test(out()))ng("振動の設定・テストボタンがない");delete global.navigator.vibrate;
   run.S.snd=false;run.home();if(!/効果音：オフ/.test(out())||!/振動：オン/.test(out()))ng("効果音と振動が別々に切り替わらない");run.S.snd=true}
+ // 演出の強さ：はなやかでレッスンを終えると流れ星と星くず。ユニットを終えるとオーロラ。しずかでは何も出さない
+ {const keep=run.S.done;run.S.done={};run.S.fx=2;FX.length=0;const u=run.COURSE()[0].units[0];u.ls.slice(0,-1).forEach(id=>run.S.done[id]=1);
+  run.start(run.L().findIndex(l=>l.id===u.ls[u.ls.length-1]));playAll("fx lesson",/レッスン完了/);
+  if(!FX.some(c=>/cft/.test(c))||!FX.some(c=>/shoot/.test(c)))ng("はなやかでレッスンを終えても、流れ星・星くずが出ない");if(!FX.some(c=>/aur/.test(c)))ng("ユニットを終えてもオーロラが出ない");
+  FX.length=0;run.S.fx=0;run.start(0);playAll("fx calm",/レッスン完了/);if(FX.length)ng("しずかなのに演出が出る",FX.join());
+  run.S.fx=2;run.home();if(!/演出：/.test(out())||!/はなやか/.test(out()))ng("演出の強さの設定がない");run.S.done=keep}
  run.home();chk("home-empty");run.chartV();chk("chart-empty");run.fort();chk("fort-empty");
  for(const me of people){run.S.me=me;run.S.people=people.filter(p=>p!==me);
   for(const lv of [0,1,2]){run.setLv(lv);run.chartV();chk(me.n+" chart lv"+lv);run.S.minor=!run.S.minor;run.chartV();chk(me.n+" chart minor lv"+lv);

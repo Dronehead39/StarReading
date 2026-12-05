@@ -273,3 +273,30 @@ body{position:relative;z-index:0}
 .read{border-left:8px solid var(--ac)}.read small{display:inline-block;background:var(--ac);color:#fff;font-size:11px;font-weight:900;border-radius:8px;padding:2px 8px}.read h3{margin:8px 0 6px;font-size:17px}.read p{margin:0;font-size:14px;line-height:1.8}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .beta{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:#7A4FC4;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:3px}
+/* ===== 演出の強さ（data-fx：0 しずか／1 ふつう／2 はなやか）===== */
+.fxs{display:inline-flex;align-items:center;gap:2px;font-size:13px;color:var(--mute);margin:0 6px}
+.set .fxs button{text-decoration:none;border-radius:8px;padding:4px 8px}
+.set .fxs button.on{background:var(--ac);color:#fff}
+.fxn{display:block;font-size:11px;color:var(--mute);margin-top:2px}
+.spk.tw2{animation:spk2 .68s ease-out forwards;text-shadow:0 0 6px currentColor}
+@keyframes spk2{0%{opacity:1}25%{opacity:.35}45%{opacity:1}70%{opacity:.5}to{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.4)}}
+.cft{position:fixed;top:-12px;z-index:55;width:7px;height:10px;border-radius:2px;pointer-events:none;opacity:.9;animation:cft 2.4s ease-in forwards}
+@keyframes cft{to{transform:translate(var(--sw),105vh) rotate(var(--rt));opacity:.6}}
+.fxp.shoot{z-index:55}
+.aur{position:fixed;inset:0;z-index:58;display:flex;align-items:center;justify-content:center;cursor:pointer;background:linear-gradient(115deg,transparent 20%,#8FE0C455 35%,#B9A7F266 48%,#F7B3CB55 60%,transparent 75%);background-size:300% 100%;animation:aur 2.4s ease-in-out forwards}
+.aur.big{background:linear-gradient(115deg,transparent 15%,#8FE0C488 30%,#9CD3F588 42%,#B9A7F299 52%,#F7B3CB88 64%,transparent 80%);background-size:300% 100%;animation-duration:3.6s}
+.fxp{font-style:normal}
+.aur span{display:block;line-height:1.5;background:var(--card);color:var(--ink);border-radius:18px;padding:14px 22px;text-align:center;box-shadow:0 8px 30px #0003;animation:pin .4s ease-out}
+.aur small{display:block;font-size:12px;color:var(--mute);font-weight:700}.aur b{display:block;font-size:20px}
+@keyframes aur{0%{background-position:100% 0;opacity:0}15%{opacity:1}85%{opacity:1}100%{background-position:0 0;opacity:0}}
+[data-fx="2"] .fc.on{animation:fcflip .45s ease-out,fcglow 1s ease-out}
+[data-fx="2"] .fc.on .bk{animation:none}
+[data-fx="1"] .fc.on{animation:fcglow .7s ease-out}
+@keyframes fcflip{from{transform:perspective(700px) rotateY(90deg)}to{transform:perspective(700px) rotateY(0)}}
+@keyframes fcglow{0%,35%{box-shadow:0 0 0 0 var(--gc)}45%{box-shadow:0 0 30px 6px var(--gc)}100%{box-shadow:0 0 0 0 transparent}}
+#sky .met{position:absolute;width:90px;height:1.5px;border-radius:2px;background:linear-gradient(90deg,transparent,#fff);opacity:0;transform:rotate(-18deg);animation:met 1.6s ease-out forwards}
+@keyframes met{0%{opacity:0}15%{opacity:.8}100%{opacity:0;transform:rotate(-18deg) translateX(-260px)}}
+[data-fx="2"] #sky i{text-shadow:0 0 6px currentColor}
+.it.dwi{position:relative}
+.fea{position:absolute;right:4px;top:4px;font-style:normal;animation:fea 2.6s ease-out both}
+@keyframes fea{0%{opacity:0;transform:translate(-14px,-46px) rotate(-35deg)}30%{opacity:1;transform:translate(10px,-26px) rotate(15deg)}60%{transform:translate(-6px,-10px) rotate(-10deg)}100%{opacity:1;transform:none}}

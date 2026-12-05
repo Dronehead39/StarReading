@@ -36,7 +36,7 @@ A bottom tab bar has three parts.
 **Sound and motion:**
 - **Sound:** `beep(name)` synthesizes all sounds with Web Audio. The names are `ok`, `ng`, `done`, `bell`, `fail`, and `p0`–`p9` (one pitch per planet). There are no audio files. `navigator.audioSession.type="ambient"` makes sounds respect the iPhone silent switch.
 - **Haptics:** every vibration goes through `haptic(kind)` with kind `tap`/`success`/`error`/`complete`. It uses the Capacitor Haptics plugin in the native app (`capH()`), otherwise `navigator.vibrate`, or on iOS it clicks a hidden `<input type="checkbox" switch>`.
-- **Motion:** all motion is CSS. `calm()` (`S.mot===false` or the OS reduced-motion setting) sets `data-calm` on `<html>`, which stops every animation.
+- **Motion:** all motion is CSS. The effect strength `S.fx` is 0 しずか / 1 ふつう / 2 はなやか (default 2; `migrate()` turns an old `mot:false` into 0). `calm()` (`S.fx===0` or the OS reduced-motion setting) sets `data-calm` on `<html>`, which stops every animation; `fxLv()` also sets `data-fx`. Effects: `sparkle(el, streak)` (more stars with a streak of correct answers), `celebrate()` (shooting stars and confetti after a lesson), `aurora()` (unit or section finished, tap to skip), the card flip glow, background meteors, and the feather on 幸運の羽 items. `fxAdd()` caps the particles on screen.
 - **Settings:** `S.snd` turns sound on or off and `S.vib` haptics (`migrate()` copies an old `snd:false` into `vib`). `vibKind()` says which haptics method the device has; `vibTest()` vibrates and explains why it may not. Android distinguishes kinds by pattern (`VIBP`), iPhone by the number of clicks (`IOSN`).
 
 ## Rendering

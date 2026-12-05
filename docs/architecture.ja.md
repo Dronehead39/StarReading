@@ -29,7 +29,7 @@
 **音と動き:**
 - **効果音:** `beep(名前)` が Web Audio ですべての音を合成します。名前は `ok`・`ng`・`done`・`bell`・`fail` と、天体ごとの音程 `p0`〜`p9` です。音声ファイルはありません。`navigator.audioSession.type="ambient"` なので、iPhone のマナーモード中は鳴りません。
 - **振動:** 振動はすべて `haptic(種類)` を通します（種類は `tap`／`success`／`error`／`complete`）。アプリ版では Capacitor の Haptics プラグイン（`capH()`）、なければ `navigator.vibrate`、iOS では隠したスイッチ型チェックボックス（`<input type="checkbox" switch>`）を押して、軽く振動させます。
-- **動き:** すべて CSS です。`calm()`（`S.mot===false` か、端末の「視差効果を減らす」）のとき、`<html>` に `data-calm` を付けて全部止めます。
+- **動き:** すべて CSS です。演出の強さ `S.fx` は 0 しずか／1 ふつう／2 はなやか（初期値 2。古い `mot:false` は `migrate()` で 0 に）。`calm()`（`S.fx===0` か、端末の「視差効果を減らす」）のとき、`<html>` に `data-calm` を付けて全部止めます。`fxLv()` の値は `data-fx` にも入れます。演出：`sparkle(el, 連続正解数)`（連続正解で粒が増える）、`celebrate()`（レッスン完了の流れ星と星くず）、`aurora()`（ユニット・セクション完了。タップで飛ばせる）、記号カードの光、背景の流れ星、幸運の羽の項目の羽。画面の粒は `fxAdd()` で上限をつけています。
 - **設定:** `S.snd` で効果音、`S.vib` で振動のオン・オフを切り替えます（古い `snd:false` は `migrate()` が `vib` にも引き継ぐ）。`vibKind()` はその端末で使える振動の方法、`vibTest()` は振動させて、鳴らないときの理由を出します。Android はパターン（`VIBP`）、iPhone は回数（`IOSN`）で種類を区別します。
 
 ## 画面の描き方

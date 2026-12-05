@@ -9,7 +9,7 @@ function home(){
  ${goalCard()}
  <div class="tools"><button class="tool wide ig" onclick="igHome()">インテグラル理論コース<small>4象限と発達段階で、自分の星を深く読む</small></button><button class="tool" onclick="kigo(0)">記号のなりたち<small>○☾＋で読み解く</small></button><button class="tool" onclick="cards()">記号カード<small>めくって覚える</small></button>${S.me?`<button class="tool wide" onclick="myQuiz('home')">マイチャートで学ぶ<small>自分の星の配置をクイズで覚えよう</small></button>`:`<button class="tool wide" onclick="chartV()">自分のチャートを作る<small>生まれた日の星の配置から学べます</small></button>`}<button class="tool wide prc" onclick="practice()">練習<small>${wk?`今日の復習 ${wk}問・`:""}弱点・ランダム復習</small></button></div>
  ${pathMap()}
- <div class="set"><button onclick="tgSnd()">効果音：${S.snd?"オン":"オフ"}</button>${vibKind()?`<button onclick="tgVib()">振動：${S.vib?"オン":"オフ"}</button><button onclick="vibTest()">振動をテスト</button>`:`<button disabled>この端末では振動を使えません</button>`}<button onclick="tgMot()">動き：${calm()?(S.mot===false?"減らす":"減らす（端末の設定）"):"ふつう"}</button><button onclick="theme()">表示を切り替え</button><button id="rs" onclick="reset()">進捗をリセット</button></div>`+tabs(0));
+ <div class="set"><button onclick="tgSnd()">効果音：${S.snd?"オン":"オフ"}</button>${vibKind()?`<button onclick="tgVib()">振動：${S.vib?"オン":"オフ"}</button><button onclick="vibTest()">振動をテスト</button>`:`<button disabled>この端末では振動を使えません</button>`}${fxSel()}<button onclick="theme()">表示を切り替え</button><button id="rs" onclick="reset()">進捗をリセット</button></div>`+tabs(0));
  SCR="home";if(HY)scrollTo(0,HY);
  const nw=document.getElementById("now");try{if(nw&&nw.getBoundingClientRect&&nw.getBoundingClientRect().top>innerHeight*.8)nw.scrollIntoView({block:"center"})}catch(e){}
 }
@@ -124,7 +124,8 @@ function pick(k){
  bs[k].classList.add(ok?"ok":"ng");
  if(!ok)bs.forEach((b,j)=>{if(q.opts[j]===q.a)b.classList.add("ok")});
  srs(q,ok);
- if(ok){beep("ok");haptic("success");sparkle(bs[k]);cur.ok++;if(!q.m){cur.xp+=10;if(!q.nw&&S.weak[q.k]){S.weak[q.k]--;if(S.weak[q.k]<=0)delete S.weak[q.k]}}cur.q.shift()}
+ cur.rn=ok?(cur.rn||0)+1:0;
+ if(ok){beep("ok");haptic("success");sparkle(bs[k],cur.rn-1);cur.ok++;if(!q.m){cur.xp+=10;if(!q.nw&&S.weak[q.k]){S.weak[q.k]--;if(S.weak[q.k]<=0)delete S.weak[q.k]}}cur.q.shift()}
  else{beep("ng");shake(bs[k]);cur.hp--;cur.miss++;q.m=1;if(!q.nw)S.weak[q.k]=Math.min((S.weak[q.k]||0)+1,3);cur.q.push(cur.q.shift());haptic("error")}
  save();
  const dead=cur.hp<=0;
@@ -144,10 +145,15 @@ function done(){
  const st=cur.miss===0?3:cur.miss<=2?2:1;
  S.xp+=cur.xp;
  const g=S.goal||100,b4=todayXP();S.dxp={d,x:b4+cur.xp};const hit=b4<g&&S.dxp.x>=g;
+ // ユニット（そのユニットのレッスンすべて）・セクションを、このレッスンで終えたかどうか（オーロラの演出用）
+ const lid=cur.i>=0?L[cur.i].id:cur.unit?(L.find(l=>l.ig===cur.unit)||{}).id:null,us=lid&&COURSE.flatMap(sc=>sc.units.map(u=>({sc,u}))).find(x=>x.u.ls.includes(lid));
+ const allD=ids=>ids.every(id=>S.done[id]),wasU=us&&allD(us.u.ls),wasS=us&&allD(us.sc.units.flatMap(u=>u.ls));
  if(cur.i>=0){const l=L[cur.i];S.done[l.id]=Math.max(S.done[l.id]||0,st);if(l.ig)S.igDone[l.ig]=Math.max(S.igDone[l.ig]||0,st)}
  if(cur.unit){S.igDone[cur.unit]=Math.max(S.igDone[cur.unit]||0,st);const l=L.find(l=>l.ig===cur.unit);if(l)S.done[l.id]=Math.max(S.done[l.id]||0,st)}
  if(cur.node)S.done[cur.node]=Math.max(S.done[cur.node]||0,st);
  save();beep(up?"bell":"done");haptic("complete");
  show((up?`<div class="mw">${moonSvg(S.streak,1)}<small>連続 ${S.streak}日目：月がひとつ満ちました</small></div>`:`<i class="shoot" aria-hidden="true"></i>`)+`<div class="res"><div class="stars">${"★".repeat(st)}${"☆".repeat(3-st)}</div><h2>${cur.i===-3?"クイズ完了":cur.i===-4?"単元クリア":cur.i===-5?"ユニットの復習 完了":cur.i===-6?"チェックポイント合格":cur.i===-7?"特別レッスン完了":"レッスン完了"}</h2><p>+${cur.xp} XP ／ ミス ${cur.miss}回<br>連続 ${S.streak}日 ／ 今日 ${S.dxp.x}/${g} XP</p>${hit?`<p class="ghit">今日の目標を達成しました</p>`:""}${cur.back?`<button class="btn" onclick="${cur.back}">戻る</button><button class="btn ghost" onclick="home()">学ぶへ</button>`:`<button class="btn" onclick="home()">ホームへ</button>${cur.node?`<button class="btn ghost" onclick="nodeQuiz('${cur.node}')">もう一度</button>`:""}${cur.i>=0?`<button class="btn ghost" onclick="start(${cur.i})">もう一度</button>${dueQs().length?`<button class="btn ghost" onclick="review()">今日の復習（${dueQs().length}問）</button>`:""}`:""}`}</div>`);
  try{document.querySelector(".moon animate")?.beginElement?.()}catch(e){}
+ celebrate();
+ if(us&&!wasS&&allD(us.sc.units.flatMap(u=>u.ls)))aurora(`セクション${us.sc.id.slice(1)} 完了`,us.sc.t);else if(us&&!wasU&&allD(us.u.ls))aurora("ユニット完了",us.u.t);
 }

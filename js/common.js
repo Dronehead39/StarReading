@@ -6,7 +6,8 @@ try{S=Object.assign(S,{v:1},JSON.parse(localStorage.getItem("hoshi2")||"{}"))}ca
 // 弱点（weak）と復習（srs）は、もともと問題の中身で見分けているので、そのまま引き継ぐ
 const LID1=["sign-glyph","element","modality","opposite","ruler","planet","house","aspect","term","my-chart","synastry"];// v1 の並び順
 function migrate(){
- if(S.vib===undefined)S.vib=S.snd!==false;// 「効果音・振動」が1つだった頃の設定を、振動にも引き継ぐ
+ if(S.vib===undefined)S.vib=S.snd!==false;
+ if(S.fx===undefined)S.fx=S.mot===false?0:2;// 「動き：減らす」だった人は「しずか」に// 「効果音・振動」が1つだった頃の設定を、振動にも引き継ぐ
  if((S.v||1)<2){const d={};for(const k in S.done)d[/^\d+$/.test(k)?LID1[+k]||k:k]=S.done[k];S.done=d;S.v=2;save()}
 }
 const save=()=>{try{localStorage.setItem("hoshi2",JSON.stringify(S))}catch(e){}};
@@ -42,23 +43,39 @@ function beep(n){
  }catch(e){}
 }
 // ===== 夢かわ系の動きと効果音（1つの操作に1つの効果・150〜400ミリ秒）=====
-// 動きは CSS アニメーションだけ。設定の「動きを減らす」か、端末の「視差効果を減らす」で止まる。
-const calm=()=>S.mot===false||matchMedia("(prefers-reduced-motion: reduce)").matches;
-function setCalm(){document.documentElement.dataset.calm=calm()?"1":""}
-function tgMot(){S.mot=S.mot===false;save();setCalm();redo()}
+// 動きは CSS アニメーションだけ。演出の強さ S.fx：0 しずか（動きを止める）／1 ふつう／2 はなやか（初期値）。
+// 端末の「視差効果を減らす」がオンなら、設定にかかわらず しずか。<html data-calm data-fx> で CSS を切り替える
+const calm=()=>S.fx===0||matchMedia("(prefers-reduced-motion: reduce)").matches;
+const fxLv=()=>calm()?0:S.fx===1?1:2;
+function setCalm(){const d=document.documentElement.dataset;d.calm=calm()?"1":"";d.fx=String(fxLv())}
+function setFx(n){S.fx=n;save();setCalm();redo()}
+const FXN=["しずか","ふつう","はなやか"];
+const fxSel=()=>`<span class="fxs" role="group" aria-label="演出の強さ">演出：${FXN.map((t,n)=>`<button class="${(S.fx??2)===n?"on":""}" aria-pressed="${(S.fx??2)===n}" onclick="setFx(${n})">${t}</button>`).join("")}</span>${matchMedia("(prefers-reduced-motion: reduce)").matches?`<small class="fxn">端末の「視差効果を減らす」がオンなので、しずかになっています</small>`:""}`;
 const PASTEL=["#B9A7F2","#8FE0C4","#F7B3CB","#9CD3F5"];
-// 正解：押したボタンから小さな星がふわっと散る
-function sparkle(el){
- if(calm()||!el||!el.getBoundingClientRect)return;
- const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
- for(let i=0;i<7;i++){const s=document.createElement("i"),a=i/7*6.283+Math.random()*.5,d=34+Math.random()*22;
-  s.className="spk";s.textContent="✦";s.style.cssText=`left:${x}px;top:${y}px;color:${PASTEL[i%4]};--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px`;
-  document.body.appendChild(s);setTimeout(()=>s.remove(),450)}
+// 粒は画面に一度に出しすぎない（iPhone で重くならないように上限を決める）
+const fxAdd=(cls,css,txt,ms)=>{if(document.querySelectorAll(".fxp").length>90)return null;const s=document.createElement("i");s.className="fxp "+cls;s.setAttribute("aria-hidden","true");s.style.cssText=css;if(txt)s.innerHTML=txt;document.body.appendChild(s);setTimeout(()=>s.remove(),ms);return s};
+// 正解：押したボタンから星が散る。はなやかでは、連続正解の数に応じて粒が増え、きらめく
+function sparkle(el,rn=0){
+ const f=fxLv();if(!f||!el||!el.getBoundingClientRect)return;
+ const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,n=f===1?7:Math.min(12+rn*2,22),D=f===1?34:46+Math.min(rn,5)*5;
+ for(let i=0;i<n;i++){const a=i/n*6.283+Math.random()*.5,d=D+Math.random()*24,tw=f===2&&i%3===0;
+  fxAdd("spk"+(tw?" tw2":""),`left:${x}px;top:${y}px;color:${PASTEL[i%4]};font-size:${f===2?10+Math.random()*8:13}px;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px`,"✦",tw?700:450)}
+}
+// レッスン完了：はなやかでは流れ星を数本と、パステルの星くずが降る
+function celebrate(){
+ const f=fxLv();if(f<2)return;
+ for(let i=0;i<3;i++)fxAdd("shoot",`top:${8+i*9}%;animation-delay:${i*.28}s`,"",1600);
+ for(let i=0;i<36;i++)fxAdd("cft",`left:${Math.random()*100}vw;background:${PASTEL[i%4]};animation-delay:${(Math.random()*.9).toFixed(2)}s;animation-duration:${(1.8+Math.random()*1.2).toFixed(2)}s;--sw:${(Math.random()*60-30).toFixed(0)}px;--rt:${(Math.random()*540).toFixed(0)}deg`,"",3400);
+}
+// ユニット・セクション完了：オーロラのようなグラデーションが画面を横切る（タップで飛ばせる）
+function aurora(t,s){
+ const f=fxLv();if(!f)return;
+ const e=fxAdd("aur"+(f===2?" big":""),"",`<span><small>${t}</small><b>${s}</b></span>`,f===2?3600:2400);if(e){e.onclick=()=>e.remove();e.setAttribute("aria-hidden","false");e.setAttribute("role","status")}
 }
 // 不正解：カードを小さく揺らす（赤くはしない）
-function shake(el){if(calm()||!el)return;el.classList.remove("shk");void el.offsetWidth;el.classList.add("shk")}
+function shake(el){if(!fxLv()||!el)return;el.classList.remove("shk");void el.offsetWidth;el.classList.add("shk")}
 // 天体をタップ：その天体の色でやさしく光り、天体ごとの音程（10音の音階）が鳴る
-function ptap(el,k){beep("p"+k);haptic("tap");if(calm())return;el.classList.remove("glow");requestAnimationFrame(()=>el.classList.add("glow"));setTimeout(()=>el.classList.remove("glow"),420)}
+function ptap(el,k){beep("p"+k);haptic("tap");if(!fxLv())return;el.classList.remove("glow");requestAnimationFrame(()=>el.classList.add("glow"));setTimeout(()=>el.classList.remove("glow"),420)}
 // ===== 振動 haptic(種類) =====
 // 種類：tap（タップ）／success（正解）／error（不正解）／complete（レッスン完了）。振動はすべてこの関数を通す。
 // アプリ版（Capacitor の Haptics プラグインがあるとき）はネイティブの振動、なければ Web の方法：
@@ -93,11 +110,12 @@ function moonSvg(n,anim){
  const a=ph(n-1),b=ph(n),d=(p)=>{const s=p.lit;return`M30 10 A20 20 0 0 ${s>0?1:0} 30 50 A${p.rx.toFixed(2)} 20 0 0 ${(p.big?1:0)^(s>0?0:1)} 30 10Z`};
  return`<svg class="moon" viewBox="0 0 60 60" aria-label="月の満ち欠け"><circle cx="30" cy="30" r="20" fill="#2A2550"/><path fill="#FFF3C4" d="${d(b)}">${anim&&!calm()?`<animate attributeName="d" from="${d(a)}" to="${d(b)}" dur=".4s" begin="indefinite"/>`:""}</path></svg>`;
 }
-// 背景：星のゆっくりしたまたたき
+// 背景：星のゆっくりしたまたたき。はなやかでは、ときどき遠くを流れ星が横切る（画面が見えていないときは出さない）
 function skyBg(){
  if(document.getElementById("sky"))return;
  let h="";for(let i=0;i<22;i++)h+=`<i style="left:${(i*47%100)}%;top:${(i*29%100)}%;animation-delay:${(i*0.7%6).toFixed(1)}s;animation-duration:${4+i%4}s;color:${PASTEL[i%4]}">✦</i>`;
  document.body.insertAdjacentHTML("afterbegin",`<div id="sky" aria-hidden="true">${h}</div>`);
+ setInterval(()=>{if(fxLv()<2||document.visibilityState!=="visible"||Math.random()<.4)return;const k=document.getElementById("sky"),m=document.createElement("b");m.className="met";m.style.cssText=`top:${(Math.random()*45).toFixed(0)}%;left:${(30+Math.random()*60).toFixed(0)}%`;k.appendChild(m);setTimeout(()=>m.remove(),1700)},6000);
 }
 // ----- 1日の目標XPと連続日数 -----
 // 1問正解で10XP、1レッスンでおよそ80XP。目標は「半レッスン・1レッスン・2〜3レッスン」の3段階
@@ -188,7 +206,7 @@ function card(){
  if(!FC||!FC.d.length){show(`<div class="res"><div class="big">${ico("p1")}</div><h2>記号カード完了</h2><p>${FC?FC.n:0}枚を覚えました（もう一度：${FC?FC.again:0}回）。<br>仕上げに記号クイズで確かめましょう。</p><button class="btn" onclick="glyphQuiz()">記号クイズ（10問）</button><button class="btn ghost" onclick="home()">学ぶへ</button></div>`);return}
  const k=FC.d[0],pl=k[0]==="p",i=+k.slice(1),back=pl?`<b>${PL[i][1]}</b><small>${PL[i][2]}</small>`:`<b>${SG[i][1]}</b><small>${SG[i][2]}・${SG[i][3]}・支配星 ${SG[i][4]}／${SG[i][5]}</small>`;
  show(`<div class="top"><button class="btn ghost" style="width:auto;margin:0;padding:4px 8px" onclick="home()" aria-label="やめる">×</button><div class="bar"><div style="width:${FC.n/(FC.n+FC.d.length)*100}%"></div></div><span class="hp">残り ${FC.d.length}</span></div>
- <button class="fc ${FC.f?"on":""}" onclick="flip()" aria-label="カードを裏返す"><span class="fr">${ico(k)}<small>タップで答え</small></span><span class="bk">${ico(k,"sm")}${back}<em>${GSTORY[k]}</em></span></button>
+ <button class="fc ${FC.f?"on":""}" style="--gc:${gcol(k)}" onclick="flip()" aria-label="カードを裏返す"><span class="fr">${ico(k)}<small>タップで答え</small></span><span class="bk">${ico(k,"sm")}${back}<em>${GSTORY[k]}</em></span></button>
  ${FC.f?`<div class="two"><button class="btn ghost" onclick="fcNext(0)">もう一度</button><button class="btn" onclick="fcNext(1)">覚えた</button></div>`:""}`);
 }
 function flip(){FC.f=!FC.f;haptic("tap");card()}

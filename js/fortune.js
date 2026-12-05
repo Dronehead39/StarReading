@@ -74,6 +74,8 @@ function rYear(c){
 
 // ===== 時代のホロスコープ（個人ではなく「いまの空」と、自分のチャートとの重なり）=====
 const EP=[["d","今日"],["w","今週"],["m","今月"],["l","月齢"],["q","季節"],["y","今年"],["x","10年"]];
+// 幸運の羽の項目に、羽がふわっと舞い落ちる絵
+const FEATHER=`<i class="fea" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#C9A227" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4C11 4 5 10 5 19"/><path d="M20 4c0 7-4 12-11 13"/><path d="M9 11h5M7.5 14.5h4"/></svg></i>`;
 const CAT={tr:["試練","#A23B72"],dw:["暁光","#C9A227"],pf:["落とし穴","#5B7083"]},CATN=["試練","暁光","落とし穴"];
 const PHN=["新月","三日月","上弦の月","十三夜月","満月","寝待月","下弦の月","有明月"],
  PHK=["始まり・種まき","芽生え・挑戦","行動・決断","調整・磨き上げ","成果・気づき","分かち合い","見直し・手放し","休息・次への準備"];
@@ -210,7 +212,7 @@ function era(){
  const p=S.ep||"d",c=myChart(),d=eraData(c,p),lv=S.lv,lim=[4,7,12][lv];
  const per=d.per.filter(x=>x.c).concat(d.per.filter(x=>!x.c).slice(0,lim)),cats=[...d.sky.filter(x=>x.c),...per.filter(x=>x.c)].sort((a,b)=>a.j-b.j),plain=per.filter(x=>!x.c);
  const sky=d.sky.filter(x=>!x.c).slice(0,[10,16,30][lv]);
- const it=x=>`<div class="it">${x.c?`<span class="cat" style="background:${CAT[x.c][1]}">${CAT[x.c][0]}</span>`:""}<b>${x.h}</b><div>${x.body}</div>${x.m?`<small class="meta">${x.m}</small>`:""}</div>`;
+ const it=x=>`<div class="it${x.c==="dw"?" dwi":""}">${x.c==="dw"?FEATHER:""}${x.c?`<span class="cat" style="background:${CAT[x.c][1]}">${CAT[x.c][0]}</span>`:""}<b>${x.h}</b><div>${x.body}</div>${x.m?`<small class="meta">${x.m}</small>`:""}</div>`;
  FQ=d.qs;
  const ttl={d:"今日の空",w:"今週の空",m:"今月の空",l:"月齢周期",q:"この季節の空",y:"今年の空",x:"これからの10年"}[p],sub=p==="d"?md(d.j0):p==="x"?`${yr(d.j0)}年〜${yr(d.j1-1)}年`:`${md(d.j0)}〜${md(d.j1-(p==="y"||p==="m"?1:0))}`;
  const tlist=[...cats,...sky,...plain].sort((a,b)=>(a.a??a.j)-(b.a??b.j));
