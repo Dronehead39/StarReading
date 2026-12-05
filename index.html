@@ -1081,7 +1081,9 @@ function rYear(c){
 
 // ===== 時代のホロスコープ：イベント検出（plon の値を時間で追いかけ、ゼロになる点を二分法で探す）=====
 const ERA_END=2488069.5;// 2100-12-31。これより先は扱わない
-function bis(f,a,b){let fa=f(a);for(let i=0;i<36;i++){const m=(a+b)/2,fm=f(m);if(fa*fm<=0)b=m;else{a=m;fa=fm}}return(a+b)/2}
+// 時刻の絞りこみは astronomy-engine の Search（a〜b の間で f が 0 になる時刻を、1分の精度で探す）
+const AT=j=>Astronomy.MakeTime(j-2451545),JD=t=>t.ut+2451545;
+function bis(f,a,b){const r=Astronomy.Search(t=>f(JD(t)),AT(a),AT(b),{dt_tolerance_seconds:60});return r?JD(r):(a+b)/2}
 // f が符号を変える時刻をすべて返す（角度の 180°→-180° の飛びは除く）
 function zeros(f,j0,j1,st){const r=[];let a=j0,fa=f(a);for(let j=j0+st;j<j1+st;j+=st){const b=Math.min(j,j1),fb=f(b);if(fa*fb<=0&&fa!==fb&&Math.abs(fa-fb)<90)r.push(bis(f,a,b));a=b;fa=fb;if(b>=j1)break}return r}
 const STP=[1,.25,.5,.5,1,2,3,4,5,5,2];
@@ -1095,14 +1097,22 @@ const ASG=[[0,0],[1,60],[1,-60],[2,90],[2,-90],[3,120],[3,-120],[4,180]];
 const mutual=(a,b,j0,j1,st)=>ASG.flatMap(([i,g])=>zeros(j=>dif(dif(plon(a,j),plon(b,j)),g),j0,j1,st).map(j=>({e:"ax",a,b,i,j})));
 // 月の満ち欠け（8フェーズ：45°ごと）
 const elong=j=>nrm(plon(1,j)-plon(0,j));
-const lun=(j0,j1,ph,st=.25)=>(ph||[0,1,2,3,4,5,6,7]).flatMap(p=>zeros(j=>dif(elong(j),p*45),j0,j1,st).map(j=>({e:"ph",p,j}))).sort((a,b)=>a.j-b.j);
-// 日食・月食：新月・満月のときに月が黄道の近くにいるか（月の黄緯で判定）。
-// 2024〜2031年の実際の食と照合：日食は 1.45°未満、月食は うすい半影月食も含めて 1.55°未満
+// 月相（45°ごとの8フェーズ）：astronomy-engine の SearchMoonPhase
+function lun(j0,j1,ph){
+ const r=[];for(const p of ph||[0,1,2,3,4,5,6,7]){let j=j0;for(let g=0;g<200;g++){const t=Astronomy.SearchMoonPhase(p*45,AT(j),j1-j);if(!t||JD(t)>j1)break;r.push({e:"ph",p,j:JD(t)});j=JD(t)+1}}
+ return r.sort((a,b)=>a.j-b.j);
+}
+// 日食・月食：astronomy-engine の SearchGlobalSolarEclipse／SearchLunarEclipse（種類もわかる）
 // 結果は期間ごとに保存（だれのチャートでも同じなので、出生データが変わっても使い回す）
 const SKYM={},skm=(k,f)=>SKYM[k]||(SKYM[k]=f());
-const ecl=(j0,j1)=>skm("e"+j0+"-"+j1,()=>lun(j0,j1,[0,4],1).filter(x=>Math.abs(plat(1,x.j))<(x.p?1.55:1.45)).map(x=>({e:x.p?"le":"se",j:x.j,l:plon(1,x.j)})));
+const EKN={total:"皆既",annular:"金環",partial:"部分",hybrid:"金環皆既",penumbral:"半影"};
+const ecl=(j0,j1)=>skm("e"+j0+"-"+j1,()=>{
+ const r=[];for(let e=Astronomy.SearchGlobalSolarEclipse(AT(j0));JD(e.peak)<=j1;e=Astronomy.NextGlobalSolarEclipse(e.peak))r.push({e:"se",k:e.kind,j:JD(e.peak)});
+ for(let e=Astronomy.SearchLunarEclipse(AT(j0));JD(e.peak)<=j1;e=Astronomy.NextLunarEclipse(e.peak))r.push({e:"le",k:e.kind,j:JD(e.peak)});
+ return r.map(x=>({...x,l:plon(1,x.j)})).sort((a,b)=>a.j-b.j)});
 // 季節の始まり（春分・夏至・秋分・冬至）
-const seasons=(j0,j1)=>[0,90,180,270].flatMap(g=>zeros(j=>dif(plon(0,j),g),j0,j1,2).map(j=>({e:"sn",g,j}))).sort((a,b)=>a.j-b.j);
+// 季節の始まり：astronomy-engine の Seasons（春分・夏至・秋分・冬至）
+function seasons(j0,j1){const r=[];for(let y=yr(j0)-1;y<=yr(j1)+1;y++){const s=Astronomy.Seasons(y);[[0,s.mar_equinox],[90,s.jun_solstice],[180,s.sep_equinox],[270,s.dec_solstice]].forEach(([g,t])=>{const j=JD(t);if(j>=j0&&j<=j1)r.push({e:"sn",g,j})})}return r.sort((a,b)=>a.j-b.j)}
 // 月のボイド：月がいまの星座で最後のアスペクトをとってから、次の星座に入るまで
 function voidOf(j){
  const s=Math.floor(plon(1,j)/30),a=zeros(t=>dif(plon(1,t),s*30),j-3,j,.25).pop()??j-2.5,
@@ -1201,7 +1211,7 @@ function eraData(c,p){
   if(sky.some(x=>x.c==="pf"))qs.push(["水星逆行は、3つの分類のどれ？","☿","落とし穴",CATN,"見落としや思い違いが起こりやすい＝落とし穴",1]);
  }
  // 日食・月食
- if(p==="m"||p==="y"||p==="q"||p==="x"){const E=ecl(j0,j1);(p==="x"?E.slice(0,8):E).forEach(x=>{const s=sgn(x.l),n=x.e==="se"?"日食":"月食";add({j:x.j,h:`${md(x.j)}${p==="x"?`（${yr(x.j)}年）`:""} ${n}（${s[0]}︎${s[1]}）`,body:`${n}は、新月・満月の中でも特に強い節目。${s[1]}の「${s[5]}」に関わる、大きな始まり・区切りのテーマになりやすいとされます。${hs(x.l)}${x.e==="le"?"（うすい半影月食も含みます）":""}`,tl:n});
+ if(p==="m"||p==="y"||p==="q"||p==="x"){const E=ecl(j0,j1);(p==="x"?E.slice(0,8):E).forEach(x=>{const s=sgn(x.l),n=(EKN[x.k]||"")+(x.e==="se"?"日食":"月食");add({j:x.j,h:`${md(x.j)}${p==="x"?`（${yr(x.j)}年）`:""} ${n}（${s[0]}︎${s[1]}）`,body:`${n}は、新月・満月の中でも特に強い節目。${s[1]}の「${s[5]}」に関わる、大きな始まり・区切りのテーマになりやすいとされます。${hs(x.l)}${x.k==="penumbral"?"（半影月食は、月がうっすら暗くなるだけの食です）":""}`,tl:n});
   qs.push([`${md(x.j)}の${n}は何座で起こる？`,"",s[1],nm,`${s[1]}で${n}`,1])})}
  // 空の天体どうしのアスペクト（今日は正確になる時刻、10年は外惑星の大きな会合）
  if(p==="d")[0,2,3,4,5,6,7,8,9].forEach(k=>mutual(1,k,j0,j1,.05).forEach(x=>add({j:x.j,h:`${hm(x.j)} ☽月 ${AS[x.i][0]} ${nb(k)}`,body:`${AS[x.i][1]}（${AS[x.i][3]}）。空の月と${BN[k]}が角度をとる時刻。気分（月）に、${TH[k].split("・")[0]}のテーマが重なりやすいとき。`,tl:"月"+AS[x.i][0]+BN[k]})));
