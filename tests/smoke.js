@@ -52,6 +52,10 @@ for(const{f,code}of src)if(/import\(\s*["'`]\.{0,2}\/?(?!http)[\w.]/.test(code))
  const m=make();m.home();if(/ホーム画面に追加/.test(out()))ng("アプリ版なのに「ホーム画面に追加」の案内が出る");if(cl.includes("visibilitychange"))ng("アプリ版なのに更新チェック（再読み込み）をしている");
  global.document.addEventListener=kd;global.location=keepL;delete global.Capacitor;delete global.window;
  delete store["hoshi-a2hs"];const w=make();w.home();if(!/ホーム画面に追加/.test(out()))ng("Web 版の iPhone で「ホーム画面に追加」の案内が出ない");delete store.hoshi2;delete store["hoshi-a2hs"]}
+// iPhone のノッチ・ホームバー：viewport-fit=cover と、上下左右の safe-area-inset を使っている
+{const css=fs.readFileSync(path.join(root,"css/app.css"),"utf8");if(!/viewport-fit=cover/.test(html))ng("viewport-fit=cover がない");
+ for(const k of ["top","bottom","left","right"])if(!css.includes("safe-area-inset-"+k))ng("safe-area-inset-"+k,"を使っていない");
+ if(!/\.tabs\{[^}]*safe-area-inset-bottom/.test(css))ng("下のタブがホームバーに重なる")}
 // 保存形式の移行テスト：v1（★をレッスンの並び順で保存）のデータを入れて起動し、id で同じレッスンに★が付くか確かめる
 {const V1={done:{0:3,5:2,7:1,9:1},weak:{"この記号の星座は？♈牡羊座":2},srs:{"x":{b:2,d:1}},xp:50,streak:3,last:"",me:{n:"移行",d:"1990-05-12",t:"",p:12}};
  const T1=["星座の記号","4エレメント","3モダリティ","対向星座","支配星","10天体","12ハウス","アスペクト","ホロスコープ用語","自分のホロスコープを読む","相性（シナストリー）"];// v1 の並び

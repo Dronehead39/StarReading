@@ -349,3 +349,9 @@ header,.top{padding-right:46px}
 .fcsub{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
 .chkb{border:2px solid var(--line);background:var(--card);color:var(--mute);border-radius:999px;font:inherit;font-weight:700;font-size:13px;padding:6px 12px;cursor:pointer}
 .chkb.on{border-color:var(--st);color:var(--st)}
+/* iPhone のノッチ・ホームバー・横向きの丸い角に重ならないように（index.html の viewport-fit=cover と組み合わせる） */
+#app{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.tabs{padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}
+#gear{right:max(10px,calc((100vw - 480px)/2 + 10px),calc(env(safe-area-inset-right,0px) + 10px))}
+.nowb{right:max(12px,calc((100vw - 480px)/2 + 12px),calc(env(safe-area-inset-right,0px) + 12px))}
+#setp{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
