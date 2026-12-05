@@ -129,7 +129,8 @@ function skyBg(){
 }
 // ----- 1日の目標XPと連続日数 -----
 // 1問正解で10XP、1レッスンでおよそ80XP。目標は「半レッスン・1レッスン・2〜3レッスン」の3段階
-const GOALS=[[50,"気軽に"],[100,"ふつう"],[200,"しっかり"]];
+// XP の数字は画面に出さない（内部の記録 S.xp・S.dxp は残す）。目標は「どのくらいのレッスン量か」で見せる
+const GOALS=[[50,"気軽に","約半レッスン"],[100,"ふつう","約1レッスン"],[200,"しっかり","約2〜3レッスン"]];
 const todayXP=()=>S.dxp&&S.dxp.d===new Date().toDateString()?S.dxp.x:0;
 // 連続日数：最後に学んだ日が今日か昨日なら続いている。それより前なら途切れている（0日）
 const streakNow=()=>{const t=new Date(),y=new Date(t-864e5).toDateString();return S.last===t.toDateString()||S.last===y?S.streak:0};
@@ -137,9 +138,9 @@ function setGoal(g){S.goal=g;save();redo()}
 function goalCard(){
  const x=todayXP(),g=S.goal||100,ok=x>=g,sk=streakNow(),td=S.last===new Date().toDateString();
  return`<div class="card goal"><div class="gl1"><div class="gm">${moonSvg(Math.max(sk,1))}</div><div><b>連続 ${sk}日</b><small>${td?"今日も学びました":sk?"今日学ぶと、連続が続きます":"今日から始めましょう"}</small></div></div>
- <div class="gl2"><span>今日の目標</span><b>${Math.min(x,g)} / ${g} XP</b></div><div class="gbar" role="progressbar" aria-valuemin="0" aria-valuemax="${g}" aria-valuenow="${Math.min(x,g)}" aria-label="今日の目標XP"><i style="width:${Math.min(x/g,1)*100}%"></i></div>
- <small class="gmsg">${ok?"今日の目標を達成しました":`あと ${g-x} XP（およそ${Math.ceil((g-x)/80*2)/2}レッスン）`}</small>
- <div class="gsel" role="group" aria-label="1日の目標">${GOALS.map(([v,n])=>`<button class="${v===g?"on":""}" aria-pressed="${v===g}" onclick="setGoal(${v})">${n}<small>${v} XP</small></button>`).join("")}</div></div>`;
+ <div class="gl2"><span>今日の目標</span><b>${Math.round(Math.min(x/g,1)*100)}%</b></div><div class="gbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(Math.min(x/g,1)*100)}" aria-label="今日の目標"><i style="width:${Math.min(x/g,1)*100}%"></i></div>
+ <small class="gmsg">${ok?"今日の目標を達成しました":`あと およそ${Math.max(.5,Math.ceil((g-x)/80*2)/2)}レッスン`}</small>
+ <div class="gsel" role="group" aria-label="1日の目標">${GOALS.map(([v,n,d])=>`<button class="${v===g?"on":""}" aria-pressed="${v===g}" onclick="setGoal(${v})">${n}<small>${d}</small></button>`).join("")}</div></div>`;
 }
 function tgSnd(){S.snd=!S.snd;save();if(S.snd)beep("ok");redo()}
 
@@ -152,7 +153,7 @@ function hideHint(){hint=false;home()}
 const SHARE=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="共有ボタン"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M7 10H5v11h14V10h-2"/></svg>`;
 
 // ===== 共通パーツ =====
-const head=(t,s)=>`<header><div><b>${t}</b><small>${s}</small></div><div class="stats"><span>連続 ${streakNow()}日</span><span>${S.xp} XP</span></div></header>`;
+const head=(t,s)=>`<header><div><b>${t}</b><small>${s}</small></div><div class="stats"><span>連続 ${streakNow()}日</span><button class="skyb" onclick="starSky()" aria-label="あなたの星空：灯った星 ${litN()}">✦ ${litN()}</button></div></header>`;
 const tabs=n=>`<nav class="tabs">${[["✦","学ぶ","home()"],["◎","チャート","chartV()"],["☾","占い","fort()"]].map((x,i)=>`<button class="${i===n?"on":""}" onclick="${x[2]}" ${i===n?'aria-current="page"':""}><span>${x[0]}</span>${x[1]}</button>`).join("")}</nav>`;
 const seg=(opts,on,fn)=>`<div class="seg">${opts.map(([k,t])=>`<button class="${k===on?"on":""}" onclick="hold();${fn}(${JSON.stringify(k).replace(/"/g,"'")})">${t}</button>`).join("")}</div>`;
 const lvSel=()=>`<p class="lvl">説明のレベル</p>`+seg([[0,"初心者"],[1,"中級"],[2,"上級"]],S.lv,"setLv");

@@ -16,6 +16,7 @@ A bottom tab bar has three parts.
   Their stars also live in `S.done`. Node settings (questions, lives) are in `NODE`.
 - `isOpen()` opens everything up to the step after the furthest finished one. Special lessons never block the path. A locked checkpoint can still be taken as a skip-ahead exam.
 - The top card `moonCard()` shows today's moon (shape, age, sign, next new and full moon) from `moonNow()`, recomputed every 10 minutes; `moonGo()` opens the 月齢 era view, or the moon-phase lesson without birth data.
+- XP is never shown (`S.xp`/`S.dxp` are still kept). Progress is shown as あなたの星空 `starSky()`/`skyCard()`/`skySvg()`: one star per finished lesson, a constellation line when a unit is finished, one sky area per section. The header shows the lit-star count `litN()`.
 - The daily goal card `goalCard()` (`S.goal` 50/100/200, today's XP in `S.dxp`) and `streakNow()` (shows 0 when the streak has lapsed).
 - `practice()` gathers 今日の復習, 弱点の復習 `weakRev()` and ランダム復習 `randRev()`.
 - The first lesson of each unit opens with a reading card from `learn/reads.json` (`RD`, keyed by unit id; `readFor(id)`).

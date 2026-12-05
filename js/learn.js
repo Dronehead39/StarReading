@@ -4,9 +4,9 @@ const allQs=()=>L.flatMap(l=>l.qs).concat(IG?IG.co.units.filter(u=>!L.some(l=>l.
 function home(){
  idle(home);
  const wk=dueQs().length,dn=L.filter(l=>S.done[l.id]).length;
- show(`<header><div><b>星読みレッスン</b><small>${dn}/${L.length} レッスン完了</small></div><div class="stats"><span>連続 ${streakNow()}日</span><span>${S.xp} XP</span></div></header>
+ show(`<header><div><b>星読みレッスン</b><small>${dn}/${L.length} レッスン完了</small></div><div class="stats"><span>連続 ${streakNow()}日</span><button class="skyb" onclick="starSky()" aria-label="あなたの星空：灯った星 ${litN()}">✦ ${litN()}</button></div></header>
  ${hint?`<div class="card hint" role="note"><h2>ホーム画面に追加しよう</h2><p>アプリのように全画面で使えます。</p><ol><li>画面下（または上）の ${SHARE} 共有ボタンを押す</li><li>「ホーム画面に追加」を選ぶ</li><li>右上の「追加」を押す</li></ol><button class="btn" onclick="hideHint()">わかった</button></div>`:""}
- ${moonCard()}${goalCard()}
+ ${moonCard()}${goalCard()}${skyCard()}
  <div class="tools"><button class="tool wide ig" onclick="igHome()">インテグラル理論コース<small>4象限と発達段階で、自分の星を深く読む</small></button><button class="tool" onclick="kigo(0)">記号のなりたち<small>○☾＋で読み解く</small></button><button class="tool" onclick="cards()">記号カード<small>めくって覚える</small></button>${S.me?`<button class="tool wide" onclick="myQuiz('home')">マイチャートで学ぶ<small>自分の星の配置をクイズで覚えよう</small></button>`:`<button class="tool wide" onclick="chartV()">自分のチャートを作る<small>生まれた日の星の配置から学べます</small></button>`}<button class="tool wide prc" onclick="practice()">練習<small>${wk?`今日の復習 ${wk}問・`:""}弱点・ランダム復習</small></button></div>
  ${pathMap()}
  <div class="set"><button onclick="tgSnd()">効果音：${S.snd?"オン":"オフ"}</button>${vibKind()?`<button onclick="tgVib()">振動：${S.vib?"オン":"オフ"}</button><button onclick="vibTest()">振動をテスト</button>`:`<button disabled>この端末では振動を使えません</button>`}${fxSel()}<button onclick="theme()">表示を切り替え</button><button id="rs" onclick="reset()">進捗をリセット</button></div>`+tabs(0));
@@ -92,6 +92,23 @@ function moonCard(){
 }
 // タップ：出生データがあれば占いタブの「月齢周期」、なければ「月の満ち欠け」のレッスンへ
 function moonGo(){if(S.me){S.ep="l";save();fort("e")}else intro(LX("moon-phase"))}
+// ----- あなたの星空：レッスンを1つ終えるごとに星が1つ灯る。ユニットを終えると星がつながって星座に。セクションごとに夜空の区画が埋まっていく -----
+const skyAll=()=>COURSE.flatMap(sc=>sc.units.flatMap(u=>u.ls));
+const litN=()=>skyAll().filter(id=>S.done[id]).length;
+function skySvg(big){
+ let sd=9;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;let s="",t="";
+ COURSE.forEach((sc,si)=>{const cx=(si%3)*100+50,cy=Math.floor(si/3)*100+48,col=SCOL[sc.id],ids=sc.units.flatMap(u=>u.ls),sdn=ids.every(id=>S.done[id]);
+  sc.units.forEach((u,ui)=>{const a=ui/sc.units.length*6.283+si*.7,ux=cx+Math.cos(a)*24,uy=cy+Math.sin(a)*22,ps=u.ls.map(()=>[ux+(rnd()-.5)*20,uy+(rnd()-.5)*18]);
+   if(u.ls.every(id=>S.done[id])&&ps.length>1)s+=`<polyline points="${ps.map(p=>p.map(v=>v.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="${col}" stroke-width=".9" stroke-opacity=".8" stroke-linecap="round" stroke-linejoin="round"/>`;
+   ps.forEach((p,k)=>{const on=S.done[u.ls[k]];s+=on?`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.4" fill="${col}" opacity=".25"/><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="1.7" fill="#FFF8DC"/>`:`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r=".8" fill="#AEB7C6" opacity=".35"/>`})});
+  if(big)t+=`<text x="${cx}" y="${cy+46}" text-anchor="middle" class="skyt${sdn?" on":""}">${sc.t}</text>`});
+ return`<svg class="skysvg" viewBox="0 0 300 300" role="img" aria-label="あなたの星空：${skyAll().length}個のうち${litN()}個の星が灯っています"><rect width="300" height="300" rx="14" fill="#0E0C22"/>${s}${t}</svg>`;
+}
+const skyCard=()=>`<button class="card skyc" onclick="starSky()">${skySvg(false)}<span><b>あなたの星空</b><small>灯った星 ${litN()} / ${skyAll().length}</small><small>レッスンを終えるたびに星が灯り、ユニットを終えると星座になります</small></span></button>`;
+function starSky(){
+ idle(starSky);
+ show(head("あなたの星空","学んだぶんだけ、星が灯る")+`<div class="card">${skySvg(true)}<p class="lg">レッスンを1つ終えるごとに、星が1つ灯ります。ユニットのレッスンをすべて終えると、星どうしがつながって星座になります。9つの区画は、9つのセクションです。</p></div><div class="card">${COURSE.map(sc=>{const ids=sc.units.flatMap(u=>u.ls),n=ids.filter(id=>S.done[id]).length,uc=sc.units.filter(u=>u.ls.every(id=>S.done[id])).length;return`<div class="row"><span><i class="dot" style="background:${SCOL[sc.id]}"></i>セクション${sc.id.slice(1)} ${sc.t}</span><span>星 ${n}/${ids.length}・星座 ${uc}/${sc.units.length}</span></div>`}).join("")}</div><div class="card"><div class="gl1"><div class="gm">${moonSvg(Math.max(streakNow(),1))}</div><div><b>連続 ${streakNow()}日</b><small>続けて学んだ日数は、月の満ち欠けで表します。1日ごとに月が1段階満ちていきます。</small></div></div></div><button class="btn ghost" onclick="home()">学ぶへ</button>`+tabs(0));
+}
 function lockMsg(){haptic("tap");toast("前のレッスンを終えると開きます")}
 function toast(t,ms){let e=document.getElementById("toast");if(!e){document.body.insertAdjacentHTML("beforeend",'<div id="toast" role="status" aria-live="polite"></div>');e=document.getElementById("toast")}e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),ms||1800)}
 function theme(){const n=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=n;S.theme=n;save()}
@@ -178,12 +195,13 @@ function done(){
  const g=S.goal||100,b4=todayXP();S.dxp={d,x:b4+cur.xp};const hit=b4<g&&S.dxp.x>=g;
  // ユニット（そのユニットのレッスンすべて）・セクションを、このレッスンで終えたかどうか（オーロラの演出用）
  const lid=cur.i>=0?L[cur.i].id:cur.unit?(L.find(l=>l.ig===cur.unit)||{}).id:null,us=lid&&COURSE.flatMap(sc=>sc.units.map(u=>({sc,u}))).find(x=>x.u.ls.includes(lid));
+ const newStar=lid&&!S.done[lid];
  const allD=ids=>ids.every(id=>S.done[id]),wasU=us&&allD(us.u.ls),wasS=us&&allD(us.sc.units.flatMap(u=>u.ls));
  if(cur.i>=0){const l=L[cur.i];S.done[l.id]=Math.max(S.done[l.id]||0,st);if(l.ig)S.igDone[l.ig]=Math.max(S.igDone[l.ig]||0,st)}
  if(cur.unit){S.igDone[cur.unit]=Math.max(S.igDone[cur.unit]||0,st);const l=L.find(l=>l.ig===cur.unit);if(l)S.done[l.id]=Math.max(S.done[l.id]||0,st)}
  if(cur.node)S.done[cur.node]=Math.max(S.done[cur.node]||0,st);
  save();beep(up?"bell":"done");haptic("complete");
- show((up?`<div class="mw">${moonSvg(S.streak,1)}<small>連続 ${S.streak}日目：月がひとつ満ちました</small></div>`:`<i class="shoot" aria-hidden="true"></i>`)+`<div class="res"><div class="stars">${"★".repeat(st)}${"☆".repeat(3-st)}</div><h2>${cur.i===-3?"クイズ完了":cur.i===-4?"単元クリア":cur.i===-5?"ユニットの復習 完了":cur.i===-6?"チェックポイント合格":cur.i===-7?"特別レッスン完了":"レッスン完了"}</h2><p>+${cur.xp} XP ／ ミス ${cur.miss}回<br>連続 ${S.streak}日 ／ 今日 ${S.dxp.x}/${g} XP</p>${hit?`<p class="ghit">今日の目標を達成しました</p>`:""}${cur.back?`<button class="btn" onclick="${cur.back}">戻る</button><button class="btn ghost" onclick="home()">学ぶへ</button>`:`<button class="btn" onclick="home()">ホームへ</button>${cur.node?`<button class="btn ghost" onclick="nodeQuiz('${cur.node}')">もう一度</button>`:""}${cur.i>=0?`<button class="btn ghost" onclick="start(${cur.i})">もう一度</button>${dueQs().length?`<button class="btn ghost" onclick="review()">今日の復習（${dueQs().length}問）</button>`:""}`:""}`}</div>`);
+ show((up?`<div class="mw">${moonSvg(S.streak,1)}<small>連続 ${S.streak}日目：月がひとつ満ちました</small></div>`:`<i class="shoot" aria-hidden="true"></i>`)+`<div class="res"><div class="stars">${"★".repeat(st)}${"☆".repeat(3-st)}</div><h2>${cur.i===-3?"クイズ完了":cur.i===-4?"単元クリア":cur.i===-5?"ユニットの復習 完了":cur.i===-6?"チェックポイント合格":cur.i===-7?"特別レッスン完了":"レッスン完了"}</h2><p>${newStar?`星がひとつ灯りました ✦（あなたの星空 ${litN()}/${skyAll().length}）<br>`:""}ミス ${cur.miss}回<br>連続 ${S.streak}日 ／ 今日の目標 ${Math.round(Math.min(S.dxp.x/g,1)*100)}%</p>${hit?`<p class="ghit">今日の目標を達成しました</p>`:""}${cur.back?`<button class="btn" onclick="${cur.back}">戻る</button><button class="btn ghost" onclick="home()">学ぶへ</button>`:`<button class="btn" onclick="home()">ホームへ</button>${cur.node?`<button class="btn ghost" onclick="nodeQuiz('${cur.node}')">もう一度</button>`:""}${cur.i>=0?`<button class="btn ghost" onclick="start(${cur.i})">もう一度</button>${dueQs().length?`<button class="btn ghost" onclick="review()">今日の復習（${dueQs().length}問）</button>`:""}`:""}`}</div>`);
  try{document.querySelector(".moon animate")?.beginElement?.()}catch(e){}
  celebrate();
  if(us&&!wasS&&allD(us.sc.units.flatMap(u=>u.ls)))aurora(`セクション${us.sc.id.slice(1)} 完了`,us.sc.t);else if(us&&!wasU&&allD(us.u.ls))aurora("ユニット完了",us.u.t);

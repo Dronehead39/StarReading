@@ -7,7 +7,7 @@ header{display:flex;justify-content:space-between;align-items:center;margin-bott
 header b{font-size:22px;font-weight:900;display:block}
 header small{color:var(--mute);font-size:12px}
 .stats{display:flex;gap:8px}
-.stats span{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700}
+.stats span,.stats .skyb{color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700}
 .tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
 .tool{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:10px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;text-align:left}
 .tool small{display:block;color:var(--mute);font-weight:500;font-size:12px}
@@ -312,3 +312,10 @@ body{position:relative;z-index:0}
 .moonc .moon{width:48px;height:48px;flex:none}
 .moonc span{flex:1;min-width:0}.moonc b{display:block;font-size:16px}.moonc small{display:block;color:var(--mute);font-size:12px;line-height:1.6}
 .moonc i{font-style:normal;color:var(--mute);font-size:22px}
+/* あなたの星空 */
+.skyc{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:var(--ink);cursor:pointer;padding:12px 14px}
+.skyc .skysvg{width:84px;height:84px;flex:none}
+.skyc span{flex:1}.skyc b{display:block;font-size:16px}.skyc small{display:block;color:var(--mute);font-size:12px;line-height:1.6}
+.skysvg{display:block;width:100%;height:auto}
+.skyt{font-size:9px;fill:#8A93A6;font-weight:700}.skyt.on{fill:#FFF3C4}
+.skyb{border:0;font:inherit;cursor:pointer}
