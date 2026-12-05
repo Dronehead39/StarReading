@@ -25,6 +25,12 @@ A bottom tab bar has three parts:
 
 - **学ぶ (learn)** `home()`:
   - Duolingo-style lessons with XP, daily streaks, lives, and spaced-repetition review (今日の復習).
+  - One path `pathMap()` through sections 1–9 (`COURSE`). `steps()` lists every node: lessons (`k:"l"`), a unit review after each unit (`rv:<unit>`), a special own-chart lesson after every 5th unit (`my:<unit>`, built from `myQs` filtered by each question's `tp`), and a checkpoint after each section (`cp:<section>`). Their stars also live in `S.done`.
+  - `isOpen()` opens everything up to the step after the furthest finished one. Special lessons never block the path. A locked checkpoint can still be taken as a skip-ahead exam.
+  - The daily goal card `goalCard()` (`S.goal` 50/100/200, today's XP in `S.dxp`) and `streakNow()` (shows 0 when the streak has lapsed).
+  - `practice()` gathers 今日の復習, 弱点の復習 `weakRev()` and ランダム復習 `randRev()`.
+  - The first lesson of each unit opens with a reading card from `learn/reads.json` (`RD`, keyed by unit id).
+  - Section 8 lessons (`l.ig`) read their cards and questions from the integral course units A1–A5. Their stars are shared with `S.igDone`, and `allQs()` skips those units so review questions are not doubled.
   - Glyph tools: `kigo()` builds glyphs from their parts, `cards()` is flashcards, `glyphQuiz()` is a quiz.
   - The インテグラル理論コース `igHome()`: a 3-question placement quiz, then 5 beginner units or 6 intermediate units.
 - **チャート (chart)** `chartV()`:
@@ -124,7 +130,7 @@ A bottom tab bar has three parts:
 - `-4`: integral unit (`cur.unit`, stars go to `S.igDone`)
 
 **Persistence:** `S` is saved to `localStorage` under `"hoshi2"`.
-- **Learning fields:** `done`, `xp`, `streak`, `last`, `weak`, `srs`, `igDone`.
+- **Learning fields:** `done`, `xp`, `streak`, `last`, `dxp`, `weak`, `srs`, `igDone`. The daily goal `goal` is a setting.
 - **Settings and other fields:**
   - `theme`, `snd`, `mot`, `lv`, `minor`
   - `fp` (fortune period), `ep` (era period)
