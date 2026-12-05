@@ -102,7 +102,7 @@ await run.RDP;{const R=run.RD;if(!R)ng("読み物（learn/reads.json）が読み
   FX.length=0;run.S.fx=0;run.start(0);playAll("fx calm",/レッスン完了/);if(FX.length)ng("しずかなのに演出が出る",FX.join());
   run.S.fx=2;run.home();if(!/演出：/.test(out())||!/はなやか/.test(out()))ng("演出の強さの設定がない");run.S.done=keep}
  // 背景の星：奥・中・手前の3層（スクロールで速さが違う）
- {const sk=INS.find(h=>/id="sky"/.test(h));if(!sk)ng("背景の星がない");else if((sk.match(/class="skl"/g)||[]).length!==3)ng("背景の星が3層になっていない")}
+ {const gi=document.getElementById;document.getElementById=id=>id==="sky"?null:gi(id);INS.length=0;const si=global.setInterval;global.setInterval=()=>0;make();global.setInterval=si;document.getElementById=gi;const sk=INS.find(h=>/id="sky"/.test(h));if(!sk)ng("背景の星がない");else if((sk.match(/class="skl"/g)||[]).length!==3)ng("背景の星が3層になっていない")}
  run.home();chk("home-empty");run.chartV();chk("chart-empty");run.fort();chk("fort-empty");
  for(const me of people){run.S.me=me;run.S.people=people.filter(p=>p!==me);
   for(const lv of [0,1,2]){run.setLv(lv);run.chartV();chk(me.n+" chart lv"+lv);run.S.minor=!run.S.minor;run.chartV();chk(me.n+" chart minor lv"+lv);
