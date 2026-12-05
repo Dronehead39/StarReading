@@ -30,7 +30,7 @@
 - **効果音:** `beep(名前)` が Web Audio ですべての音を合成します。名前は `ok`・`ng`・`done`・`bell`・`fail` と、天体ごとの音程 `p0`〜`p9` です。音声ファイルはありません。`navigator.audioSession.type="ambient"` なので、iPhone のマナーモード中は鳴りません。
 - **振動:** 振動はすべて `haptic(種類)` を通します（種類は `tap`／`success`／`error`／`complete`）。アプリ版では Capacitor の Haptics プラグイン（`capH()`）、なければ `navigator.vibrate`、iOS では隠したスイッチ型チェックボックス（`<input type="checkbox" switch>`）を押して、軽く振動させます。
 - **動き:** すべて CSS です。`calm()`（`S.mot===false` か、端末の「視差効果を減らす」）のとき、`<html>` に `data-calm` を付けて全部止めます。
-- **設定:** `S.snd` で効果音と振動のオン・オフを切り替えます。
+- **設定:** `S.snd` で効果音、`S.vib` で振動のオン・オフを切り替えます（古い `snd:false` は `migrate()` が `vib` にも引き継ぐ）。`vibKind()` はその端末で使える振動の方法、`vibTest()` は振動させて、鳴らないときの理由を出します。Android はパターン（`VIBP`）、iPhone は回数（`IOSN`）で種類を区別します。
 
 ## 画面の描き方
 
@@ -96,7 +96,7 @@
 `S` は `localStorage` の `"hoshi2"` に保存されます。
 - **学習の記録:** `done`、`xp`、`streak`、`last`、`dxp`、`weak`、`srs`、`igDone`（1日の目標 `goal` は設定として残ります）
 - **設定など:**
-  - `theme`、`snd`、`mot`、`lv`、`minor`、`goal`
+  - `theme`、`snd`、`vib`、`mot`、`lv`、`minor`、`goal`
   - `fp`（占いの期間）、`ep`（時代の期間）
   - `qd`・`qseen`（見る角度と、各象限を見た回数）、`igp`（段階で読む天体）、`igc`（コース A／B）
   - `me`（自分の出生データ）、`people`（相性の相手）

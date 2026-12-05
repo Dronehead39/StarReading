@@ -9,7 +9,7 @@ function home(){
  ${goalCard()}
  <div class="tools"><button class="tool wide ig" onclick="igHome()">インテグラル理論コース<small>4象限と発達段階で、自分の星を深く読む</small></button><button class="tool" onclick="kigo(0)">記号のなりたち<small>○☾＋で読み解く</small></button><button class="tool" onclick="cards()">記号カード<small>めくって覚える</small></button>${S.me?`<button class="tool wide" onclick="myQuiz('home')">マイチャートで学ぶ<small>自分の星の配置をクイズで覚えよう</small></button>`:`<button class="tool wide" onclick="chartV()">自分のチャートを作る<small>生まれた日の星の配置から学べます</small></button>`}<button class="tool wide prc" onclick="practice()">練習<small>${wk?`今日の復習 ${wk}問・`:""}弱点・ランダム復習</small></button></div>
  ${pathMap()}
- <div class="set"><button onclick="tgSnd()">効果音・振動：${S.snd?"オン":"オフ"}</button><button onclick="tgMot()">動き：${calm()?(S.mot===false?"減らす":"減らす（端末の設定）"):"ふつう"}</button><button onclick="theme()">表示を切り替え</button><button id="rs" onclick="reset()">進捗をリセット</button></div>`+tabs(0));
+ <div class="set"><button onclick="tgSnd()">効果音：${S.snd?"オン":"オフ"}</button>${vibKind()?`<button onclick="tgVib()">振動：${S.vib?"オン":"オフ"}</button><button onclick="vibTest()">振動をテスト</button>`:`<button disabled>この端末では振動を使えません</button>`}<button onclick="tgMot()">動き：${calm()?(S.mot===false?"減らす":"減らす（端末の設定）"):"ふつう"}</button><button onclick="theme()">表示を切り替え</button><button id="rs" onclick="reset()">進捗をリセット</button></div>`+tabs(0));
  SCR="home";if(HY)scrollTo(0,HY);
  const nw=document.getElementById("now");try{if(nw&&nw.getBoundingClientRect&&nw.getBoundingClientRect().top>innerHeight*.8)nw.scrollIntoView({block:"center"})}catch(e){}
 }
@@ -61,8 +61,8 @@ function pathMap(){
   const g=!op&&x.k!=="cp"?LOCK:l?l.g:{rv:RVG,cp:FLAG,my:MYG}[x.k];
   return`<button class="node ${x.k}${op?"":" lock"}${cur?" now":""}"${cur?' id="now"':""} style="--c:${op?c:"#AEB7C6"};transform:translateX(${x.k==="cp"?0:off[k%8]}px)" onclick="${tap?go:"lockMsg()"}" aria-label="${t}${op?"":x.k==="cp"?"（飛び級試験を受けられます）":"（まだ開いていません）"}">${cur?'<span class="bub">スタート</span>':""}<span class="g">${g}</span><span class="n">${t}${!op&&x.k==="cp"?"<small>飛び級できます</small>":""}</span>${d?`<i aria-label="星${d}">${"★".repeat(d)}${"☆".repeat(3-d)}</i>`:""}</button>`}
 }
-function lockMsg(){toast("前のレッスンを終えると開きます")}
-function toast(t){let e=document.getElementById("toast");if(!e){document.body.insertAdjacentHTML("beforeend",'<div id="toast" role="status" aria-live="polite"></div>');e=document.getElementById("toast")}e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),1800)}
+function lockMsg(){haptic("tap");toast("前のレッスンを終えると開きます")}
+function toast(t,ms){let e=document.getElementById("toast");if(!e){document.body.insertAdjacentHTML("beforeend",'<div id="toast" role="status" aria-live="polite"></div>');e=document.getElementById("toast")}e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),ms||1800)}
 function theme(){const n=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=n;S.theme=n;save()}
 function reset(){if(!rs){rs=1;document.getElementById("rs").textContent="もう一度押すと全て消えます（チャートは残ります）";return}S=Object.assign(S,{v:2,done:{},xp:0,streak:0,last:"",dxp:{d:"",x:0},weak:{},srs:{},igDone:{}});rs=0;save();home()}
 // ユニットの最初の読み物（learn/reads.json）。http(s) で開いたときだけ読み込み、読めなければ出さない

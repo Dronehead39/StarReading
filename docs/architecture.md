@@ -37,7 +37,7 @@ A bottom tab bar has three parts.
 - **Sound:** `beep(name)` synthesizes all sounds with Web Audio. The names are `ok`, `ng`, `done`, `bell`, `fail`, and `p0`–`p9` (one pitch per planet). There are no audio files. `navigator.audioSession.type="ambient"` makes sounds respect the iPhone silent switch.
 - **Haptics:** every vibration goes through `haptic(kind)` with kind `tap`/`success`/`error`/`complete`. It uses the Capacitor Haptics plugin in the native app (`capH()`), otherwise `navigator.vibrate`, or on iOS it clicks a hidden `<input type="checkbox" switch>`.
 - **Motion:** all motion is CSS. `calm()` (`S.mot===false` or the OS reduced-motion setting) sets `data-calm` on `<html>`, which stops every animation.
-- **Settings:** `S.snd` turns sound and haptics on or off.
+- **Settings:** `S.snd` turns sound on or off and `S.vib` haptics (`migrate()` copies an old `snd:false` into `vib`). `vibKind()` says which haptics method the device has; `vibTest()` vibrates and explains why it may not. Android distinguishes kinds by pattern (`VIBP`), iPhone by the number of clicks (`IOSN`).
 
 ## Rendering
 
@@ -103,7 +103,7 @@ A bottom tab bar has three parts.
 `S` is saved to `localStorage` under `"hoshi2"`.
 - **Learning fields:** `done`, `xp`, `streak`, `last`, `dxp`, `weak`, `srs`, `igDone`. The daily goal `goal` is a setting.
 - **Settings and other fields:**
-  - `theme`, `snd`, `mot`, `lv`, `minor`, `goal`
+  - `theme`, `snd`, `vib`, `mot`, `lv`, `minor`, `goal`
   - `fp` (fortune period), `ep` (era period)
   - `qd`/`qseen` (quadrant tab and how often each was viewed), `igp` (planet in the stage reading), `igc` (course A/B)
   - `me` (the user's birth data), `people` (compatibility partners)

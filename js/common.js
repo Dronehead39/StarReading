@@ -6,6 +6,7 @@ try{S=Object.assign(S,{v:1},JSON.parse(localStorage.getItem("hoshi2")||"{}"))}ca
 // 弱点（weak）と復習（srs）は、もともと問題の中身で見分けているので、そのまま引き継ぐ
 const LID1=["sign-glyph","element","modality","opposite","ruler","planet","house","aspect","term","my-chart","synastry"];// v1 の並び順
 function migrate(){
+ if(S.vib===undefined)S.vib=S.snd!==false;// 「効果音・振動」が1つだった頃の設定を、振動にも引き継ぐ
  if((S.v||1)<2){const d={};for(const k in S.done)d[/^\d+$/.test(k)?LID1[+k]||k:k]=S.done[k];S.done=d;S.v=2;save()}
 }
 const save=()=>{try{localStorage.setItem("hoshi2",JSON.stringify(S))}catch(e){}};
@@ -65,16 +66,26 @@ function ptap(el,k){beep("p"+k);haptic("tap");if(calm())return;el.classList.remo
 //  ・iPhone の Safari は navigator.vibrate が無いので、スイッチ型チェックボックス（iOS 18 以降）を押したときの軽い振動を使う
 let HAP=null;
 const capH=()=>{try{return window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.Haptics||null}catch(e){return null}};
-function haptic(kind){
- if(!S.snd)return;
+// この端末で使える振動の方法："native"（アプリ版）／"vibrate"（Android など）／"ios"（iPhone の Safari）／""（使えない）
+const vibKind=()=>capH()?"native":typeof navigator.vibrate==="function"?"vibrate":/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>0?"ios":"";
+// Android：長さとパターンで区別。iPhone：1回の振動は弱いので、短い間隔で回数を重ねて区別する（タップ1・正解2・不正解2・完了3）
+const VIBP={tap:30,success:60,error:[30,60,30],complete:[80,60,80,60,120]},IOSN={tap:[1,0],success:[2,50],error:[2,110],complete:[3,55]};
+function haptic(kind,force){
+ if(!S.vib&&!force)return;
  try{
-  const H=capH();
-  if(H){({tap:()=>H.impact({style:"LIGHT"}),success:()=>H.notification({type:"SUCCESS"}),error:()=>H.notification({type:"WARNING"}),complete:()=>H.notification({type:"SUCCESS"})}[kind]||(()=>H.impact({style:"LIGHT"})))();return}
-  if(navigator.vibrate){navigator.vibrate(10);return}
-  if(!/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent)||!(navigator.maxTouchPoints>0))return;
+  const v=vibKind();
+  if(v==="native"){const H=capH();({tap:()=>H.impact({style:"LIGHT"}),success:()=>H.notification({type:"SUCCESS"}),error:()=>H.notification({type:"WARNING"}),complete:()=>{H.impact({style:"HEAVY"});setTimeout(()=>H.notification({type:"SUCCESS"}),120)}}[kind]||(()=>H.impact({style:"LIGHT"})))();return}
+  if(v==="vibrate"){navigator.vibrate(VIBP[kind]||30);return}
+  if(v!=="ios")return;
   if(!HAP){HAP=document.createElement("label");HAP.setAttribute("aria-hidden","true");HAP.style.cssText="position:fixed;left:-99px;top:0;opacity:0;pointer-events:none";HAP.innerHTML='<input type="checkbox" switch tabindex="-1">';document.body.appendChild(HAP)}
-  HAP.click();
+  const[n,gap]=IOSN[kind]||[1,0];HAP.click();for(let i=1;i<n;i++)setTimeout(()=>{try{HAP.click()}catch(e){}},i*gap);
  }catch(e){}
+}
+function tgVib(){S.vib=!S.vib;save();if(S.vib)haptic("success");redo()}
+// 「振動をテスト」：完了のパターンで鳴らし、鳴らないときに考えられる理由を出す
+function vibTest(){
+ const v=vibKind();haptic("complete",true);
+ toast(v==="native"||v==="vibrate"?"振動しましたか？ 感じない場合は、端末の設定で振動がオンになっているか確かめてください":v==="ios"?"振動しない場合：iOS 18 より前の iPhone か、設定 →「サウンドと触覚」→「システムの触覚」がオフの可能性があります":"この端末では振動を使えません",5000);
 }
 // 月の満ち欠け（連続学習日数で1段階ずつ進む。8段階）
 function moonSvg(n,anim){
@@ -180,6 +191,6 @@ function card(){
  <button class="fc ${FC.f?"on":""}" onclick="flip()" aria-label="カードを裏返す"><span class="fr">${ico(k)}<small>タップで答え</small></span><span class="bk">${ico(k,"sm")}${back}<em>${GSTORY[k]}</em></span></button>
  ${FC.f?`<div class="two"><button class="btn ghost" onclick="fcNext(0)">もう一度</button><button class="btn" onclick="fcNext(1)">覚えた</button></div>`:""}`);
 }
-function flip(){FC.f=!FC.f;card()}
-function fcNext(ok){const k=FC.d.shift();if(ok)FC.n++;else{FC.again++;FC.d.push(k)}FC.f=false;beep(ok?"ok":"ng");card()}
+function flip(){FC.f=!FC.f;haptic("tap");card()}
+function fcNext(ok){const k=FC.d.shift();if(ok)FC.n++;else{FC.again++;FC.d.push(k)}FC.f=false;beep(ok?"ok":"ng");haptic(ok?"success":"tap");card()}
 function glyphQuiz(){run(sh([...L[0].qs.slice(0,12),...L[5].qs.slice(0,10)]),-3,"#7A4FC4",10,"home()")}

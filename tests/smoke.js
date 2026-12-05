@@ -85,8 +85,14 @@ await run.RDP;{const R=run.RD;if(!R)ng("読み物（learn/reads.json）が読み
   run.setLv(0);run.S.me=keep}
  // 振動：アプリ版（Capacitor の Haptics）があればそちらを使う
  {const log=[];global.Capacitor={isNativePlatform:()=>true,Plugins:{Haptics:{impact:o=>log.push("i:"+o.style),notification:o=>log.push("n:"+o.type)}}};global.window={Capacitor:global.Capacitor};
-  for(const k of ["tap","success","error","complete"])run.haptic(k);if(log.join()!=="i:LIGHT,n:SUCCESS,n:WARNING,n:SUCCESS")ng("アプリ版の振動につながらない",log.join());
+  for(const k of ["tap","success","error","complete"])run.haptic(k);if(log.join()!=="i:LIGHT,n:SUCCESS,n:WARNING,i:HEAVY")ng("アプリ版の振動につながらない",log.join());
+  log.length=0;run.S.vib=false;run.haptic("success");if(log.length)ng("振動をオフにしても振動する");run.S.vib=true;
   delete global.Capacitor;delete global.window}
+ // 効果音と振動は別々の設定。古い「効果音・振動：オフ」は振動もオフで引き継ぐ。Android はパターンで区別
+ {store.hoshi2=JSON.stringify({snd:false});const m=make();if(m.S.vib!==false)ng("古い設定の振動オフが引き継がれない");delete store.hoshi2;
+  const vlog=[];global.navigator.vibrate=p=>vlog.push(JSON.stringify(p));run.haptic("tap");run.haptic("complete");if(vlog.join()!=='30,[80,60,80,60,120]')ng("Android の振動パターン",vlog.join());
+  run.home();if(!/振動：オン/.test(out())||!/振動をテスト/.test(out()))ng("振動の設定・テストボタンがない");delete global.navigator.vibrate;
+  run.S.snd=false;run.home();if(!/効果音：オフ/.test(out())||!/振動：オン/.test(out()))ng("効果音と振動が別々に切り替わらない");run.S.snd=true}
  run.home();chk("home-empty");run.chartV();chk("chart-empty");run.fort();chk("fort-empty");
  for(const me of people){run.S.me=me;run.S.people=people.filter(p=>p!==me);
   for(const lv of [0,1,2]){run.setLv(lv);run.chartV();chk(me.n+" chart lv"+lv);run.S.minor=!run.S.minor;run.chartV();chk(me.n+" chart minor lv"+lv);
